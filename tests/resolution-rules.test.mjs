@@ -404,10 +404,10 @@ T("UT-M18-03", "ปิดสำนวนที่ส่ง ป.ป.ช. ไม�
 });
 
 /* =======================================================================
-   UT-G71 — จัดกลุ่มมติ 7.1 ตาม Flow เจ้าของกิจกรรม (4 ทาง) — จัดบนหน้าจอเท่านั้น รหัสเดิมยังอ่านได้
+   UT-G71 — จัดกลุ่มมติ 7.1 ตามเล่ม 4 V2.4 RES-016 (7 ทาง) — จัดบนหน้าจอเท่านั้น รหัสเดิมยังอ่านได้
    ======================================================================= */
-T("UT-G71-01", "หน้าจอเลือกได้ 4 ทาง: รับ / ไม่รับ / ส่ง ป.ป.ช. / มติอื่น ๆ", () => {
-  assert.equal(JSON.stringify(E.RESOLUTION_GROUPS_71.map(g => g.key)), JSON.stringify(["ACCEPT", "REJECT", "NACC", "OTHER"]));
+T("UT-G71-01", "หน้าจอเลือกได้ 7 ทาง: รับ / ไม่รับ / ไต่สวนเพิ่มเติม / เก็บสำนวน / ส่งหน่วยงานต้นสังกัด / ส่ง ป.ป.ช. / มติอื่น ๆ", () => {
+  assert.equal(JSON.stringify(E.RESOLUTION_GROUPS_71.map(g => g.key)), JSON.stringify(["ACCEPT", "REJECT", "MORE", "FILE", "AGENCY", "NACC", "OTHER"]));
 });
 T("UT-G71-02", "ส่ง ป.ป.ช. บันทึกเป็น FORWARD + NACC และจัดอยู่กลุ่มของตัวเอง", () => {
   const nacc = E.RESOLUTION_GROUPS_71.find(g => g.key === "NACC");
@@ -436,6 +436,14 @@ T("UT-G71-05", "สำนักงานเลขาธิการเป็น�
   assert.equal(t.requireSignedScan, false);
   assert.equal(t.statutorySlaDays, undefined);
   assert.equal(E.canTransition("RESOLVED", "DISPATCHING", { actorRoleId: "owner", resolution: "FORWARD", forwardTo: "SECRETARIAT" }).ok, false);
+});
+
+T("UT-G71-06", "ไต่สวนเพิ่มเติม / เก็บสำนวน / ส่งหน่วยงานต้นสังกัด เป็นกลุ่มของตัวเอง และปิดได้โดยไม่รอฉบับลงนามกลับ", () => {
+  assert.equal(E.resolutionGroup71("MORE_INVESTIGATE"), "MORE");
+  assert.equal(E.resolutionGroup71("FILE_CLOSED"), "FILE");
+  assert.equal(E.resolutionGroup71("FORWARD", "AGENCY"), "AGENCY");
+  assert.equal(E.canTransition("RESOLVED", "DISPATCHING", { actorRoleId: "owner", resolution: "FORWARD", forwardTo: "AGENCY" }).ok, false);
+  assert.equal(E.computeResolutionStage({ procType: "7.1", status: "RESOLVED", resolution: "FILE_CLOSED" }), 5);
 });
 
 console.log(`resolution-rules: ${count} assertions groups passed`);

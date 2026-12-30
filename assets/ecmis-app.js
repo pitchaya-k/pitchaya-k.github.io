@@ -1180,7 +1180,7 @@ function computeResolutionStage(c) {
     return 4;
   }
 
-  if (resCode.includes('DISMISS') || resCode.includes('FORWARD') || resCode.includes('NACC') || resCode.includes('MORE') || resCode.includes('NOT_ACCEPTED') || resCode.includes('NO_GROUND')) {
+  if (resCode.includes('DISMISS') || resCode.includes('FORWARD') || resCode.includes('NACC') || resCode.includes('MORE') || resCode.includes('NOT_ACCEPTED') || resCode.includes('NO_GROUND') || resCode === 'FILE_CLOSED') {
     return 5;
   }
 
@@ -1261,10 +1261,17 @@ function getAct7Status(c) {
     if (res === 'REJECT' || res === 'DISMISS' || res === 'NO_GROUND') {
       return 'บอร์ดมีมติไม่รับไต่สวน - รอดำเนินการปิดสำนวน';
     }
+    if (res === 'FILE_CLOSED') {
+      return 'บอร์ดมีมติเก็บสำนวน - รอแจ้งผลมติ';
+    }
+    if (res === 'FORWARD' && c.forwardTo && c.forwardTo !== 'NACC') {
+      const t = forwardTarget(c.forwardTo);
+      return `บอร์ดมีมติส่ง${t && c.forwardTo !== 'OTHER' ? t.label : 'หน่วยงานอื่น'}`;
+    }
     if (res === 'FORWARD' || (c.forwardTo && c.forwardTo.includes('NACC'))) {
       return 'บอร์ดมีมติส่ง ป.ป.ช.';
     }
-    if (res === 'MORE' || res === 'MORE_INFO') {
+    if (res === 'MORE' || res === 'MORE_INFO' || res === 'MORE_INVESTIGATE') {
       return 'บอร์ดมีมติส่งไต่สวนพยานเพิ่มเติม';
     }
     if (res === 'OTHER' || res === 'FORWARD_OTHER') {
@@ -3377,9 +3384,13 @@ const RESOLUTIONS = [
     doc:'หนังสือแจ้งผลผู้ถูกกล่าวหา (ม.32 ไม่ช้ากว่า 15 วัน)', signer:'—',
     noticeDays:15, noticeBasis:'ม.32 — แจ้งผู้ถูกกล่าวหาไม่ช้ากว่า 15 วันนับแต่วันที่บอร์ดมีมติ',
     legalBasis:'ม.32' },
-  { code:'MORE_INVESTIGATE', group:'มติอื่น ๆ',
+  { code:'MORE_INVESTIGATE', group:'ให้ไต่สวนเพิ่มเติม',
     label:'ให้ผู้รับผิดชอบสำนวนไต่สวนเบื้องต้นเพิ่มเติม',
     doc:'บันทึกแจ้งมติให้ไต่สวนเพิ่มเติม', signer:'—' },
+  /* เล่ม 4 V2.4 (29/12/2569) RES-016 — เล่มยังไม่ระบุมาตราและแบบเอกสารของการเก็บสำนวน จึงไม่ใส่ legalBasis (รอยืนยัน) */
+  { code:'FILE_CLOSED', group:'เก็บสำนวน',
+    label:'เก็บสำนวน',
+    doc:'บันทึกแจ้งผลมติ (5.6)', signer:'—' },
 
   { code:'FORWARD', group:'มติอื่น ๆ',
     label:'ส่งเรื่องให้หน่วยงาน / คณะอนุกลั่นกรองฯ พิจารณา',
@@ -3401,6 +3412,13 @@ const FORWARD_TARGETS = [
     trackingBasis:'เล่ม 6 กิจกรรมที่ 8 · CHK011 — กรอบกำกับติดตาม 30 วันนับแต่วันที่ได้รับมติ (มิใช่กำหนดส่ง)',
     archiveBasis:'ม.18/1 — ต้องคัดสำเนาสำนวนเก็บรักษาไว้เป็นหลักฐาน',
     doc:'หนังสือนำส่งสำนวนถึงสำนักงาน ป.ป.ช.' },
+  /* เล่ม 4 V2.4 (29/12/2569) RES-016/RES-036: ผลมติส่งหน่วยงานต้นสังกัด แจ้งผู้รับผิดชอบสำนวนที่ขั้น 5.6 แล้วสิ้นสุด
+     จึงไม่ต้องรอฉบับลงนามกลับ (ต่างจาก ป.ป.ช. ที่ ม.18/1 บังคับ) */
+  { code:'AGENCY',    label:'หน่วยงานต้นสังกัด',
+    external:false, requireSignedScan:false, requireArchiveCopy:false,
+    trackingSlaDays:15,
+    trackingBasis:'กรอบกำกับติดตามเชิงบริหารภายในสำนักงาน — กฎหมายไม่ได้กำหนดเส้นตายไว้',
+    doc:'บันทึกแจ้งผลมติ (5.6)' },
   { code:'SCREENING', label:'คณะอนุกรรมการกลั่นกรองเรื่องไต่สวนข้อเท็จจริง',
     external:false, requireSignedScan:false, requireArchiveCopy:false,
     trackingSlaDays:15,
@@ -3425,8 +3443,10 @@ const FORWARD_TARGETS = [
 ];
 function forwardTarget(code){ return FORWARD_TARGETS.find(t => t.code === code) || null; }
 
-/* หน้าจอบันทึกมติสาย 7.1 จัดตัวเลือกเป็น 4 ทางตาม Flow เจ้าของกิจกรรม (รับ / ไม่รับ / ส่ง ป.ป.ช. / มติอื่น ๆ)
+/* หน้าจอบันทึกมติสาย 7.1 จัดตัวเลือกเป็น 7 ทางตามเล่ม 4 V2.4 (29/12/2569) หน้าจอ RES-016:
+   รับไว้ไต่สวน / ไม่รับไว้ไต่สวน / ให้ไต่สวนเพิ่มเติม / เก็บสำนวน / ส่งหน่วยงานต้นสังกัด / ส่ง ป.ป.ช. / มติอื่น ๆ
    แล้วค่อยเลือกชั้นที่สอง — เป็นการจัดกลุ่มบนหน้าจอเท่านั้น รหัสมติ/ปลายทางที่บันทึกยังเป็นรหัสเดิม
+   (เดิม 4 ทาง: รับ / ไม่รับ / ส่ง ป.ป.ช. / มติอื่น ๆ)
    รหัสที่ไม่อยู่ในกลุ่ม (NO_GROUND, ปลายทาง SCREENING/OTHER) เลือกใหม่ไม่ได้ แต่ RESOLUTIONS/FORWARD_TARGETS
    ยังเก็บไว้ครบเพื่อให้เคสเก่าแสดง label และผ่าน guard ได้เหมือนเดิม */
 const RESOLUTION_GROUPS_71 = [
@@ -3440,18 +3460,23 @@ const RESOLUTION_GROUPS_71 = [
       { code:'NOT_ACCEPTED', label:'ไม่รับเรื่องไว้พิจารณา (ม.25 ห้ามเด็ดขาด / ม.26 ดุลพินิจ)' },
       { code:'DISMISS', label:'สั่งจำหน่ายเรื่อง (ม.26)' }
     ] },
+  { key:'MORE', label:'ให้ไต่สวนเพิ่มเติม',
+    options:[ { code:'MORE_INVESTIGATE', label:'ผู้รับผิดชอบสำนวนไต่สวนเบื้องต้นเพิ่มเติม' } ] },
+  { key:'FILE', label:'เก็บสำนวน',
+    options:[ { code:'FILE_CLOSED', label:'เก็บสำนวน' } ] },
+  { key:'AGENCY', label:'ส่งหน่วยงานต้นสังกัด',
+    options:[ { code:'FORWARD', forwardTo:'AGENCY', label:'ส่งเรื่องให้หน่วยงานต้นสังกัด' } ] },
   { key:'NACC', label:'ส่ง ป.ป.ช.',
     options:[ { code:'FORWARD', forwardTo:'NACC', label:'ส่งเรื่องให้สำนักงาน ป.ป.ช. (นอกอำนาจ ป.ป.ท.)' } ] },
   { key:'OTHER', label:'มติอื่น ๆ',
     hint:'เลื่อนหรือถอนเรื่องไม่ใช่ผลมติ — ใช้ขั้นตอนเลื่อน/ถอนวาระของฝ่ายเลขานุการฯ แยกต่างหาก',
     options:[
-      { code:'MORE_INVESTIGATE', label:'ให้ไต่สวนเพิ่มเติม (ผู้รับผิดชอบสำนวนไต่สวนเบื้องต้นเพิ่มเติม)' },
       { code:'FORWARD', forwardTo:'LEGAL', label:'ส่งกองกฎหมายพิจารณา' },
       { code:'FORWARD', forwardTo:'SECRETARIAT', label:'ส่งสำนักงานเลขาธิการพิจารณา' },
       { code:'OTHER', label:'อื่น ๆ (ระบุรายละเอียด)' }
     ] }
 ];
-const SELECTABLE_FORWARD_71 = ['NACC', 'LEGAL', 'SECRETARIAT'];
+const SELECTABLE_FORWARD_71 = ['AGENCY', 'NACC', 'LEGAL', 'SECRETARIAT'];
 /* กลุ่มของมติที่บันทึกไว้ — รหัสที่เลือกใหม่ไม่ได้แล้ว (NO_GROUND, ส่งคณะอนุกลั่นกรองฯ/ปลายทางอื่น) จัดไว้ใต้ "มติอื่น ๆ" */
 function resolutionGroup71(code, forwardTo){
   const hit = RESOLUTION_GROUPS_71.find(g => g.options.some(o => o.code === code && (code !== 'FORWARD' || o.forwardTo === forwardTo)));

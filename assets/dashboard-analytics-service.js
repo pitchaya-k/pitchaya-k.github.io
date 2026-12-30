@@ -530,7 +530,9 @@
     switch (code) {
       case 'ACCEPT_S24P1': case 'ACCEPT_S24P3': return { cat: 'cat1', item: 'accepted' };
       case 'NOT_ACCEPTED': case 'DISMISS': case 'NO_GROUND': return { cat: 'cat1', item: 'rejected' };
-      case 'NACC': case 'FORWARD': return { cat: 'cat1', item: 'forward_nacc' };
+      case 'NACC': return { cat: 'cat1', item: 'forward_nacc' };
+      /* FORWARD ที่ไม่ใช่ ป.ป.ช. (หน่วยงานต้นสังกัด กองกฎหมาย ฯลฯ) นับเป็น "อื่น ๆ" · ข้อมูลเดิมที่ไม่มีปลายทางนับเป็น ป.ป.ช. */
+      case 'FORWARD': return { cat: 'cat1', item: d.forwardTo && d.forwardTo !== 'NACC' ? 'other' : 'forward_nacc' };
       case 'MORE_INVESTIGATE': return { cat: 'cat1', item: 'investigate_more' };
       default: return { cat: 'cat1', item: 'other' };
     }
