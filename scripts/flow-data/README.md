@@ -13,3 +13,5 @@
 python scripts/flow-data/build_flow_data.py assets/a7-flow-data.js
 python tests/flow/test_guide_walk.py http://localhost:8123 out   # เดินทุกสถานการณ์ในเบราว์เซอร์ ต้องได้ bad 0
 ```
+
+**บทเรียนเฉพาะหน้าจอ** (ผอ.กบค., มติอื่น ๆ, ส่งหน่วยงานต้นสังกัด, ข้อมูลหลัก) อยู่ในตัวแปร `LESSONS` ของ `node_map.py` แสดงในคู่มือเท่านั้น ไม่แสดงในผังกระบวนงาน

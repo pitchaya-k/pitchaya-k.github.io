@@ -41,7 +41,10 @@
 
   /* ---------- ข้อมูลผัง ---------- */
   const pagesOf = opt => (D.pages[opt] || []);
-  const pageOf = (opt, id) => pagesOf(opt).find(p => p.id === id) || null;
+  /* บทเรียนเฉพาะหน้าจอ (D.lessons) ใช้ในคู่มือเท่านั้น จึงไม่อยู่ใน pagesOf ที่หน้าผังใช้วาด */
+  const lessonOf = id => (D.lessons || []).find(p => p.id === id) || null;
+  const pageOf = (opt, id) => pagesOf(opt).find(p => p.id === id) || lessonOf(id);
+  const placeOf = pid => lessonOf(pid) ? 'บทเรียนเฉพาะหน้าจอ' : `กระบวนการที่ ${pid[0]}`;
   const nodeOf = (opt, pid, nid) => { const p = pageOf(opt, pid); return p ? p.nodes.find(n => n.id === nid) || null : null; };
   const procOf = id => D.processes.find(p => p.id === id) || null;
   const outEdges = (page, nid) => page.edges.filter(e => e.from === nid);
@@ -390,7 +393,7 @@
   root.A7Flow = {
     D, esc, STATUS, statusMeta, ruleText, pendingText,
     allowedOptions, option, setOption, roles, roleInfo, roleLabel, activeRole,
-    pagesOf, pageOf, nodeOf, procOf, outEdges, choicesOf, advance, predict, choiceIndexFor, connectorTargets, scenarioFor,
+    pagesOf, pageOf, lessonOf, placeOf, nodeOf, procOf, outEdges, choicesOf, advance, predict, choiceIndexFor, connectorTargets, scenarioFor,
     screenUrl, roleForNode, load, save, reset, switchRole, mountRoleSwitcher,
     pageMermaid, overviewMermaid, overviewData, renderMermaid, panZoom, exportSvg, exportPng, download
   };

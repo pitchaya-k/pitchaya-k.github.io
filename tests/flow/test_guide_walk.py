@@ -38,7 +38,10 @@ with sync_playwright() as p:
                 np=fr.locator('.no-permission').count(); h=fr.evaluate("()=>(document.querySelector('.page-head h1')||document.querySelector('h1')||{innerText:''}).innerText.slice(0,45)")
                 seen[k]=1; print(('OK ' if ok and not np else 'BAD'),sid,info['l'][:45],'| h1:',h,'| target:',txt,'| noperm' if np else ''); bad+= (not ok) or np>0
                 g.screenshot(path=f'{OUT}/{k}.png')
-                if ok: T.first.click(force=True); g.wait_for_timeout(600)
+                if ok:
+                    try: T.first.click(timeout=3000)
+                    except Exception: T.first.click(force=True)
+                    g.wait_for_timeout(600)
             if g.is_disabled('#bNext'):
                 if not g.is_disabled('#bSkip'): g.click('#bSkip'); g.wait_for_timeout(200)
             g.click('#bNext'); g.wait_for_timeout(1300)

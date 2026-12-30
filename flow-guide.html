@@ -31,7 +31,7 @@
     <div class="a7f-card mb-3"><div class="bd">
       <h5 class="fw-bold mb-1" style="color:#082b50"><i class="fa-solid fa-route me-2"></i>เริ่มใช้งานคู่มือ</h5>
       <ol class="small mb-2 ps-3">
-        <li>เลือกเรื่องที่ใกล้เคียงกับงานของคุณจากการ์ดด้านล่าง แล้วกด <b>เริ่ม</b></li>
+        <li>เลือกเรื่องที่ใกล้เคียงกับงานของคุณจากการ์ดด้านล่าง แล้วกด <b>เริ่ม</b> ถ้าต้องการเรียนเฉพาะหน้าจอ เลือกตัวกรอง <b>บทเรียนเฉพาะหน้าจอ</b></li>
         <li>หน้าจอจริงจะเปิดตรงกลาง ปุ่มที่ต้องกดมี<b>กรอบสีแดง</b> แผงด้านขวาบอกว่าต้องทำอะไรและจะเกิดอะไรต่อ</li>
         <li>กด <b>ถัดไป</b> เพื่อไปขั้นต่อไป เมื่องานเปลี่ยนผู้รับผิดชอบ กด <b>สลับไปยังบทบาทถัดไป</b> ได้ทันทีโดยไม่ต้องเข้าสู่ระบบใหม่</li>
       </ol>
@@ -86,8 +86,8 @@
   <script src="assets/ecmis-localdb.js"></script>
   <script src="assets/ecmis-app.js?v=20261230-main10"></script>
 <script src="assets/set2-patch.js"></script>
-  <script src="assets/a7-flow-data.js?v=20261230-pf10"></script>
-  <script src="assets/a7-flow-common.js?v=20261230-pf9"></script>
+  <script src="assets/a7-flow-data.js?v=20261230-pf11"></script>
+  <script src="assets/a7-flow-common.js?v=20261230-pf11"></script>
   <script>
   (function () {
     const F = window.A7Flow, D = F.D, esc = F.esc;
@@ -101,7 +101,7 @@
     /* ===================== หน้าเลือกสถานการณ์ ===================== */
     function paintStart() {
       $('viewWalk').classList.add('d-none'); $('viewStart').classList.remove('d-none');
-      $('fProc').innerHTML = '<option value="">ทุกกระบวนการ</option>' + D.processes.map(p => `<option value="${p.id}">${p.id} ${esc(p.name)}</option>`).join('');
+      $('fProc').innerHTML = '<option value="">ทุกกระบวนการ</option>' + D.processes.map(p => `<option value="${p.id}">${p.id} ${esc(p.name)}</option>`).join('') + '<option value="lesson">บทเรียนเฉพาะหน้าจอ</option>';
       $('hdScenario').textContent = ''; $('hdCase').textContent = '';
       $('resumeBox').innerHTML = S && S.scenario_id ? `<button class="btn btn-sm btn-gold" id="btnResume"><i class="fa-solid fa-play me-1"></i>ทำต่อ: ${esc(S.scenario_name)}</button>` : '';
       if ($('btnResume')) $('btnResume').addEventListener('click', () => openWalk());
@@ -112,8 +112,9 @@
       const cards = D.scenarios.map(sc => {
         const r = sc.byOption[opt];
         if (!r) return '';
-        const procs = [...new Set(r.path.map(k => 'P' + k[0]))];
-        if (fp && !procs.includes(fp)) return '';
+        const lesson = F.lessonOf(r.start[0]);
+        const procs = lesson ? lesson.procs : [...new Set(r.path.map(k => 'P' + k[0]))];
+        if (fp && !(fp === 'lesson' ? lesson : procs.includes(fp))) return '';
         const [sp, sn] = r.start;
         const startNode = F.nodeOf(opt, sp, sn) || {};
         const stepOpts = r.path.map(k => { const [p, n] = k.split(':'); const nd = F.nodeOf(opt, p, n); return nd && nd.type === 'task' ? `<option value="${esc(k)}">${esc(nd.label.slice(0, 48))}</option>` : ''; }).join('');
@@ -121,7 +122,7 @@
           <div><b>วัตถุประสงค์:</b> ${esc(sc.objective)}</div>
           <div class="mt-1"><b>จุดเริ่ม:</b> ${esc(startNode.label || '')}</div>
           <div class="mt-1"><b>ผลที่คาดหวัง:</b> ${esc(sc.outcome)}</div>
-          <div class="meta"><span class="chip">${esc(sc.line)}</span><span class="chip">${r.path.length} ขั้น/จุดตัดสินใจ</span><span class="chip">ครอบคลุม ${procs.join(' ')}</span></div>
+          <div class="meta"><span class="chip">${esc(sc.line)}</span><span class="chip">${r.path.length} ขั้น/จุดตัดสินใจ</span>${procs.length ? `<span class="chip">ครอบคลุม ${procs.join(' ')}</span>` : ''}</div>
           <div class="meta">${sc.roles.map(x => `<span class="chip" style="background:#fff8e5">${esc(F.roleInfo(x).title)}</span>`).join('')}</div></div>
           <div class="ft"><select class="form-select form-select-sm" data-from="${esc(sc.id)}" aria-label="เริ่มที่ขั้น"><option value="">เริ่มตั้งแต่ต้น</option>${stepOpts}</select>
           <button class="btn btn-sm btn-navy text-nowrap" data-sc="${esc(sc.id)}"><i class="fa-solid fa-play me-1"></i>เริ่ม</button></div></div>`;
@@ -151,7 +152,7 @@
     function startFree(o, pid, nid) {
       opt = o; F.setOption(o);
       const n = F.nodeOf(o, pid, nid);
-      S = newSession({ scenario_id: 'free', scenario_name: `เริ่มจากขั้น "${n ? n.label.slice(0, 40) : nid}" (กระบวนการที่ ${pid[0]})`, line: '—', start: { pid, nid } });
+      S = newSession({ scenario_id: 'free', scenario_name: `เริ่มจากขั้น "${n ? n.label.slice(0, 40) : nid}" (${F.placeOf(pid)})`, line: '—', start: { pid, nid } });
       S.workflow_history.push({ t: new Date().toISOString(), type: 'start', scenario: 'free', at: `${pid}:${nid}` });
       F.save(S);
       enter(pid, nid, { autoRole: true });
@@ -194,7 +195,11 @@
     });
 
     /* ---------- กรอบหน้าจอต้นแบบ ---------- */
-    function loadFrame() {
+    /* soft = มาจากการกดถัดไป/ก่อนหน้า: ขั้นที่ทำต่อในหน้าจอเดิม (keep) ไม่โหลดหน้าใหม่ เพื่อเก็บสิ่งที่เลือกไว้ */
+    function sameScreen(url) {
+      try { const l = $('frame').contentWindow.location, u = new URL(url, location.href); return decodeURIComponent(l.pathname + l.search) === decodeURIComponent(u.pathname + u.search); } catch (e) { return false; }
+    }
+    function loadFrame(soft) {
       const n = cur();
       const url = n && n.url ? n.url : '';
       $('fbUrl').textContent = url || '—';
@@ -210,6 +215,7 @@
         return;
       }
       $('noScreen').classList.add('d-none'); $('frame').classList.remove('d-none');
+      if (soft && frameReady && n.keep && sameScreen(url)) { instrumentFrame(); return; }
       frameReady = false;
       $('frame').src = url;
     }
@@ -252,7 +258,7 @@
           if (!el) return;
           const nn = cur(); if (!nn) return;
           const isTarget = el.classList.contains('a7g-target') || (el.closest && el.closest('.a7g-target'));
-          const isAction = el.matches('.action-bar [data-act], .action-bar button, .swal2-confirm, [data-sd-act], [data-act]');
+          const isAction = el.matches('.action-bar [data-act], .action-bar button, .swal2-confirm, [data-sd-act], [data-act], #frm button[type="submit"]');
           if (isTarget) {
             if (S.mode !== 'live' && isAction) { e.preventDefault(); e.stopImmediatePropagation(); markDone('sim', 'กดปุ่มเป้าหมาย (สาธิต ไม่บันทึกจริง)'); flashFrame(doc, 'จำลองการกดแล้ว — ไม่บันทึกลงฐานข้อมูล'); return; }
             /* ลิงก์เปิดหน้า/เลือกตัวเลือก ไม่ได้เขียนข้อมูล จึงนับว่าทำจริง */
@@ -267,7 +273,9 @@
       render();
     }
     function highlight(doc, fwin, n) {
-      const t = findTarget(doc, n.target, n.case);
+      const bySel = n.sel ? doc.querySelector(n.sel) : null;
+      const selEl = bySel ? (bySel.closest('label') || bySel) : null;
+      const t = n.sel ? (selEl && selEl.getClientRects().length ? selEl : null) : findTarget(doc, n.target, n.case);
       doc.querySelectorAll('.a7g-target').forEach(x => x.classList.remove('a7g-target'));
       doc.querySelectorAll('.a7g-tip').forEach(x => x.remove());
       S.targetFound = !!t; F.save(S);
@@ -276,6 +284,9 @@
       try { t.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ }
       setTimeout(() => {
         if (!t.isConnected) return;
+        /* หน้ายังขยับหลังโหลด — เลื่อนอีกครั้งถ้าเป้าหมายอยู่ใต้แถบปุ่มลอยด้านล่างหรือนอกจอ */
+        const bar = doc.querySelector('.action-bar'), b = t.getBoundingClientRect();
+        if (n.sel && !t.closest('.action-bar') && (b.top < 80 || b.bottom > (bar ? bar.getBoundingClientRect().top : fwin.innerHeight))) t.scrollIntoView({ block: 'center' });
         const r = t.getBoundingClientRect();
         const tip = doc.createElement('div'); tip.className = 'a7g-tip';
         tip.textContent = (S.mode === 'live' ? 'กดตรงนี้ (บันทึกจริง)' : 'กดตรงนี้ (สาธิต ไม่บันทึก)') + ' — ' + (n.target || '');
@@ -345,7 +356,7 @@
         $('noScreen').innerHTML = `<div><i class="fa-solid fa-people-arrows fa-2x mb-2 d-block" style="color:#0f766e"></i><b>ส่งต่องานให้ ${esc(F.roleInfo(nextRole).title)}</b><br><small>กด "สลับไปยังบทบาทถัดไป" ที่แผงด้านขวา</small></div>`;
         return;
       }
-      render(); loadFrame();
+      render(); loadFrame(true);
     }
     function doHandover() {
       const h = S.handover; if (!h) return;
@@ -359,7 +370,7 @@
       S.workflow_history.push({ t: new Date().toISOString(), type: 'back', to: `${last.pid}:${last.nid}` });
       enter(last.pid, last.nid);
       const need = F.roleForNode(cur()); if (need && need !== F.activeRole()) F.switchRole(need, 'back');
-      render(); loadFrame();
+      render(); loadFrame(true);
     }
     function restoreAt(i) {
       const st = S.steps[i]; if (!st) return;
@@ -385,7 +396,8 @@
       const pr = F.procOf('P' + pid[0]) || {};
       $('hdScenario').innerHTML = `<i class="fa-solid fa-diagram-next me-1"></i>${esc(S.scenario_name)}`;
       $('hdCase').innerHTML = S.case_id && S.case_id !== '—' ? `<i class="fa-regular fa-folder-open me-1"></i>เรื่อง ${esc(S.case_id)}${S.case_status ? ' · ' + esc(S.case_status) : ''}` : '';
-      $('bMap').href = `flow-to-page.html?opt=${opt}#P${pid[0]}/${pid}/${S.cur.nid}`;
+      const lesson = F.lessonOf(pid);
+      $('bMap').href = lesson ? 'flow-to-page.html' : `flow-to-page.html?opt=${opt}#P${pid[0]}/${pid}/${S.cur.nid}`;
       /* ความคืบหน้าตามเส้นทางที่เลือก */
       const pred = F.predict(opt, pid, S.cur.nid, S.answers, 150);
       const remain = pred.filter(x => { const nn = F.nodeOf(opt, x.pid, x.nid); return nn && nn.type !== 'end'; }).length;
@@ -400,11 +412,11 @@
       $('bNext').disabled = !!(isEnd || choice || S.handover || (!S.done && n && n.type === 'task'));
       $('bNext').innerHTML = S.handover ? 'สลับบทบาทก่อน<i class="fa-solid fa-chevron-right ms-1"></i>' : 'ถัดไป<i class="fa-solid fa-chevron-right ms-1"></i>';
       $('bSkip').disabled = !!(isEnd || choice || S.handover || S.done);
-      $('doneFlag').innerHTML = !n || n.type !== 'task' ? '' : S.done ? `<span class="a7g-done-flag ${S.done.kind === 'real' ? 'real' : 'sim'}"><i class="fa-solid ${S.done.kind === 'real' ? 'fa-circle-check' : 'fa-wand-magic-sparkles'}"></i>${S.done.kind === 'real' ? 'ทำแล้ว (บันทึกจริง)' : 'ทำแล้ว (จำลอง)'}</span>` : '<span class="a7g-done-flag wait"><i class="fa-regular fa-clock"></i>รอทำขั้นนี้</span>';
+      $('doneFlag').innerHTML = !n || n.type !== 'task' ? '' : S.done ? `<span class="a7g-done-flag ${S.done.kind === 'real' ? 'real' : 'sim'}"><i class="fa-solid ${S.done.kind === 'real' ? 'fa-circle-check' : 'fa-wand-magic-sparkles'}"></i>${S.done.kind === 'real' ? (S.mode === 'live' ? 'ทำแล้ว (บันทึกจริง)' : 'ทำแล้ว') : 'ทำแล้ว (จำลอง)'}</span>` : '<span class="a7g-done-flag wait"><i class="fa-regular fa-clock"></i>รอทำขั้นนี้</span>';
       /* รายการขั้นซ้าย */
       const li = (st, cls, i) => { const nn = F.nodeOf(opt, st.pid, st.nid) || {}; const dec = nn.type === 'decision' || nn.type === 'gateway';
         const ic = cls === 'done' ? '<i class="fa-solid fa-check"></i>' : cls === 'sim' ? '<i class="fa-solid fa-wand-magic-sparkles"></i>' : cls === 'cur' ? '<i class="fa-solid fa-location-dot"></i>' : (dec ? '<span>?</span>' : '');
-        return `<li class="${cls} ${dec ? 'dec' : ''}" ${i != null ? `data-i="${i}" title="ย้อนกลับไปขั้นนี้ (checkpoint)" style="cursor:pointer"` : ''}><span class="ic">${ic}</span><span>${esc(nn.label || (nn.type === 'end' ? 'สิ้นสุด' : ''))}<small>กระบวนการที่ ${esc(st.pid[0])}${nn.role ? ' · ' + esc(F.roleInfo(nn.role).title) : ''}${st.choice ? ' · เลือก "' + esc(st.choice) + '"' : ''}</small></span></li>`; };
+        return `<li class="${cls} ${dec ? 'dec' : ''}" ${i != null ? `data-i="${i}" title="ย้อนกลับไปขั้นนี้ (checkpoint)" style="cursor:pointer"` : ''}><span class="ic">${ic}</span><span>${esc(nn.label || (nn.type === 'end' ? 'สิ้นสุด' : ''))}<small>${esc(F.placeOf(st.pid))}${nn.role ? ' · ' + esc(F.roleInfo(nn.role).title) : ''}${st.choice ? ' · เลือก "' + esc(st.choice) + '"' : ''}</small></span></li>`; };
       $('stepList').innerHTML = (S.steps.length ? '<li class="sep">ผ่านแล้ว</li>' : '')
         + S.steps.map((st, i) => li(st, st.done === 'real' ? 'done' : st.done === 'choice' ? 'done' : 'sim', i)).join('')
         + '<li class="sep">ขั้นปัจจุบัน</li>' + li(S.cur, 'cur')
@@ -428,7 +440,7 @@
       if (n) {
         const sm = F.statusMeta(n.status);
         html += `<div class="a7g-sec"><h6><i class="fa-solid fa-location-dot"></i>ตอนนี้อยู่ที่ไหน</h6>
-          <dl class="a7f-kv"><dt>กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)}</dd><dt>ขั้น</dt><dd>${esc(n.label || (n.type === 'end' ? 'สิ้นสุด' : ''))}</dd>
+          <dl class="a7f-kv">${lesson ? `<dt>บทเรียน</dt><dd>${esc(lesson.title)}</dd>` : `<dt>กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)}</dd>`}<dt>ขั้น</dt><dd>${esc(n.label || (n.type === 'end' ? 'สิ้นสุด' : ''))}</dd>
           <dt>บทบาทตอนนี้</dt><dd>${esc(F.roleInfo(F.activeRole()).title)}</dd>${need ? `<dt>ผู้ทำขั้นนี้</dt><dd>${esc(F.roleInfo(need).title)}</dd>` : ''}
           <dt>สถานะเรื่อง</dt><dd>${esc(S.case_id || '—')}${S.case_status ? ` · ${esc(S.case_status)}` : ''}</dd>
           ${n.status ? `<dt>หน้าจอ</dt><dd><span class="st-pill ${sm.cls}">${sm.label}</span></dd>` : ''}</dl></div>`;
@@ -442,13 +454,13 @@
           html += `<div class="a7g-sec"><h6><i class="fa-solid fa-code-branch"></i>จุดตัดสินใจ: ${esc(n.label || (n.type === 'gateway' ? 'แยกทางคู่ขนาน' : 'เลือกปลายทาง'))}</h6>
             ${n.do ? `<div class="small mb-2">${esc(n.do)}</div>` : ''}
             <div class="a7g-choice">${ch.map(c => { const r = F.advance(opt, pid, S.cur.nid, c.index); const nn = r.nid ? F.nodeOf(opt, r.pid, r.nid) : null;
-              return `<button data-ch="${c.index}" class="${c.index === def ? 'is-def' : ''}"><b>${esc(c.label)}</b><small>→ ${esc(nn ? nn.label : (r.dead || c.describe || ''))}${r.pid && r.pid !== pid ? ` (กระบวนการที่ ${esc(r.pid[0])})` : ''}${nn && nn.role ? ` · ${esc(F.roleInfo(nn.role).title)}` : ''}</small></button>`; }).join('')}</div>
+              return `<button data-ch="${c.index}" class="${c.index === def ? 'is-def' : ''}"><b>${esc(c.label)}</b><small>→ ${esc(nn ? nn.label : (r.dead || c.describe || ''))}${r.pid && r.pid !== pid ? ` (${esc(F.placeOf(r.pid))})` : ''}${nn && nn.role ? ` · ${esc(F.roleInfo(nn.role).title)}` : ''}</small></button>`; }).join('')}</div>
             <div class="small text-muted mt-2">กรอบทอง = ทางของสถานการณ์นี้ · เลือกทางอื่นได้ แล้วกลับมาเล่นทางเดิมด้วยการย้อน checkpoint</div></div>`;
         } else {
           html += `<div class="a7g-sec"><h6><i class="fa-solid fa-hand-pointer"></i>ต้องทำอะไร</h6><div class="a7g-do">${esc(n.do || '—')}
-            ${n.target ? `<br><span class="target"><i class="fa-solid fa-arrow-pointer me-1"></i>${esc(n.target)}</span>${S.targetFound === false && n.url ? '<div class="small text-danger mt-1">ไม่พบปุ่มนี้บนหน้าจอ (เรื่องตัวอย่างอาจเปลี่ยนสถานะแล้ว หรือบทบาทไม่ตรง)</div>' : ''}` : ''}</div>
+            ${n.target ? `<br><span class="target"><i class="fa-solid fa-arrow-pointer me-1"></i>${esc(n.target)}</span>${S.targetFound === false && n.url ? '<div class="small text-danger mt-1">ไม่พบปุ่มนี้บนหน้าจอ (เรื่องตัวอย่างอาจเปลี่ยนสถานะแล้ว หรือบทบาทไม่ตรง)' + (n.keep ? '<br>ขั้นนี้ทำต่อจากขั้นก่อนหน้าในหน้าจอเดียวกัน กด "ก่อนหน้า" เพื่อทำขั้นนั้นอีกครั้ง' : '') + '</div>' : ''}` : ''}</div>
             ${n.note ? `<div class="a7f-note">${esc(n.note)}</div>` : ''}</div>
-            <div class="a7g-sec"><h6><i class="fa-solid fa-right-to-bracket"></i>ข้อมูลที่ต้องใช้</h6><ul>${(pr.inputs || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>${n.case && n.case !== '—' ? `<div class="small mt-1">เรื่องตัวอย่าง: <b>${esc(n.case)}</b></div>` : ''}</div>
+            ${lesson && (!n.case || n.case === '—') ? '' : `<div class="a7g-sec"><h6><i class="fa-solid fa-right-to-bracket"></i>ข้อมูลที่ต้องใช้</h6>${lesson ? '' : `<ul>${(pr.inputs || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>`}${n.case && n.case !== '—' ? `<div class="small mt-1">เรื่องตัวอย่าง: <b>${esc(n.case)}</b></div>` : ''}</div>`}
             <div class="a7g-sec"><h6><i class="fa-solid fa-forward"></i>จะเกิดอะไรต่อ</h6><div>${esc(n.result || '—')}</div>${nextHint(pid, S.cur.nid)}</div>`;
         }
       }
@@ -467,7 +479,7 @@
       const nn = r.nid ? F.nodeOf(opt, r.pid, r.nid) : null;
       if (!nn) return '';
       const role = F.roleForNode(nn);
-      return `<div class="small mt-1">ขั้นถัดไป: <b>${esc(nn.label)}</b>${r.pid !== pid ? ` (กระบวนการที่ ${esc(r.pid[0])})` : ''}${role ? `<br>ผู้รับผิดชอบถัดไป: ${esc(F.roleInfo(role).title)}${role !== F.activeRole() ? ' <span class="badge text-bg-info">ส่งต่องาน</span>' : ''}` : ''}</div>`;
+      return `<div class="small mt-1">ขั้นถัดไป: <b>${esc(nn.label)}</b>${r.pid !== pid ? ` (${esc(F.placeOf(r.pid))})` : ''}${role ? `<br>ผู้รับผิดชอบถัดไป: ${esc(F.roleInfo(role).title)}${role !== F.activeRole() ? ' <span class="badge text-bg-info">ส่งต่องาน</span>' : ''}` : ''}</div>`;
     }
     $('stepList').addEventListener('click', e => { const l = e.target.closest('li[data-i]'); if (l) restoreAt(Number(l.dataset.i)); });
 
