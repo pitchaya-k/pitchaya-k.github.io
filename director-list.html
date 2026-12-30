@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>รายการพิจารณา/ลงนามเอกสาร | E-CMIS</title>
+  <link rel="icon" type="image/png" href="assets/pacc_logo.png">
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/ecmis-app.css" rel="stylesheet">
+  <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
+  <style>
+    /* RES-039 เล่ม 4 V2.4 (29/12/2569) */
+    .dd-pill { display: inline-block; border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .dd-pill.type { background: #e3f0fb; color: #0b4a86; }
+    .dd-pill.wait { background: #fdeec2; color: #7a5200; }
+    .dd-pill.ret { background: #fbdcdc; color: #9b1c1c; }
+    .dd-pill.prop { background: #e0e7ff; color: #3730a3; }
+    .dd-pill.ok { background: #dcfce7; color: #166534; }
+    .dd-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .9rem; }
+    .dd-kpi button { text-align: left; border: 1px solid var(--ws-border, #dfe4ea); border-radius: .8rem; background: #fff; padding: 1rem 1.1rem; min-height: 6.4rem; }
+    .dd-kpi .n { font-size: 2rem; font-weight: 700; line-height: 1.1; color: #0a2647; }
+    .dd-kpi .l { font-size: .9rem; color: #33475b; }
+    .dd-kpi button.is-on { background: linear-gradient(135deg, #0a2647, #14497a); border: 2px solid #d0a830; }
+    .dd-kpi button.is-on .n, .dd-kpi button.is-on .l { color: #fff; }
+    .dd-table td { vertical-align: middle; }
+    .dd-table th:first-child, .dd-table td:first-child { padding-left: 1.2rem; }
+    .dd-table th:last-child, .dd-table td:last-child { padding-right: 1.2rem; }
+    .dd-table td:first-child small { white-space: nowrap; }
+    .dd-table small { color: #64748b; }
+    body.dark-mode .dd-kpi button:not(.is-on) { background: transparent; }
+    body.dark-mode .dd-kpi button:not(.is-on) .n, body.dark-mode .dd-kpi button:not(.is-on) .l { color: inherit; }
+    @media (max-width: 992px) { .dd-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  </style>
+</head>
+
+<body class="ws-std">
+
+  <main class="app-main">
+    <div class="page-head">
+      <div>
+        <p class="ws-kicker">ภาพรวม</p>
+        <h1>รายการพิจารณา/ลงนามเอกสาร</h1>
+      </div>
+      <div class="ms-auto"></div>
+    </div>
+
+    <div class="dd-kpi mb-3" id="kpi"></div>
+
+    <div class="ws-card mb-3"><div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-lg-4"><label class="form-label" for="q">ค้นหาเอกสาร</label>
+          <input class="form-control" id="q" placeholder="เลขสำนวน, เลขเรื่อง, เลขที่หนังสือ, ชื่อเอกสาร"></div>
+        <div class="col-lg-3"><label class="form-label" for="fType"><i class="fa-solid fa-folder me-1"></i>ประเภทเอกสาร</label>
+          <select class="form-select" id="fType"></select></div>
+        <div class="col-lg-3"><label class="form-label" for="fSt"><i class="fa-solid fa-pen-to-square me-1"></i>สถานะเอกสาร</label>
+          <select class="form-select" id="fSt"></select></div>
+        <div class="col-lg-2"><button type="button" class="btn btn-outline-secondary w-100" id="btnClear"><i class="fa-solid fa-rotate-left me-1"></i>ล้างตัวกรอง</button></div>
+      </div>
+    </div></div>
+
+    <div class="ws-card mb-4">
+      <div class="card-header d-flex align-items-center"><strong>เอกสารที่เสนอพิจารณา/ลงนาม</strong><span class="ms-auto small">บทบาท: ผู้อำนวยการกองบริหารคดี</span></div>
+      <div class="table-responsive">
+        <table class="table dd-table mb-0">
+          <thead><tr><th>เลขสำนวน / เลขเรื่อง</th><th>ประเภทเอกสาร</th><th>เอกสารและผู้เสนอ</th><th>เลขที่หนังสือ</th><th>สถานะ</th><th>วันที่เสนอ</th><th class="text-end">ดำเนินการ</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="d-flex align-items-center p-3"><span class="small text-muted" id="pageInfo"></span>
+        <ul class="pagination pagination-sm mb-0 ms-auto" id="pager"></ul></div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery.min.js"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script src="assets/vendor/supabase/supabase.js"></script>
+  <script src="assets/ecmis-localdb.js"></script>
+  <script src="assets/a7-master-data.js?v=20261230"></script>
+  <script src="assets/a7-director-docs.js?v=20261230"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/set2-patch.js"></script>
+  <script>
+    /* RES-039 รายการพิจารณา/ลงนามเอกสาร — ผู้อำนวยการกองบริหารคดี */
+    ECMIS.renderShell('director-list.html');
+    const DD = window.A7DirectorDocs, E = ECMIS.escapeHtml, PER = 10;
+    const $id = id => document.getElementById(id);
+    let page = 1;
+    $id('fSt').innerHTML = '<option value="">ทั้งหมด</option>' + Object.keys(DD.STATUS).map(k => `<option value="${k}">${DD.STATUS[k].label}</option>`).join('');
+    /* ประเภทเอกสารที่ปิดใช้งานในข้อมูลหลัก (tbl_res_doc_category) ไม่แสดงเป็นตัวเลือก แต่เอกสารเดิมยังแสดงในตาราง */
+    $id('fType').innerHTML = '<option value="">ทั้งหมด</option>' + Object.keys(DD.TYPES).filter(k => A7MasterData.isActive('doc_category', DD.TYPES[k].master))
+      .map(k => `<option value="${k}">${DD.TYPES[k].label}</option>`).join('');
+
+    function render() {
+      const all = DD.all(), st = $id('fSt').value, ty = $id('fType').value, q = $id('q').value.trim().toLowerCase();
+      const cards = [['', 'รายการทั้งหมด']].concat(Object.keys(DD.STATUS).map(k => [k, DD.STATUS[k].label]));
+      $id('kpi').innerHTML = cards.map(([k, l]) => `<button type="button" data-st="${k}" class="${st === k ? 'is-on' : ''}" aria-pressed="${st === k}"><div class="n">${k ? all.filter(r => r.st === k).length : all.length}</div><div class="l">${l}</div></button>`).join('');
+      const rows = all.filter(r => (!st || r.st === st) && (!ty || r.type === ty) &&
+        (!q || [r.no, r.matter, r.meet && !r.no ? 'ครั้งที่ ' + r.meet : '', DD.docNo(r), r.type, DD.TYPES[r.type].title].join(' ').toLowerCase().includes(q)));
+      const pages = Math.max(1, Math.ceil(rows.length / PER)); page = Math.min(page, pages);
+      $id('tbody').innerHTML = rows.slice((page - 1) * PER, page * PER).map(r => {
+        const t = DD.TYPES[r.type], s = DD.STATUS[r.st];
+        return `<tr><td><strong>${r.no ? E(r.no) : 'ครั้งที่ ' + E(r.meet)}</strong><br><small>${r.no ? E(r.matter || 'เลขเรื่อง —') : 'การประชุม'}</small></td>
+          <td><span class="dd-pill type">${t.label}</span></td>
+          <td><strong>${r.type} ${t.title}</strong><br><small>${t.by}</small></td>
+          <td class="text-nowrap">${E(DD.docNo(r))}</td><td><span class="dd-pill ${s.cls}">${s.label}</span></td>
+          <td class="text-nowrap">${ECMIS.thaiDate(r.at)}</td>
+          <td class="text-end"><a class="btn btn-navy btn-sm text-nowrap" href="director-sign.html?doc=${r.id}"><i class="fa-solid fa-pen-to-square me-1"></i>ดำเนินการ</a></td></tr>`;
+      }).join('') || '<tr><td colspan="7" class="text-center text-muted py-4">ไม่พบเอกสารตามเงื่อนไขที่เลือก</td></tr>';
+      $id('pageInfo').textContent = rows.length ? `แสดง ${(page - 1) * PER + 1}–${Math.min(page * PER, rows.length)} จาก ${rows.length} รายการ` : '';
+      const li = (p, l, off, on) => `<li class="page-item ${off ? 'disabled' : ''} ${on ? 'active' : ''}"><button type="button" class="page-link" data-p="${p}">${l}</button></li>`;
+      $id('pager').innerHTML = li(page - 1, '«', page === 1) + Array.from({ length: pages }, (_, i) => li(i + 1, i + 1, false, i + 1 === page)).join('') + li(page + 1, '»', page === pages);
+    }
+    $id('kpi').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (b) { $id('fSt').value = b.dataset.st; page = 1; render(); } });
+    $id('pager').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && !b.parentElement.classList.contains('disabled')) { page = Number(b.dataset.p); render(); } });
+    ['q', 'fType', 'fSt'].forEach(id => $id(id).addEventListener('input', () => { page = 1; render(); }));
+    $id('btnClear').addEventListener('click', () => { ['q', 'fType', 'fSt'].forEach(id => { $id(id).value = ''; }); page = 1; render(); });
+    render();
+  </script>
+</body>
+
+</html>

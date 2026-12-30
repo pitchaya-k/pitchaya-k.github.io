@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>พิจารณา/ลงนามเอกสาร | E-CMIS</title>
+  <link rel="icon" type="image/png" href="assets/pacc_logo.png">
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/ecmis-app.css" rel="stylesheet">
+  <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
+  <style>
+    /* RES-040 เล่ม 4 V2.4 (29/12/2569) */
+    .dd-pill { display: inline-block; border-radius: 999px; padding: .15rem .65rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .dd-pill.type { background: #e3f0fb; color: #0b4a86; }
+    .dd-pill.wait { background: #fdeec2; color: #7a5200; }
+    .dd-pill.ret { background: #fbdcdc; color: #9b1c1c; }
+    .dd-pill.prop { background: #e0e7ff; color: #3730a3; }
+    .dd-pill.ok { background: #dcfce7; color: #166534; }
+    .ds-kv { display: grid; grid-template-columns: 9rem 1fr; gap: .4rem .6rem; }
+    .ds-kv span { color: #64748b; }
+    .ds-tag { margin-left: auto; border: 1px solid #c9d6e6; background: #eef4fb; border-radius: 999px; padding: .05rem .6rem; font-size: .76rem; font-weight: 500; }
+    .ds-file { display: flex; gap: .7rem; align-items: center; border: 1px solid #dfe4ea; border-radius: .5rem; padding: .6rem .7rem; }
+    .ds-file + .ds-file { margin-top: .5rem; }
+    .ds-file i { font-size: 1.7rem; }
+    .ds-file small { color: #64748b; display: block; }
+    .ds-sign { border: 2px dashed #9db0c8; border-radius: .6rem; background: #eaf0f9; text-align: center; padding: 1rem; }
+    .ds-sign.ok { border: 2px solid #16a34a; background: #f0fdf4; }
+    .ds-route { list-style: none; margin: 0; padding: 0 0 0 .4rem; }
+    .ds-route li { position: relative; padding: 0 0 1rem 1.4rem; border-left: 2px solid #d5cfae; }
+    .ds-route li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .ds-route li::before { content: ''; position: absolute; left: -8px; top: 4px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #94a3b8; }
+    .ds-route li.done::before { background: #166534; border-color: #166534; }
+    .ds-route li.now::before { background: #0a2647; border-color: #d0a830; }
+    .ds-route small { color: #64748b; display: block; }
+    #dsPaper { transform-origin: top left; width: 794px; background: #fff; color: #111; padding: 64px 72px; min-height: 1000px; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 18px; line-height: 1.6; }
+    #dsPaper h2 { text-align: center; font-size: 26px; font-weight: 700; margin: 0 0 12px; color: #111; }
+    #dsPaper .hl { background: #dcfce7; padding: 0 4px; }
+    #dsPaper p { text-indent: 3.2rem; margin: .5rem 0; }
+    #dsPaper hr { border: 0; border-top: 1px solid #333; opacity: 1; margin: 10px 0; }
+    #dsPaper .sg { margin: 48px 0 0 auto; width: 320px; text-align: center; }
+    .ds-stage { background: #dde2ea; padding: 18px; overflow: auto; max-height: 820px; }
+    @media print { body.ws-std #dsLeft, .ds-bar, #dsRouteCard, #flowBar, .page-head, .action-bar, #btnBack { display: none !important; } #dsPaper { transform: none !important; } #dsPaperBox { width: auto !important; height: auto !important; } .ds-stage { max-height: none; background: #fff; padding: 0; } }
+  </style>
+</head>
+
+<body class="ws-std">
+
+  <main class="app-main">
+    <a class="btn btn-outline-secondary mb-3" id="btnBack" href="director-list.html">กลับหน้ารายการ</a>
+    <div class="page-head">
+      <div>
+        <p class="ws-kicker">พิจารณา/ลงนามเอกสาร</p>
+        <h1>พิจารณา/ลงนามเอกสาร</h1>
+      </div>
+      <div class="ms-auto d-flex flex-wrap justify-content-end align-items-center gap-2" style="max-width:none"><span id="stBadge" class="d-flex flex-wrap align-items-center gap-1"></span></div>
+    </div>
+    <div id="notFound" class="ws-card d-none"><div class="card-body">ไม่พบเอกสารที่เสนอ <a href="director-list.html">กลับหน้ารายการ</a></div></div>
+    <div id="docView">
+      <div class="ws-card mb-3"><div class="card-body" id="flowBar"></div></div>
+      <div class="row g-3">
+        <div class="col-lg-6" id="dsLeft">
+          <div class="ws-card mb-3"><div class="card-header d-flex align-items-center">เอกสารที่เสนอ<span class="ds-tag">ข้อมูลจากระบบ</span></div><div class="card-body ds-kv" id="info"></div></div>
+          <div class="ws-card mb-3"><div class="card-header d-flex align-items-center">เอกสารแนบ<span class="ds-tag">ข้อมูลจากระบบ</span></div><div class="card-body" id="files"></div></div>
+          <div class="ws-card mb-3"><div class="card-header">ผลการพิจารณา</div><div class="card-body">
+            <label class="form-label field-req">ผลการพิจารณา</label>
+            <div class="d-flex gap-4 mb-3" role="radiogroup" aria-label="ผลการพิจารณา">
+              <label><input class="form-check-input me-1" type="radio" name="dec" value="approve" checked> เห็นชอบและลงนาม</label>
+              <label><input class="form-check-input me-1" type="radio" name="dec" value="return"> ส่งคืนแก้ไข</label>
+            </div>
+            <label class="form-label" for="note">ความเห็นหรือเหตุผล (ต้องระบุเมื่อส่งคืนแก้ไข)</label>
+            <textarea class="form-control" id="note" rows="3" maxlength="500" placeholder="ระบุความเห็นหรือเหตุผลการส่งคืน"></textarea>
+          </div></div>
+          <div class="ws-card mb-3"><div class="card-header d-flex align-items-center">ลายมือชื่ออิเล็กทรอนิกส์<span class="ds-tag">ข้อมูลจากระบบ</span></div><div class="card-body" id="signBox"></div></div>
+        </div>
+        <div class="col-lg-6">
+          <div class="ws-card mb-3" id="paperCard">
+            <div class="card-header"><i class="fa-solid fa-file-lines me-1"></i><span id="paperName"></span></div>
+            <div class="ds-bar d-flex flex-wrap align-items-center gap-2 p-2">
+              <span class="small">หน้า 1 / 1 หน้า</span>
+              <span class="ms-auto d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-light border" id="zOut" title="ย่อขนาด" aria-label="ย่อขนาด"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <strong class="small" id="zTxt"></strong>
+                <button type="button" class="btn btn-sm btn-light border" id="zIn" title="ขยายขนาด" aria-label="ขยายขนาด"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+              </span>
+              <button type="button" class="btn btn-sm btn-outline-primary" id="btnDocx"><i class="fa-solid fa-file-word me-1"></i>ส่งออก DOCX</button>
+              <button type="button" class="btn btn-sm btn-light border" onclick="window.print()" title="พิมพ์ A4" aria-label="พิมพ์ A4"><i class="fa-solid fa-print"></i></button>
+              <button type="button" class="btn btn-sm btn-light border" id="btnFull" title="เต็มจอ" aria-label="เต็มจอ"><i class="fa-solid fa-expand"></i></button>
+            </div>
+            <div class="ds-stage"><div id="dsPaperBox"><div id="paperWrap"><div class="doc-paper" id="dsPaper"></div></div></div></div>
+          </div>
+          <div class="ws-card mb-3" id="dsRouteCard"><div class="card-header d-flex align-items-center">เส้นทางการเสนอ<span class="ds-tag">ข้อมูลจากระบบ</span></div><div class="card-body"><ul class="ds-route" id="route"></ul></div></div>
+        </div>
+      </div>
+      <div id="actionBarSlot"></div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery.min.js"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script src="assets/vendor/supabase/supabase.js"></script>
+  <script src="assets/ecmis-localdb.js"></script>
+  <script src="assets/a7-director-docs.js?v=20261230"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/set2-patch.js"></script>
+  <script>
+    /* RES-040 พิจารณา/ลงนามเอกสาร — หน้าเดียวใช้กับเอกสารทุกประเภทที่เสนอถึง ผอ.กบค. */
+    ECMIS.renderShell('director-list.html');
+    const DD = window.A7DirectorDocs, E = ECMIS.escapeHtml, T = ECMIS.toThaiDigits;
+    const $id = id => document.getElementById(id);
+    const role = ECMIS.currentRole();
+    let doc = DD.get(new URLSearchParams(location.search).get('doc'));
+    let zoom = .75;
+    const decision = () => document.querySelector('input[name="dec"]:checked').value;
+
+    /* เนื้อความบันทึกเสนอตามประเภทเอกสาร */
+    function bodyHtml(r) {
+      const meet = `<span class="hl">${T(r.meet)}</span>`, no = `<span class="hl">${T(r.no)}</span>`;
+      const by = DD.TYPES[r.type].by;
+      const end = to => `<p>จึงเรียนมาเพื่อโปรดพิจารณา หากเห็นชอบโปรดลงนาม${to}</p>`;
+      switch (r.type) {
+        case '4.4.1': return `<p>ด้วยกำหนดให้มีการประชุมคณะกรรมการ ป.ป.ท. ครั้งที่ ${meet} ${by}ได้จัดทำร่างหนังสือเชิญประชุมคณะกรรมการ ป.ป.ท. รายละเอียดตามเอกสารที่แนบมาพร้อมนี้</p>${end('เพื่อออกหนังสือเชิญประชุมต่อไป')}`;
+        case '5.3': return `<p>ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${meet} ได้พิจารณาและมีมติในเรื่องที่ ${no} แล้ว</p><p>${by}ขอนำส่งมติคณะกรรมการ ป.ป.ท. รายละเอียดตามเอกสารที่แนบมาพร้อมนี้</p>${end('เพื่อจัดทำหนังสือส่งมติถึงผู้รับผิดชอบสำนวนต่อไป')}`;
+        case '5.5': return `<p>ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${meet} ได้มีมติในเรื่องที่ ${no} แล้ว ${by}ได้จัดทำบันทึกข้อความแจ้งมติให้หน่วยงานที่เกี่ยวข้องทราบและดำเนินการ</p>${end('เพื่อส่งให้หน่วยงานต่อไป')}`;
+        case '6.1.1': return `<p>ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${meet} มีมติรับไว้ไต่สวน เรื่องที่ ${no} และให้แต่งตั้งคณะอนุกรรมการไต่สวน</p><p>${by}ได้จัดทำร่างคำสั่งคณะกรรมการ ป.ป.ท. แต่งตั้งคณะอนุกรรมการไต่สวนตามมติดังกล่าวแล้ว รายละเอียดตามเอกสารที่แนบมาพร้อมนี้</p>${end('เพื่อเสนอประธานกรรมการ ป.ป.ท. ลงนามในคำสั่งต่อไป')}`;
+        case '7.1.1': return `<p>ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${meet} มีมติชี้มูลความผิด เรื่องที่ ${no}</p><p>${by}ได้จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูลแล้ว รายละเอียดตามเอกสารที่แนบมาพร้อมนี้</p>${end('เพื่อเสนอคณะกรรมการ ป.ป.ท. ลงนามวินิจฉัยชี้มูลต่อไป')}`;
+        default: return `<p>ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${meet} มีมติชี้มูลความผิดทางวินัย เรื่องที่ ${no}</p><p>${by}ได้จัดทำร่างหนังสือลงโทษทางวินัยแล้ว รายละเอียดตามเอกสารที่แนบมาพร้อมนี้</p>${end('เพื่อเสนอประธานกรรมการ ป.ป.ท. ลงนามต่อไป')}`;
+      }
+    }
+    function applyZoom() {
+      const p = $id('dsPaper'); p.style.transform = `scale(${zoom})`;
+      $id('dsPaperBox').style.width = 794 * zoom + 'px'; $id('dsPaperBox').style.height = p.offsetHeight * zoom + 'px';
+      $id('dsPaperBox').style.margin = '0 auto';
+      $id('zTxt').textContent = Math.round(zoom * 100) + '%';
+    }
+    function render() {
+      const t = DD.TYPES[doc.type], s = DD.STATUS[doc.st], signed = doc.st === 'SIGNED' || doc.st === 'PROPOSED', open = doc.st === 'WAIT';
+      const mayEdit = role.id === 'dir_case' && open;
+      $id('stBadge').innerHTML = (doc.no ? `<span class="chip me-1">เลขสำนวน ${E(doc.no)}</span><span class="chip me-1">เลขเรื่อง ${E(doc.matter || '—')}</span>` : `<span class="chip me-1">ประชุมครั้งที่ ${E(doc.meet)}</span>`) + `<span class="dd-pill ${s.cls}">${s.label}</span>`;
+      const cur = open ? { label: `${doc.type} ${t.stepName}`, role: 'ผู้อำนวยการกองบริหารคดี' }
+        : doc.st === 'RETURNED' ? { label: `${doc.type} แก้ไข${t.title}`, role: t.by } : { label: t.next, role: t.nextRole };
+      const nxt = open ? { label: t.next } : doc.st === 'RETURNED' ? { label: `${doc.type} เสนอ ผอ.กบค. ลงนามใหม่` } : null;
+      /* เรื่องที่เสนอจากกลุ่มงาน: ผ่าน 1, 2, 4, 5 แล้วจึงถึง 6 หรือ 7 · ใช้แถบ 8 กระบวนการชุดเดียวกับหน้าอื่น */
+      const path = [1, 2, 4, 5, 6, 7].filter(n => n <= 5 ? n <= t.proc : n === t.proc);
+      $id('flowBar').innerHTML = ECMIS.stageSummaryHtml(nxt ? [cur, nxt] : [cur], 0, false, null, t.proc) + ECMIS.mainProcessBarHtml(path, t.proc, false, null);
+      const docNo = doc.seq ? DD.docNo(doc) : `ออกเลขเมื่อลงนาม (แฟ้ม ${t.file})`;
+      $id('info').innerHTML = [['เลขสำนวน', doc.no || '—'], ['เลขเรื่อง', doc.matter || '—'], ['ครั้งที่ประชุม', doc.meet], ['ประเภทเอกสาร', t.label], ['ขั้นตอน', `${doc.type} ${t.stepName}`], ['ผู้เสนอ', 'เจ้าหน้าที่' + t.by], ['วันที่เสนอ', ECMIS.thaiDate(doc.at)], ['เลขที่หนังสือ', docNo]]
+        .map(([k, v]) => `<span>${k}:</span><div>${E(v)}</div>`).join('');
+      const suffix = (doc.no || 'ครั้งที่ ' + doc.meet).replace('/', '-');
+      $id('files').innerHTML = t.att.map(([n, ext, step]) => `<div class="ds-file"><i class="fa-solid ${ext === 'pdf' ? 'fa-file-pdf text-danger' : 'fa-file-word text-primary'}"></i><div>${E(n)}_${E(suffix)}.${ext}<small>${step[0] === '4' || step[0] === '5' ? 'กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ' : t.by} · ขั้น: ${step}</small></div></div>`).join('');
+      document.querySelectorAll('input[name="dec"]').forEach(i => { i.disabled = !mayEdit; if (!open) i.checked = (i.value === 'return') === (doc.st === 'RETURNED'); });
+      $id('note').disabled = !mayEdit; if (!open) $id('note').value = doc.note || '';
+      const me = ECMIS.getRole('dir_case');
+      $id('signBox').innerHTML = signed
+        ? `<div class="ds-sign ok"><i class="fa-solid fa-circle-check fa-2x text-success"></i><div class="fw-bold mt-1">ลงนามแล้ว</div><div>${me.name} · ${me.title}</div><small class="text-muted">วันที่ลงนาม ${ECMIS.thaiDate(doc.doneAt)} · ใบรับรองอิเล็กทรอนิกส์ (ข้อมูลจำลอง)</small></div>`
+        : `<div class="ds-sign"><i class="fa-solid fa-file-signature fa-2x text-secondary"></i><div class="fw-bold mt-1">ยังไม่ได้ลงนาม</div><small class="text-muted">${open ? 'กดปุ่มลงนามที่แถบด้านล่าง' : 'เอกสารถูกส่งคืนให้ผู้เสนอแก้ไข'}</small></div>`;
+      $id('paperName').textContent = `${t.title} (เรียน ผอ.กบค.)`;
+      $id('dsPaper').innerHTML = `<h2>บันทึกข้อความ</h2>
+        <div><strong>ส่วนราชการ</strong> ${t.by} กองบริหารคดี</div>
+        <div class="d-flex"><div style="flex:1"><strong>ที่</strong> ${doc.seq ? T(DD.docNo(doc)) : T(t.file) + '/ ........'}</div><div style="flex:1"><strong>วันที่</strong> <span class="hl">${T(ECMIS.thaiDate(doc.at))}</span></div></div>
+        <div><strong>เรื่อง</strong> ${t.title.replace(/^บันทึกเสนอ/, 'เสนอ').replace(/^บันทึก/, '')}</div><hr>
+        <div><strong>เรียน</strong> ผู้อำนวยการกองบริหารคดี</div>${bodyHtml(doc)}
+        <div class="sg">${signed ? `ลงนามด้วยลายมือชื่ออิเล็กทรอนิกส์<br>(${me.name})` : 'ลงชื่อ ...............................................'}<br>ผู้อำนวยการกองบริหารคดี${signed ? '<br>' + T(ECMIS.thaiDate(doc.doneAt)) : ''}</div>`;
+      $id('route').innerHTML = `<li class="done"><strong>${t.by}</strong><small>จัดทำ${t.title} · <span class="text-success"><i class="fa-solid fa-check"></i> ผ่านแล้ว</span></small></li>
+        <li class="${signed ? 'done' : 'now'}"><strong>ผู้อำนวยการกองบริหารคดี</strong> ${role.id === 'dir_case' ? '<span class="ds-tag">คุณ</span>' : ''}<small>${signed ? '<span class="text-success"><i class="fa-solid fa-check"></i> ลงนามแล้ว</span>' : doc.st === 'RETURNED' ? 'ส่งคืนแก้ไข: ' + E(doc.note || '') : 'อยู่ระหว่างพิจารณา'}</small></li>
+        <li class="${signed ? 'now' : ''}"><strong>${t.nextRole}</strong><small>${t.nextWork}</small></li>`;
+      $id('actionBarSlot').innerHTML = `<div class="action-bar" id="caseActionBar"><div class="role-hint"><i class="fa-solid fa-user me-1"></i>กำลังดำเนินการในบทบาท: <strong>${role.title}</strong></div>${mayEdit
+        ? `<button type="button" class="btn btn-outline-danger btn-sm" data-act="dirReturn"><i class="fa-solid fa-rotate-left me-1"></i>ส่งคืนแก้ไข</button><button type="button" class="btn btn-navy btn-sm" data-act="dirSign"><i class="fa-solid fa-signature me-1"></i>${t.btn}</button>`
+        : `<div class="no-permission"><i class="fa-solid fa-lock me-1"></i>เอกสารนี้อยู่ในสถานะ "${s.label}" ดูได้อย่างเดียว</div>`}</div>`;
+      applyZoom();
+    }
+    async function handle(act) {
+      const t = DD.TYPES[doc.type], note = $id('note').value.trim(), ret = act === 'dirReturn';
+      if (!ret && decision() === 'return') { ECMIS.toastWarn('เลือกผลการพิจารณาเป็นส่งคืนแก้ไขอยู่ กรุณาเลือก "เห็นชอบและลงนาม" ก่อน'); return; }
+      if (ret) {
+        document.querySelector('input[name="dec"][value="return"]').checked = true;
+        if (!note) { $id('note').classList.add('is-invalid-ecmis'); $id('note').focus(); ECMIS.toastWarn('กรุณาระบุเหตุผลการส่งคืน'); return; }
+      }
+      const ok = await ECMIS.confirmAction({ title: ret ? 'ยืนยันส่งคืนแก้ไข' : 'ยืนยันลงนามเอกสาร',
+        html: `<p>${doc.type} ${E(t.title)}<br>${doc.no ? 'สำนวน <strong>' + E(doc.no) + '</strong>' : 'ประชุมครั้งที่ <strong>' + E(doc.meet) + '</strong>'}</p>` + (ret ? `<p class="mb-0">เหตุผล: ${E(note)}</p>` : `<p class="mb-0">ระบบจะออกเลขหนังสือจากแฟ้ม ${t.file} และส่งไปขั้นตอน ${E(t.next)}</p>`),
+        confirmText: ret ? 'ส่งคืนแก้ไข' : 'ลงนาม', danger: ret });
+      if (!ok.isConfirmed) return;
+      doc = DD.update(doc.id, ret ? { st: 'RETURNED', note, doneAt: DD.today() } : { st: t.final ? 'SIGNED' : 'PROPOSED', note, seq: DD.nextSeq(doc.type), doneAt: DD.today() });
+      ECMIS.toastOk(ret ? 'ส่งคืนแก้ไขแล้ว' : `ลงนามแล้ว เลขที่ ${DD.docNo(doc)}`, ret ? `แจ้ง${t.by}แล้ว` : `ส่งไปขั้นตอน ${t.next}`);
+      render();
+    }
+    if (!doc) { $id('docView').classList.add('d-none'); $id('notFound').classList.remove('d-none'); }
+    else {
+      render();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(applyZoom);
+      $id('actionBarSlot').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) handle(b.dataset.act); });
+      $id('note').addEventListener('input', () => { $id('note').classList.remove('is-invalid-ecmis'); });
+      $id('zIn').addEventListener('click', () => { zoom = Math.min(1.5, zoom + .1); applyZoom(); });
+      $id('zOut').addEventListener('click', () => { zoom = Math.max(.4, zoom - .1); applyZoom(); });
+      $id('btnDocx').addEventListener('click', () => ECMIS.exportDocToDocx($id('paperWrap'), `${DD.TYPES[doc.type].title}_${(doc.no || doc.meet).replace('/', '-')}.docx`));
+      $id('btnFull').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : $id('paperCard').requestFullscreen(); });
+    }
+  </script>
+</body>
+
+</html>

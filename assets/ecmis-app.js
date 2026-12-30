@@ -54,7 +54,11 @@ const ROLES = [
      STATUS ด้านล่าง) — ไม่มีคิว assign อนุสนับสนุนฯ เหมือนเวอร์ชันเดิมก่อนถูกลบใน ddd7210 */
   { id:'dir_case', login:'Bunlue.S', row:4, group:'กองบริหารคดี', title:'ผู้อำนวยการกองบริหารคดี',
     name:'นายบุญลือ สุขเกษม', org:'กองบริหารคดี', lane:'L7', flow:'S3 / T7', act:'7.1, 7.2',
-    perms:['view.assigned','download','urgent.endorse'] }
+    perms:['view.assigned','download','urgent.endorse'] },
+  /* 30/12/2569: ผู้ดูแลระบบ — ใช้เฉพาะหน้าจัดการข้อมูลหลัก (เล่ม 4 V2.4 RES-044) */
+  { id:'sysadmin', login:'Admin.A7', row:0, group:'ผู้ดูแลระบบ', title:'ผู้ดูแลระบบ',
+    name:'ผู้ดูแลระบบ', org:'สำนักงาน ป.ป.ท.', lane:'', flow:'—', act:'—',
+    perms:['admin.master'] }
 ];
 
 /* 18/12/2569 (Process Final 17/12): ตัดขั้นรองเลขาธิการฯ ออกจากแถบขั้นตอน แต่เก็บโค้ดเดิมไว้
@@ -157,6 +161,7 @@ const PERM_DEFS = [
   { k:'memo.submit',   cat:'ปลายน้ำ',   label:'จัดทำบันทึกเสนอนำเรียนประธานฯ' },
   { k:'legal.opinion', cat:'ปลายน้ำ',   label:'จัดทำบันทึกความเห็นทางกฎหมาย' },
   { k:'docnumber.issue',cat:'ปลายน้ำ',  label:'ออกเลขหนังสือ / เลขคำสั่ง', note:'นอกขอบเขต E-CMIS' },
+  { k:'admin.master',  cat:'ผู้ดูแลระบบ',label:'จัดการข้อมูลหลัก' },
   { k:'admin.sla',     cat:'ผู้ดูแลระบบ',label:'ตั้งค่าจำนวนวันแจ้งเตือน SLA' },
   { k:'admin.users',   cat:'ผู้ดูแลระบบ',label:'บริหารผู้ใช้ ประเภทตำแหน่ง และสิทธิ์' },
   { k:'admin.reassign',cat:'ผู้ดูแลระบบ',label:'Re-assign ผู้พิจารณากรณีลา / ตำแหน่งว่าง' },
@@ -957,6 +962,8 @@ function homeHref(roleId){
   const r = roleId || currentRoleId();
   if (r === 'board_sec') return resolvePage('agenda-registry.html');
   if (r === 'case_admin') return resolvePage('case-admin-inbox.html');
+  if (r === 'dir_case') return resolvePage('director-list.html');
+  if (r === 'sysadmin') return resolvePage('master-data.html');
   if (r === 'support_sub' || r === 'sup_chair' || r === 'sup_sec' || r === 'sup_asst') return resolvePage('support-subcommittee-inbox.html');
   if (r === 'subcommittee') return resolvePage('subcommittee-inbox.html');
   if (r === 'anon_sub') return resolvePage('anonymous-inbox.html');
@@ -4049,8 +4056,10 @@ const LOGIN_ALLOWED_ROLE_IDS = [
   'board_sec',
   'board',
   'affairs',
-  'case_admin'
-  /* , 'dir_case' */
+  'case_admin',
+  /* 30/12/2569: เปิด ผอ.กบค. กลับ (RES-039/RES-040) และเพิ่มผู้ดูแลระบบ (RES-044) ตามเล่ม 4 V2.4 */
+  'dir_case',
+  'sysadmin'
 ];
 
 function roleIdForLogin(username){
@@ -4069,7 +4078,10 @@ const PAGE_PERMISSIONS = {
   'board-inbox.html': ['board', 'board_ex'],
   'resolution-inbox.html': ['board_sec'], // หน้านี้เฉพาะ board_sec เท่านั้น — บังคับซ้ำในตัวหน้าเองด้วย (ดูคอมเมนต์ resolution-inbox.html)
   'meeting-report.html': ['board_sec', 'affairs', 'case_admin'],
-  'dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin'],
+  'dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin', 'dir_case'],
+  'director-list.html': ['dir_case'],   // RES-039
+  'director-sign.html': ['dir_case'],   // RES-040
+  'master-data.html': ['sysadmin'],     // RES-044
   'followup-dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin'],
   'case-register.html': null, // public/all roles
   'number-registry.html': ['affairs', 'board_sec', 'case_admin', 'dir_case'],
@@ -4896,7 +4908,18 @@ function m38Reset(reportNo){
   m38Save(state);
 }
 
+/* เอกสารค้างของ ผอ.กบค. (รอลงนาม + ส่งคืนแก้ไข) — ข้อมูลอยู่ใน assets/a7-director-docs.js ซึ่งโหลดเฉพาะหน้าของ ผอ.กบค.
+   หน้าอื่นใช้จำนวนล่าสุดที่หน้านั้นบันทึกไว้ */
+function directorOpenCount(){
+  const DD = typeof window !== 'undefined' && window.A7DirectorDocs;
+  if (DD) { const n = DD.openCount(); try { sessionStorage.setItem('a7_director_open', n); } catch (e) {} return n; }
+  return Number(sessionStorage.getItem('a7_director_open')) || 0;
+}
+
 const NAV = [
+  { section:'ผู้ดูแลระบบ' },
+  { href:'master-data.html',           icon:'fa-database',        label:'จัดการข้อมูลหลัก',
+    visible: role => !!role && role.id === 'sysadmin' },
   { section:'ภาพรวม' },
   { href: role => homeHref(role?.id),     icon:'fa-inbox',
 
@@ -4915,8 +4938,11 @@ const NAV = [
     },
     /* board_sec's badge lives on the resolution-inbox.html item below instead — that page
        (not this home item) is what actually shows the full inboxFor() scope of cases. */
-    badge: role => !role || role.id !== 'board_sec' },
-  { href:'case-register.html',         icon:'fa-folder-open',      label:'ทะเบียนสำนวน' },
+    badge: role => !role || role.id !== 'board_sec',
+    badgeCount: role => role && role.id === 'dir_case' ? directorOpenCount() : (role && role.id === 'board_sec' ? 0 : inboxFor(role && role.id).length),
+    visible: role => !role || role.id !== 'sysadmin' },
+  { href:'case-register.html',         icon:'fa-folder-open',      label:'ทะเบียนสำนวน',
+    visible: role => !role || role.id !== 'sysadmin' },
   /* ทะเบียนคุมเลขสารบรรณ (checklist สารบรรณ x Process 20/11/2569) — ผู้ขอเลข: กลุ่มงานกิจการฯ, กลุ่มงานคำวินิจฉัยฯ, กองบริหารคดี */
   { href:'number-registry.html',       icon:'fa-hashtag',          label:'ทะเบียนคุมเลขสารบรรณ',
     visible: role => !!role && ['affairs','board_sec','case_admin','dir_case'].includes(role.id) },
@@ -4944,7 +4970,7 @@ const NAV = [
   { href:'agenda-registry.html',       icon:'fa-table-list',       label:'ทะเบียนวาระการประชุม',
     /* board_sec/secgen/chairman/affairs ซ่อนลิงก์นี้ไว้ — ประธานฯ, เลขาธิการฯ และกลุ่มงานกิจการฯ ไม่มีกระบวนงานในหน้านี้ */
     /* 18/12/2569 (รอบ 2): ซ่อนจาก anon_sub ด้วย — เลนคณะอนุกรรมการบัตรสนเท่ห์ (Process Final หน้า 03) มีเพียง 3.1 / 3.2 */
-    visible: role => !!role && role.id !== 'secgen' && role.id !== 'board_sec' && role.id !== 'chairman' && role.id !== 'affairs' && role.id !== 'case_admin' && role.id !== 'anon_sub' },
+    visible: role => !!role && role.id !== 'secgen' && role.id !== 'board_sec' && role.id !== 'chairman' && role.id !== 'affairs' && role.id !== 'case_admin' && role.id !== 'anon_sub' && role.id !== 'dir_case' && role.id !== 'sysadmin' },
   /* 18/12/2569 (รอบ 2): 5.5 / 5.6 อยู่เลนกลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (Process Final หน้า 05) — เดิม role.id === 'affairs' */
   { href:'resolution-dispatch.html',      icon:'fa-file-circle-check', label:'ส่งบันทึกข้อความแจ้งมติ / แจ้งผลมติ',
     visible: role => !!role && role.id === 'board_sec' },
@@ -4955,7 +4981,7 @@ const NAV = [
     /* 18/12/2569: ซ่อนจากเมนู (ไม่อยู่ใน Process Final 17/12) — เดิม visible: role => !!role && ['affairs','board_sec','chairman','board','case_admin'].includes(role.id) */
     visible: () => false },
   { href:'dashboard.html',                icon:'fa-chart-pie',        label:'Dashboard สถิติมติ',
-    visible: role => !!role && ['affairs','board_sec','chairman','board','secgen','case_admin'].includes(role.id) },
+    visible: role => !!role && ['affairs','board_sec','chairman','board','secgen','case_admin','dir_case'].includes(role.id) },
   /* คู่มือต้นแบบ (Demo Mode เท่านั้น) — ผังกระบวนงานเชื่อมหน้าจอ และคู่มือเดิน Flow ตาม User Flow V1.0.14 */
   /* ชุดที่ 2 (15/12/2569): ซ่อนเมนูคู่มือต้นแบบ (สาธิต) ไม่ให้ปรากฏในภาพหน้าจอฉบับส่ง — เปิดตรงด้วย URL ได้ */
   { section:'คู่มือต้นแบบ', visible: () => false },
@@ -4967,6 +4993,7 @@ const NAV = [
    ใช้ <i> (ไม่ใช่ <span>) เพื่อไม่ให้ถูกซ่อนตอนพับเมนู (body.sidebar-collapsed ซ่อน .nav-link span)
    ไอคอนที่ไม่มีในชุดนี้ใช้ Font Awesome เดิม */
 const NAV_ICON_SVG = {
+  'fa-database': '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   'fa-inbox': '<path d="M4 4h16v16H4z"/><path d="M4 14h4l2 3h4l2-3h4"/>',
   'fa-folder-open': '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H3z"/><path d="M3 10h18l-2 9H5z"/>',
   'fa-hashtag': '<path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/>',
