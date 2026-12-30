@@ -147,6 +147,25 @@
     if (n.role === 'any') return activeRole() || 'secgen';
     return '';
   }
+  /* หาปุ่มเป้าหมายของขั้นในหน้าจอ (ใช้ทั้งคู่มือและตัวช่วยสาธิต): sel → data-guide-id → ปุ่ม/ลิงก์ในแถวของเรื่องตัวอย่าง → ปุ่มดำเนินการ → ข้อความตรงกัน */
+  function findTarget(doc, n) {
+    const vis = e => e.getClientRects().length > 0 && !e.closest('#a7Helper, #a7HelperChip');
+    if (n.sel) { const e = doc.querySelector(n.sel), t = e && (e.closest('label') || e); return t && vis(t) ? t : null; }
+    if (!n.target) return null;
+    const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
+    const key = norm(n.target).replace(/\s*\(.*$/, '').replace(/\s*→.*$/, '');
+    const byGuide = doc.querySelector(`[data-guide-id="${CSS.escape(key)}"]`);
+    if (byGuide) return byGuide;
+    const match = c => c.find(e => norm(e.innerText) === key) || c.find(e => norm(e.innerText).startsWith(key)) || (key.length > 5 && c.find(e => norm(e.innerText).includes(key)));
+    if (n.case && /\d{3,4}\/\d{4}/.test(n.case)) {
+      const inRow = [...doc.querySelectorAll('button, a, [role="button"]')].filter(vis).filter(e => { const r = e.closest('tr, .card, li, .list-group-item'); return r && r.innerText.includes(n.case); });
+      const f = match(inRow); if (f) return f;
+    }
+    for (const sel of ['.action-bar [data-act]', '.action-bar button', 'main button', 'main a', 'label', '.form-label', '.card-header', 'h6', 'button', 'a']) {
+      const f = match([...doc.querySelectorAll(sel)].filter(vis)); if (f) return f;
+    }
+    return null;
+  }
   function statusMeta(s) { return STATUS[s] || { label: '—', icon: 'fa-circle', cls: 'st-none', desc: '' }; }
   function ruleText(code) { return D.rules[code] ? `${code} ${D.rules[code]}` : code; }
   function pendingText(code) { return D.pendingConfirm[code] ? `${code} ${D.pendingConfirm[code]}` : code; }
@@ -394,7 +413,7 @@
     D, esc, STATUS, statusMeta, ruleText, pendingText,
     allowedOptions, option, setOption, roles, roleInfo, roleLabel, activeRole,
     pagesOf, pageOf, lessonOf, placeOf, nodeOf, procOf, outEdges, choicesOf, advance, predict, choiceIndexFor, connectorTargets, scenarioFor,
-    screenUrl, roleForNode, load, save, reset, switchRole, mountRoleSwitcher,
+    screenUrl, roleForNode, findTarget, load, save, reset, switchRole, mountRoleSwitcher,
     pageMermaid, overviewMermaid, overviewData, renderMermaid, panZoom, exportSvg, exportPng, download
   };
 })(window);

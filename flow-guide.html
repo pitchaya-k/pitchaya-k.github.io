@@ -36,6 +36,7 @@
         <li>กด <b>ถัดไป</b> เพื่อไปขั้นต่อไป เมื่องานเปลี่ยนผู้รับผิดชอบ กด <b>สลับไปยังบทบาทถัดไป</b> ได้ทันทีโดยไม่ต้องเข้าสู่ระบบใหม่</li>
       </ol>
       <p class="small text-muted mb-2">คู่มือนี้อยู่ใน<b>โหมดสาธิต</b> กดปุ่มตามขั้นตอนได้โดยไม่บันทึกข้อมูลจริง · แต่ละขั้นใช้เรื่องตัวอย่างที่อยู่ในสถานะของขั้นนั้น เลขสำนวนจึงเปลี่ยนไปในแต่ละขั้น</p>
+      <p class="small mb-2">ถ้าต้องการกดเล่นหน้าจอเองโดยมีตัวช่วยบอกตำแหน่งและขั้นถัดไป <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="btnHelper"><i class="fa-solid fa-hand-pointer me-1"></i>เปิดตัวช่วยบนหน้าจอจริง</button></p>
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <label class="small fw-bold" for="fProc">กระบวนการ</label>
         <select class="form-select form-select-sm" id="fProc" style="width:auto"></select>
@@ -84,10 +85,10 @@
   <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
   <script src="assets/vendor/supabase/supabase.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/ecmis-app.js?v=20261230-main10"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main11"></script>
 <script src="assets/set2-patch.js"></script>
-  <script src="assets/a7-flow-data.js?v=20261230-pf11"></script>
-  <script src="assets/a7-flow-common.js?v=20261230-pf11"></script>
+  <script src="assets/a7-flow-data.js?v=20261230-pf12"></script>
+  <script src="assets/a7-flow-common.js?v=20261230-pf12"></script>
   <script>
   (function () {
     const F = window.A7Flow, D = F.D, esc = F.esc;
@@ -130,6 +131,11 @@
       $('scenList').innerHTML = cards || '<div class="a7f-empty">ไม่มีสถานการณ์ของกระบวนการนี้</div>';
     }
     $('fProc').addEventListener('change', paintScenarios);
+    $('btnHelper').addEventListener('click', () => {
+      const E = window.ECMIS;
+      if (!sessionStorage.getItem('ecmis_authed') || !F.activeRole()) F.switchRole('secgen', 'helper');
+      location.href = E.homeHref(F.activeRole()) + '?helper=1';
+    });
     $('scenList').addEventListener('click', e => {
       const b = e.target.closest('button[data-sc]'); if (!b) return;
       const from = document.querySelector(`select[data-from="${CSS.escape(b.dataset.sc)}"]`).value;
@@ -273,9 +279,7 @@
       render();
     }
     function highlight(doc, fwin, n) {
-      const bySel = n.sel ? doc.querySelector(n.sel) : null;
-      const selEl = bySel ? (bySel.closest('label') || bySel) : null;
-      const t = n.sel ? (selEl && selEl.getClientRects().length ? selEl : null) : findTarget(doc, n.target, n.case);
+      const t = F.findTarget(doc, n);
       doc.querySelectorAll('.a7g-target').forEach(x => x.classList.remove('a7g-target'));
       doc.querySelectorAll('.a7g-tip').forEach(x => x.remove());
       S.targetFound = !!t; F.save(S);
@@ -296,27 +300,6 @@
     }
     function flashFrame(doc, msg) {
       const d = doc.createElement('div'); d.className = 'a7g-blocked'; d.textContent = msg; doc.body.appendChild(d); setTimeout(() => d.remove(), 2200);
-    }
-    /* หาเป้าหมาย: data-guide-id ก่อน → ปุ่ม/ลิงก์ในแถวของเรื่องตัวอย่าง → ปุ่มดำเนินการ → ปุ่ม/ลิงก์/ป้ายช่อง (ไม่ใช้หัวตาราง) */
-    function findTarget(doc, text, caseId) {
-      if (!text) return null;
-      const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
-      const key = norm(text).replace(/\s*\(.*$/, '').replace(/\s*→.*$/, '');
-      const vis = e => !!(e.offsetWidth || e.offsetHeight || e.getClientRects().length);
-      const byGuide = doc.querySelector(`[data-guide-id="${CSS.escape(key)}"]`);
-      if (byGuide) return byGuide;
-      const match = c => c.find(e => norm(e.innerText) === key) || c.find(e => norm(e.innerText).startsWith(key)) || (key.length > 5 && c.find(e => norm(e.innerText).includes(key)));
-      const clickable = [...doc.querySelectorAll('button, a, [role="button"]')].filter(vis);
-      if (caseId && /\d{3,4}\/\d{4}/.test(caseId)) {
-        const inRow = clickable.filter(e => { const r = e.closest('tr, .card, li, .list-group-item'); return r && r.innerText.includes(caseId); });
-        const f = match(inRow); if (f) return f;
-      }
-      const pools = ['.action-bar [data-act]', '.action-bar button', 'main button', 'main a', 'label', '.form-label', '.card-header', 'h6', 'button', 'a'];
-      for (const sel of pools) {
-        const f = match([...doc.querySelectorAll(sel)].filter(vis));
-        if (f) return f;
-      }
-      return null;
     }
     /* ข้อความจากหน้าต้นแบบ: มีคำขอเขียนฐานข้อมูล (ถูกบล็อกในโหมดสาธิต) = ผู้ใช้กดดำเนินการแล้ว */
     window.addEventListener('message', e => {

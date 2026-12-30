@@ -1,17 +1,17 @@
 # Graph Report - pitchaya-k.github.io  (2026-12-30)
 
 ## Corpus Check
-- 82 files · ~11,836,645 words
+- 82 files · ~11,837,152 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 48 file(s) not represented in the graph (top: .drawio 19, .csv 8, .pptx 6)
 
 ## Summary
-- 1199 nodes · 2266 edges · 67 communities (56 shown, 11 thin omitted)
+- 1200 nodes · 2268 edges · 67 communities (56 shown, 11 thin omitted)
 - Extraction: 80% EXTRACTED · 20% INFERRED · 0% AMBIGUOUS · INFERRED: 462 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7c96a5e7`
+- Built from commit: `ea9bae79`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,14 +23,14 @@
 - ecmis-app.js
 - Junction Bridge A7
 - escapeHtml
-- caseFlowSteps
+- deputy-rules.test.mjs
 - currentRoleId
 - Dashboard Analytics
 - a7-director-docs.js
 - create
 - a7-master-data.js
 - anon-cards.js
-- markNotifRead
+- noteDemoRoleSwitch
 - Seed Deputy Cases
 - initRichTextBox
 - แก้ Prototype กิจกรรมที่ 7 ตาม feedback IT 18/12/2569
@@ -44,7 +44,7 @@
 - Board Resolution Sync
 - Secgen Rules Tests
 - กล่อง "ซับซ้อนหรือไม่" และ "เร่งด่วนหรือไม่" — หน้าเลขาธิการฯ พิจารณา/ลงนาม (กิจกรรม 7)
-- ref_node_fs
+- localdb.test.mjs
 - E-CMIS Model Store
 - Case Status Transitions
 - M38 Reports
@@ -113,19 +113,19 @@
 
 ### Community 0 - "getRole"
 Cohesion: 0.12
-Nodes (21): actionBar(), applyDemoRoleParam(), can(), canAct(), canEditMaster(), caseRouteChainHtml(), chainOpinionText(), chainStepOpinion() (+13 more)
+Nodes (26): actionBar(), can(), canAct(), canEditMaster(), caseFlowSteps(), caseRouteChainHtml(), caseStepActorIds(), caseStepInfo() (+18 more)
 
 ### Community 1 - "Agenda Registry"
 Cohesion: 0.08
 Nodes (43): addItem(), addMeeting(), agendaLookupFromCase(), boardMeetings(), boardMeetingView(), caseChip(), combinedCaseRef(), deleteItem() (+35 more)
 
 ### Community 2 - "toastOk"
-Cohesion: 0.11
-Nodes (26): applyColorMode(), changeFont(), cleanupVoice(), exportDocToPdf(), fontBaseSize(), getSuggestionsData(), hideFloatToast(), stop() (+18 more)
+Cohesion: 0.10
+Nodes (29): applyColorMode(), changeFont(), cleanupVoice(), exportDocToPdf(), fontBaseSize(), getSuggestionsData(), hideFloatToast(), stop() (+21 more)
 
 ### Community 3 - "renderShell"
-Cohesion: 0.11
-Nodes (25): applyDeadlineNotifRefresh(), buildDeadlineNotifItems(), canViewCase(), currentRole(), daysUntilFakeIso(), fakeTodayIso(), formatNotifReadAt(), getReadNotifIds() (+17 more)
+Cohesion: 0.10
+Nodes (30): applyDeadlineNotifRefresh(), applyNotifReadToItem(), buildDeadlineNotifItems(), canViewCase(), currentRole(), daysUntilFakeIso(), ensureNotificationSupabase(), formatNotifReadAt() (+22 more)
 
 ### Community 4 - "ecmis-app.js"
 Cohesion: 0.04
@@ -137,15 +137,15 @@ Nodes (35): applyLinkedCase(), baseResult(), choose(), disciplineFollowUp(), ecm
 
 ### Community 6 - "escapeHtml"
 Cohesion: 0.15
-Nodes (19): caseByRef(), caseNo(), caseNoListHtml(), caseNoSubstitute(), caseRefText(), caseSearchText(), dash(), escapeHtml() (+11 more)
+Nodes (17): caseByRef(), caseNo(), caseNoListHtml(), caseNoSubstitute(), caseRefText(), caseSearchText(), dash(), fakeTodayIso() (+9 more)
 
-### Community 7 - "caseFlowSteps"
-Cohesion: 0.19
-Nodes (17): caseFlowSteps(), caseStepActorIds(), caseStepInfo(), caseStepperHtml(), comparePinnedCases(), enforceCaseReadOnly(), isCaseReadOnlyFor(), liveCaseForReadOnly() (+9 more)
+### Community 7 - "deputy-rules.test.mjs"
+Cohesion: 0.20
+Nodes (8): chain, dep, deputy, here, noOpinion, source, window, withOpinion
 
 ### Community 8 - "currentRoleId"
-Cohesion: 0.23
-Nodes (16): autoMountAttachmentCard(), canAccessPage(), currentRoleId(), getCase(), homeHref(), __hubBridgeCases(), isCase72(), isUrgentAgendaCase() (+8 more)
+Cohesion: 0.17
+Nodes (19): autoMountAttachmentCard(), canAccessPage(), comparePinnedCases(), currentRoleId(), currentSubTeam(), getCase(), homeHref(), __hubBridgeCases() (+11 more)
 
 ### Community 9 - "Dashboard Analytics"
 Cohesion: 0.13
@@ -167,9 +167,9 @@ Nodes (3): list(), load(), save()
 Cohesion: 0.39
 Nodes (5): all(), get(), load(), save(), update()
 
-### Community 14 - "markNotifRead"
-Cohesion: 0.53
-Nodes (6): applyNotifReadToItem(), ensureNotificationSupabase(), handleNotifLinkClick(), loadNotifReadReceipts(), markNotifRead(), refreshNotifReadUi()
+### Community 14 - "noteDemoRoleSwitch"
+Cohesion: 0.36
+Nodes (8): applyDemoRoleParam(), demoGuardFetch(), demoReadOnly(), inGuideFrame(), noteDemoRoleSwitch(), readDemoSession(), renderDemoGuideChip(), 5.12 ผังกระบวนงานและหน้าจอ / คู่มือเดิน Flow / สลับบทบาท (เพิ่ม 22/11/2569)
 
 ### Community 15 - "Seed Deputy Cases"
 Cohesion: 0.10
@@ -219,9 +219,9 @@ Nodes (11): aligned, alignedCase, diverged, divergedCase, forward, here, nacc, r
 Cohesion: 0.07
 Nodes (31): init(), linkBtn(), mockSecgenRoute(), mountOpinionCard(), render(), update(), noComplexLabel(), opinionCardHtml() (+23 more)
 
-### Community 30 - "ref_node_fs"
-Cohesion: 0.10
-Nodes (15): chain, dep, deputy, here, noOpinion, source, window, withOpinion (+7 more)
+### Community 30 - "localdb.test.mjs"
+Cohesion: 0.22
+Nodes (7): freshClient(), here, memoryStorage(), sb, SEED, SRC, w
 
 ### Community 34 - "Case Status Transitions"
 Cohesion: 0.15
@@ -232,12 +232,12 @@ Cohesion: 0.32
 Nodes (8): m38Act(), m38Get(), m38Load(), m38PendingCount(), m38Reports(), m38Reset(), m38Save(), m38VisibleFor()
 
 ### Community 42 - "initAttachmentCard"
-Cohesion: 0.07
-Nodes (44): attachBadge(), attachExt(), attachSize(), attachStageOf(), attachWhen(), confirmAction(), initAttachmentCard(), fadeOutRow() (+36 more)
+Cohesion: 0.08
+Nodes (41): attachBadge(), attachExt(), attachSize(), attachStageOf(), attachWhen(), confirmAction(), initAttachmentCard(), fadeOutRow() (+33 more)
 
 ### Community 44 - "verify_walk.py"
 Cohesion: 0.05
-Nodes (10): walk(), clean(), main(), run_agent(), route(), guard(), open_page(), click_label() (+2 more)
+Nodes (12): walk(), L(), T(), clean(), main(), run_agent(), route(), guard() (+4 more)
 
 ### Community 45 - "backfill-stale-agenda-links.mjs"
 Cohesion: 0.20
@@ -281,7 +281,7 @@ Nodes (5): กิจกรรมที่ 7 · รายงานการแม
 
 ### Community 125 - "supabaseRowToCase"
 Cohesion: 0.12
-Nodes (25): addDaysToDateStr(), addYearsToDateStr(), buildChainOpinions(), cacheLiveCases(), caseLineOf(), chainStepsDone(), demoGuardFetch(), demoReadOnly() (+17 more)
+Nodes (29): addDaysToDateStr(), addYearsToDateStr(), buildChainOpinions(), cacheLiveCases(), caseLineOf(), chainStepsDone(), enforceCaseReadOnly(), escapeHtml() (+21 more)
 
 ### Community 174 - "saraban-docs.js"
 Cohesion: 0.20
@@ -328,7 +328,7 @@ Cohesion: 0.42
 Nodes (8): autoBanner(), bannerHtml(), injectCss(), isOpenFor(), recordOf(), roleName(), signerRoleOf(), stageOf()
 
 ### Community 304 - "ref_node_fs"
-Cohesion: 0.31
+Cohesion: 0.27
 Nodes (7): fetchAll(), main(), OUT, prune(), readConf(), ROOT, TABLES
 
 ### Community 343 - "กจ.7 · Business Flow — OPTION B (รอบ 03/11/2569)"
@@ -342,16 +342,16 @@ Nodes (5): กจ.7 · Business Flow — OPTION B (รอบ 03/11/2569), รอ
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does ``trr_resolution_data` JSON keys (from the write/patch sites)` connect `2. Schema: fields the code uses` to `saraban-docs.js`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+  _High betweenness centrality (0.049) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `init()` (e.g. with `ecmis-livedoc.js` and `onEditBarClick()`) actually correct?**
   _`init()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `getRole` be split into smaller, more focused modules?**
-  _Cohesion score 0.11904761904761904 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12 - nodes in this community are weakly interconnected._
 - **Should `Agenda Registry` be split into smaller, more focused modules?**
   _Cohesion score 0.07910014513788098 - nodes in this community are weakly interconnected._
 - **Should `toastOk` be split into smaller, more focused modules?**
-  _Cohesion score 0.10541310541310542 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09655172413793103 - nodes in this community are weakly interconnected._
 - **Should `renderShell` be split into smaller, more focused modules?**
-  _Cohesion score 0.11384615384615385 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1010752688172043 - nodes in this community are weakly interconnected._
 - **Should `ecmis-app.js` be split into smaller, more focused modules?**
   _Cohesion score 0.035298035298035296 - nodes in this community are weakly interconnected._

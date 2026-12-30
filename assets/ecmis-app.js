@@ -4327,6 +4327,84 @@ function demoGuardFetch(baseFetch){
     return baseFetch(input, init);
   };
 }
+/* ===== ตัวช่วยสาธิตบนหน้าจอจริง (assets/a7-demo-helper.js) =====
+   - ปุ่มลอยมุมซ้ายล่าง กดแล้วจึงโหลดแผง · ซ่อนถาวรด้วย ?helper=0 หรือปุ่มในแผง เรียกกลับด้วย ?helper=1 หรือปุ่มในคู่มือ
+   - เปิดตัวช่วย = พื้นที่ลองกด: ทุกปุ่มทำงานตามปกติ แต่ข้อมูลที่บันทึกอยู่ในหน่วยความจำของหน้านี้เท่านั้น เปลี่ยนหน้าแล้วกลับเป็นค่าเดิม
+   - สถานะแยกตามแท็บ (sessionStorage) */
+const A7H_KEY = 'a7_helper', A7H_HIDE = 'a7_helper_hidden';
+const A7H_SRC = (document.currentScript && document.currentScript.src) || '';
+let a7hState = null;
+const demoHelper = (function(){
+  const read = () => { try { return JSON.parse(sessionStorage.getItem(A7H_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const state = () => a7hState || (a7hState = read());
+  const save = p => { a7hState = Object.assign(state(), p); try { sessionStorage.setItem(A7H_KEY, JSON.stringify(a7hState)); } catch (e) { /* ignore */ } return a7hState; };
+  const top = () => { try { return window.top === window; } catch (e) { return false; } };
+  const sandbox = () => { const s = state(); return !!s.on && !s.live && top(); };
+  const hidden = () => { try { return localStorage.getItem(A7H_HIDE) === '1'; } catch (e) { return false; } };
+  /* แถบปุ่มลอยด้านล่างต้องไม่ถูกบัง */
+  const bottomGap = () => { const b = document.querySelector('.action-bar'); if (!b) return 16; const r = b.getBoundingClientRect(); return r.height && r.bottom > innerHeight - 40 && r.top < innerHeight ? Math.round(innerHeight - r.top) + 8 : 16; };
+
+  /* พื้นที่ลองกด */
+  let touched = false;
+  const overlay = new Map();
+  /* ค่าหน้าตาของจอ การเข้าสู่ระบบ และสถานะตัวช่วย เก็บตามปกติ */
+  const pass = (k, v) => k === A7H_HIDE || k === A7_DEMO_KEY || /auth|color_mode|sidebar|font_step/i.test(k) || v === '0' || v === '1';
+  (function install(){
+    try {
+      const P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, ls = window.localStorage;
+      P.getItem = function (k) { return this === ls && overlay.has(String(k)) ? overlay.get(String(k)) : g.call(this, k); };
+      P.setItem = function (k, v) { if (this === ls && sandbox() && !pass(String(k), String(v))) { overlay.set(String(k), String(v)); touched = true; return; } if (this === ls) overlay.delete(String(k)); return s.call(this, k, v); };
+      P.removeItem = function (k) { if (this === ls && sandbox() && !pass(String(k), '')) { overlay.set(String(k), null); touched = true; return; } if (this === ls) overlay.delete(String(k)); return r.call(this, k); };
+      if (window.IDBObjectStore) ['put', 'add', 'delete', 'clear'].forEach(m => { const o = IDBObjectStore.prototype[m]; IDBObjectStore.prototype[m] = function () { return sandbox() ? this.count() : o.apply(this, arguments); }; });
+      if (typeof window.fetch === 'function') { const f = window.fetch; window.fetch = function (i, n) { const m = String((n && n.method) || (i && i.method) || 'GET').toUpperCase(); return sandbox() && /^(POST|PATCH|PUT|DELETE)$/.test(m) ? Promise.resolve(new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })) : f.apply(this, arguments); }; }
+    } catch (e) { console.error('demo sandbox', e); }
+  })();
+
+  let loading = null;
+  const base = A7H_SRC.replace(/[^/]*$/, '');
+  const js = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + f + '?v=20261230-h4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  function load(){
+    return loading || (loading = (async () => { if (!window.A7FLOW) await js('a7-flow-data.js'); if (!window.A7Flow) await js('a7-flow-common.js'); if (!window.A7HelperUI) await js('a7-demo-helper.js'); })().catch(e => { loading = null; throw e; }));
+  }
+  function open(){
+    save({ on: true, min: false });
+    const c = document.getElementById('a7HelperChip'); if (c) c.remove();
+    const had = !!window.A7HelperUI;
+    return load().then(() => { if (had) window.A7HelperUI.open(); }).catch(() => { save({ on: false }); chip(); toast('เปิดตัวช่วยไม่สำเร็จ ลองใหม่อีกครั้ง', 'danger'); });
+  }
+  /* ข้อมูลที่ลองกดค้างอยู่ในหน้านี้ ต้องโหลดใหม่ก่อนกลับไปบันทึกจริง */
+  function leave(){ if (touched) location.reload(); }
+  function close(){ save({ on: false, live: false, spot: false }); if (window.A7HelperUI) window.A7HelperUI.close(); if (touched) leave(); else chip(); }
+  function hide(){ try { localStorage.setItem(A7H_HIDE, '1'); } catch (e) { /* ignore */ } close(); const c = document.getElementById('a7HelperChip'); if (c) c.remove(); }
+  async function setLive(on){
+    if (on) {
+      const r = await Swal.fire({ icon: 'warning', title: 'เปลี่ยนเป็นบันทึกจริง?', text: 'ปุ่มบันทึกและลงนามจะเปลี่ยนข้อมูลของต้นแบบในเบราว์เซอร์นี้ เรื่องตัวอย่างบางเรื่องอาจใช้กับขั้นเดิมไม่ได้', showCancelButton: true, confirmButtonText: 'บันทึกจริง', cancelButtonText: 'ยกเลิก', reverseButtons: true });
+      if (!r.isConfirmed) return false;
+    }
+    save({ live: on }); location.reload(); return true;
+  }
+  /* วางข้างเมนูซ้าย ไม่บังปุ่มออกจากระบบ */
+  const chipLeft = () => { const s = document.getElementById('appSidebar'); return Math.max(0, s ? Math.round(s.getBoundingClientRect().right) : 0) + 16; };
+  function chip(){
+    if (hidden() || state().on || document.getElementById('a7HelperChip')) return;
+    const b = document.createElement('button');
+    b.id = 'a7HelperChip'; b.type = 'button'; b.className = 'no-print';
+    b.style.cssText = `position:fixed;left:${chipLeft()}px;bottom:${bottomGap()}px;z-index:1080;background:#0a2647;color:#fff;border:2px solid #c9a227;border-radius:999px;padding:.4rem .85rem;font:600 .85rem Sarabun,sans-serif;box-shadow:0 6px 18px rgba(8,43,80,.25)`;
+    b.innerHTML = '<i class="fa-solid fa-route me-1"></i>ตัวช่วยสาธิต';
+    b.addEventListener('click', open);
+    document.body.appendChild(b);
+    const g = document.getElementById('a7GuideChip'); if (g) g.style.bottom = (bottomGap() + 46) + 'px';
+  }
+  function mount(){
+    if (!top()) return;
+    const q = new URLSearchParams(location.search).get('helper');
+    try { if (q === '0') localStorage.setItem(A7H_HIDE, '1'); if (q === '1') localStorage.removeItem(A7H_HIDE); } catch (e) { /* ignore */ }
+    if (q === '0') { save({ on: false }); return; }
+    if (hidden()) return;
+    if (q === '1' || state().on) open(); else { chip(); setTimeout(() => { const c = document.getElementById('a7HelperChip'); if (c) { c.style.bottom = bottomGap() + 'px'; c.style.left = chipLeft() + 'px'; } }, 1500); }
+  }
+  return { state, save, sandbox, hidden, bottomGap, open, close, hide, setLive, mount };
+})();
 function renderDemoGuideChip(){
   try {
     if (window.top !== window) return;
@@ -5394,6 +5472,7 @@ function renderShell(activeHref){
   const roleSel = document.getElementById('a7RoleSelect');
   if(roleSel) roleSel.addEventListener('change', () => setRole(roleSel.value, { home: true }));
   renderDemoGuideChip();
+  demoHelper.mount();
   const tog = document.getElementById('sbToggle');
   if(tog) tog.addEventListener('click', () => document.getElementById('appSidebar').classList.toggle('open'));
   const collapseTog = document.getElementById('sbCollapseToggle');
@@ -10027,7 +10106,7 @@ if (typeof localStorage !== 'undefined') {
   initAuditTrail, initChecklistGatekeeper, initBulkActions, initDragDropUpload,
   initDocPaneToggle, initDocFullscreen, initCardCollapse, initRichTextBox, initDocEditor, renderDocToolbar, renderBackButton,
   initDocPagination, updateDocPaginationUI,
-  readDemoSession, applyDemoRoleParam, noteDemoRoleSwitch, inGuideFrame, demoReadOnly,
+  readDemoSession, applyDemoRoleParam, noteDemoRoleSwitch, inGuideFrame, demoReadOnly, demoHelper,
 
   getSuggestionsData, saveSuggestionsData, openSuggestionsModal, initWritingSuggestions
 };
