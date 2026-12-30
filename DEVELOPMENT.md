@@ -42,7 +42,7 @@ pitchaya-k.github.io/
 ## 3. กระบวนการทำงานของระบบ (ตามโค้ด)
 
 ### 3.1 ลำดับตั้งแต่เปิดเว็บ
-1. `login.html` → ตรวจ username ใน `LOGIN_ALLOWED_ROLE_IDS` (10 บทบาท), ไม่ตรวจรหัสผ่าน → ตั้ง `sessionStorage.ecmis_authed / ecmis_role / ecmis_username` → ไป `ECMIS.homeHref(role)`
+1. `login.html` → ตรวจ username ใน `LOGIN_ALLOWED_ROLE_IDS` (11 บทบาท), ไม่ตรวจรหัสผ่าน → ตั้ง `sessionStorage.ecmis_authed / ecmis_role / ecmis_username` → ไป `ECMIS.homeHref(role)`
 2. ทุกหน้าเรียก `ECMIS.renderShell('<ชื่อไฟล์>.html')` เป็นอย่างแรกใน `<script>`:
    - ไม่ล็อกอิน → redirect `login.html`
    - `canAccessPage(หน้า, role)` เทียบ `PAGE_PERMISSIONS` → ไม่มีสิทธิ์ = toast + redirect หน้าแรก
@@ -123,7 +123,7 @@ python -m http.server 8765 --bind 127.0.0.1
 - รายการเอกสารที่ต้องขอเลข 18 รายการ (Option B) อยู่ใน `SARABAN_DOCS` ของ `assets/saraban-docs.js` ตาม Check List สารบรรณ x Process 20/11/2569 พร้อมแฟ้มทะเบียนส่ง (ปป 0004 / .3 / .5 / ว / ป)
 - การ์ด "เลขหนังสือของขั้นนี้" = `ECMIS.mountSarabanDocs({ host, kase | kases, group, codes, inputs, readonly, onChange })` ใช้ใน ruling-report, order, board-resolution, resolution-72, meeting-report, meeting-docs
 - ลำดับในการ์ด: ขอเลข (หน้าต่าง 4 ขั้นตาม wireframe W1) → แนบไฟล์ฉบับลงนาม → ส่งต่อในระบบสารบรรณ หรือส่งไปรษณีย์ (EMS) → ปิดเรื่อง · กันเลขซ้ำด้วยรหัสอ้างอิง `E-CMIS|สำนวน|ขั้น|slot|vN` ใน doc_detail
-- ระบบงานสารบรรณ สำนักงาน ป.ป.ท. (e-office) ยังเป็นตัวจำลอง — สลับสถานะ API (ปกติ / 408 / 503) ได้ที่หน้า `number-registry.html` · ข้อมูลเก็บที่ `trr_resolution_data.sarabanNos[slot]` เหมือน Task 300 (เคสที่ไม่มี trr_id เก็บใน sessionStorage)
+- ระบบงานสารบรรณ สำนักงาน ป.ป.ท. (e-Office) ยังเป็นตัวจำลอง — สลับสถานะ API (ปกติ / 408 / 503) ได้ที่หน้า `number-registry.html` · ข้อมูลเก็บที่ `trr_resolution_data.sarabanNos[slot]` เหมือน Task 300 (เคสที่ไม่มี trr_id เก็บใน sessionStorage)
 - ช่องเลขสารบรรณแบบเดิม (Task 300) ยังปิดอยู่ (`SARABAN_UI_ENABLED = false`) เพื่อไม่ให้ซ้ำกับการ์ด
 - ต่อ API จริง: แทน `issueSarabanNo` / `checkPending` ใน saraban-docs.js ด้วยการเรียก Open API (POST …/1.0/document/internal) และค้นเอกสารด้วยรหัสอ้างอิงก่อนลองใหม่
 

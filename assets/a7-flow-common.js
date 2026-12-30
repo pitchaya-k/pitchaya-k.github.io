@@ -273,7 +273,8 @@
   function overviewMermaid(opt) {
     const { edges, ends } = overviewData(opt);
     const L = ['flowchart LR', '  START(["เริ่ม"])', '  XCMP>"ระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา"]', '  END(["สิ้นสุด"])',
-      '  XEOF[/"ระบบงานสารบรรณ (e-office)"/]', '  XFOL[/"กลุ่มงานบริหารติดตามคดี / ผู้รับผิดชอบสำนวน"/]'];
+      '  XEOF[/"ระบบงานสารบรรณ (e-Office)"/]', '  XSRR[/"ศูนย์รับเรื่องร้องเรียน (ศรร.)"/]', '  XWIT[/"กลุ่มงานอำนวยการด้านคุ้มครองพยาน"/]', '  XLAW[/"กองกฎหมาย"/]',
+      '  XFOL[/"กลุ่มงานบริหารติดตามคดี"/]', '  XOWN[/"ผู้รับผิดชอบสำนวน"/]'];
     D.processes.forEach(p => {
       const n = pagesOf(opt).filter(x => x.proc === p.id).length;
       L.push(`  ${p.id}("<b>${p.id} ${mmText(p.name)}</b><br/><span class='mm-sub'>${p.abbr}</span>")`);
@@ -281,10 +282,12 @@
     L.push('  START --> XCMP', '  XCMP -->|"ส่งสำนวน/รายงาน"| P1');
     Object.entries(edges).forEach(([k]) => { const [a, b] = k.split('>'); L.push(`  ${a} --> ${b}`); });
     ends.forEach(p => { if (p !== 'P8') L.push(`  ${p} -.-> END`); });
-    L.push('  P4 -.->|"ขอเลข"| XEOF', '  P5 -.->|"ขอเลข"| XEOF', '  P6 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ส่งต่อ/ติดตาม"| XFOL');
+    L.push('  P4 -.->|"ขอเลข"| XEOF', '  P5 -.->|"ขอเลข"| XEOF', '  P6 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ส่งรายงาน"| XOWN', '  P7 -.->|"ติดตามผลทางวินัย"| XFOL');
+    /* ปลายทางหลังขั้น 5.5 แยกตามประเภทมติ (เล่ม 4 V2.4 หัวข้อ 2.1.5.5) */
+    L.push('  P5 -.->|"มติบัตรสนเท่ห์"| XSRR', '  P5 -.->|"มติคุ้มครองพยาน"| XWIT', '  P5 -.->|"มติทางกฎหมาย"| XLAW', '  P5 -.->|"รายงานผลทางวินัย"| XFOL', '  P5 -.->|"ส่งคืน"| XOWN');
     L.push('  P8 -.-|"ใช้ได้ทุกช่วง"| P5');
     L.push('  classDef proc fill:#ffffff,stroke:#082b50,stroke-width:1.5px,color:#082b50;', '  classDef ext fill:#f3f4f6,stroke:#9ca3af,color:#374151,stroke-dasharray:5 3;',
-      '  classDef term fill:#ffffff,stroke:#334155;', `  class ${D.processes.map(p => p.id).join(',')} proc;`, '  class XCMP,XEOF,XFOL ext;', '  class START,END term;');
+      '  classDef term fill:#ffffff,stroke:#334155;', `  class ${D.processes.map(p => p.id).join(',')} proc;`, '  class XCMP,XEOF,XSRR,XWIT,XLAW,XFOL,XOWN ext;', '  class START,END term;');
     return L.join('\n');
   }
   let mmReady = false;

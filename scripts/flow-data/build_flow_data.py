@@ -58,5 +58,5 @@ for s in SCEN:
     print(s['id'], len(path), roles)
 data = dict(version='2026-12-30', source=dict(userFlow='กิจกรรมที่ 7 Process Final (8 กระบวนการ) ฉบับ 30/12/2569', book='เล่ม 4.1 กิจกรรมที่ 7', verified='เปิดหน้าจอและเดินครบทุกเส้นทาง 30/12/2569 (ข้อมูลตัวอย่างในเครื่อง)'),
             processes=procs, pages={'B': pages}, aliases={}, screens={}, rules={}, pendingConfirm={}, scenarios=scen, mappingReport=[],
-            externals=[dict(id='X-CMP', name='ระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา', rel='ส่งรายงานการไต่สวนและเรื่องเสนอพิจารณา'), dict(id='X-EOF', name='ระบบงานสารบรรณ สำนักงาน ป.ป.ท. (e-office)', rel='ออกเลขหนังสือทุกขั้นที่มีการขอเลข (ต้นแบบจำลอง)')])
+            externals=[dict(id='X-CMP', name='ระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา', rel='ส่งรายงานการไต่สวนและเรื่องเสนอพิจารณา'), dict(id='X-EOF', name='ระบบงานสารบรรณ สำนักงาน ป.ป.ท. (e-Office)', rel='ออกเลขหนังสือทุกขั้นที่มีการขอเลข (ต้นแบบจำลอง)')])
 Path(sys.argv[1]).write_text('/* สร้างอัตโนมัติด้วย scripts/flow-data/build_flow_data.py — ห้ามแก้มือ (แก้ที่ node_map.py แล้วสร้างใหม่) */\nwindow.A7FLOW = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')

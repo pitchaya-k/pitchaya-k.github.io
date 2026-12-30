@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 BASE=sys.argv[1]; OUT=sys.argv[2]; bad=0
 import os; os.makedirs(OUT,exist_ok=True)
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='chromium',args=['--lang=th-TH']); c=b.new_context(viewport={'width':1600,'height':900},locale='th-TH')
+    b=p.chromium.launch(channel='msedge',args=['--lang=th-TH']); c=b.new_context(viewport={'width':1600,'height':900},locale='th-TH')
     leaked=[]
     def rt(r):
         u=r.request.url
@@ -14,6 +14,8 @@ with sync_playwright() as p:
     c.route('**/*',rt); g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e)[:150]))
     g.goto(BASE+'/flow-guide.html'); g.wait_for_timeout(1500); g.screenshot(path=OUT+'/start.png')
     ids=g.eval_on_selector_all('button[data-sc]','e=>e.map(x=>x.dataset.sc)'); seen={}
+    # argv[3] = ส่วนที่/จำนวนส่วน เช่น 1/3 ใช้แบ่งสถานการณ์รันพร้อมกัน
+    if len(sys.argv)>3: k,m=map(int,sys.argv[3].split('/')); ids=ids[k-1::m]
     for sid in ids:
         g.goto(BASE+'/flow-guide.html'); g.wait_for_timeout(600); g.click(f'button[data-sc="{sid}"]'); g.wait_for_timeout(1500); n=0
         while n<60:
