@@ -61,6 +61,11 @@ for (const [label, kase] of [
   ["7.3", { status: "PENDING_DEPUTY", procType: "7.3" }]
 ]) {
   const steps = ECMIS.caseFlowSteps(kase);
+  /* 18/12/2569: ขั้นรองเลขาธิการฯ ซ่อนด้วย SHOW_DEPUTY_STEP=false (Process Final 17/12) — แถบเริ่มที่เลขาธิการฯ 1.1 */
+  if (!ECMIS.SHOW_DEPUTY_STEP) {
+    assert.equal(steps[0].role, ECMIS.getRole("secgen").title, `${label}: ซ่อนขั้นรองเลขาฯ แล้ว ขั้นแรกต้องเป็นเลขาธิการฯ`);
+    continue;
+  }
   /* Task 212: ป้ายใต้ขั้นใช้ชื่อบทบาทเต็มจาก ROLES */
   assert.equal(steps[0].role, ECMIS.getRole("deputy").title, `${label}: ขั้นแรกต้องเป็นรองเลขาฯ`);
   assert.equal(steps[1].role, ECMIS.getRole("secgen").title, `${label}: ขั้นถัดไปเป็นเลขาธิการฯ`);

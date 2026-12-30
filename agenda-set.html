@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>บรรจุระเบียบวาระการประชุม | E-CMIS</title>
+    <title>4.3 จัดทำปกวาระและเอกสารประกอบการประชุม | E-CMIS</title>
     <link rel="icon" type="image/png" href="assets/pacc_logo.png">
     <link
         href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
     <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
     <link href="assets/ecmis-app.css" rel="stylesheet">
     <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-    <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+    <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -23,10 +23,10 @@
     <main class="app-main">
         <div class="page-head">
             <div>
-                <h1><i class="fa-solid fa-calendar-check me-2"></i>บรรจุระเบียบวาระและหนังสือเชิญประชุม</h1>
+                <h1><i class="fa-solid fa-calendar-check me-2"></i>4.3 จัดทำปกวาระและเอกสารประกอบการประชุม</h1>
             </div>
             <div class="ms-auto text-end">
-                <span class="flow-ref">จัดทำระเบียบวาระและหนังสือเชิญประชุม</span>
+                <span class="flow-ref">4 บรรจุวาระ — กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (ถัดไป 4.4 จัดทำหนังสือเชิญประชุม)</span>
                 <div class="mt-1" id="stBadge"></div>
             </div>
         </div>
@@ -123,6 +123,7 @@
                   <div class="d-flex flex-column w-100 gap-1">
                     <div class="d-flex justify-content-between align-items-center">
                       <div class="ws-doc-tabs" id="docTabs">
+                        <button class="ws-doc-tab" data-doc="cover">ปกวาระ</button>
                         <button class="ws-doc-tab active" data-doc="agenda">ระเบียบวาระ</button>
                         <button class="ws-doc-tab" data-doc="invite">หนังสือเชิญประชุม</button>
                       </div>
@@ -198,7 +199,8 @@
     <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
     <script src="../cases.js"></script>
-    <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+    <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
@@ -367,7 +369,19 @@
             const docPaperEl = document.getElementById('docPaper');
             if (!docPaperEl) return;
 
-            if (docTab === 'agenda') {
+            if (docTab === 'cover') {
+                /* 18/12/2569: 4.3 ปกวาระ (Process Final 17/12 หน้า 04) — ไม่ออกเลข (รายงานประชุม 28/10 วาระ 4) */
+                docPaperEl.innerHTML = `
+      <div class="doc-paper a4-paper active-page" id="docPaperPage">
+        <div class="doc-secret">${secrecy === 'SECRET' ? 'ลับ' : ''}</div>
+        <div class="text-center" style="margin-top:60px"><img src="assets/doc_logo.jpg" alt="ตราครุฑ" style="width:90px;height:auto"></div>
+        <div class="doc-title" style="margin-top:30px;font-size:22pt">ระเบียบวาระการประชุม<br>คณะกรรมการป้องกันและปราบปรามการทุจริตในภาครัฐ</div>
+        <div class="doc-sub" style="margin-top:18px;font-size:18pt">ครั้งที่ ${M(meetNo, '', bMeetNo)}</div>
+        <div class="doc-sub" style="font-size:18pt">วันที่ ${M(meetDate, '', bMeetDate)}</div>
+        <div class="doc-sub" style="margin-top:24px">วาระที่ ${M(agendaNo, '', bAgendaNo)} · เรื่องที่ ${M(ECMIS.caseNo(kase))}</div>
+        <div class="doc-sub" style="margin-top:80px">กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ กองบริหารคดี<br>สำนักงาน ป.ป.ท.</div>
+      </div>`;
+            } else if (docTab === 'agenda') {
                 docPaperEl.innerHTML = `
       <div class="doc-paper a4-paper active-page" id="docPaperPage">
         <div class="doc-secret">${secrecy === 'SECRET' ? 'ลับ' : ''}</div>
@@ -854,7 +868,7 @@
 
         $('#btnDocx').on('click', function () {
             if (typeof ECMIS !== 'undefined' && typeof ECMIS.exportDocToDocx === 'function') {
-                const title = docTab === 'agenda' ? 'ระเบียบวาระการประชุม' : 'หนังสือเชิญประชุม';
+                const title = docTab === 'cover' ? 'ปกวาระการประชุม' : docTab === 'agenda' ? 'ระเบียบวาระการประชุม' : 'หนังสือเชิญประชุม';
                 ECMIS.exportDocToDocx('docPaper', `${title}_${kase.id.replace(/\//g, '-')}.docx`);
             } else {
                 window.print();

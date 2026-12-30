@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รายงานวินิจฉัยชี้มูล | E-CMIS</title>
+  <title>7 จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 
   <!-- Mammoth.js for Word document extraction in browser -->
@@ -280,16 +280,21 @@
     .sim-return-btn:hover, .sim-return-btn:focus-visible { opacity:1; color:var(--ws-navy, #082b50); background:#edf2f6; }
     .sim-return-btn:focus-visible { outline:3px solid rgba(202,166,49,.35); }
   </style>
+<script>
+/* 18/12/2569 R2-28: flow หน้า 07 — 7.1 จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล → สิ้นสุด "ส่งให้ผู้รับผิดชอบสำนวนเพื่อดำเนินการต่อ"
+   ซ่อนเอกสาร 7.1.3 หนังสือส่งเรื่องดำเนินคดีอาญา (ไปรษณีย์ลงทะเบียน) และช่อง EMS / ส่งถึงอัยการ — ตั้งเป็น false เพื่อแสดงแบบเดิม */
+var FLOW07_SEND_OWNER = true;
+</script>
 </head>
 
 <body class="ws-std">
   <main class="app-main">
     <div class="page-head">
       <div>
-        <h1><i class="fa-solid fa-file-signature me-2"></i>รายงานวินิจฉัยชี้มูล</h1>
+        <h1><i class="fa-solid fa-file-signature me-2"></i>7 จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล</h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref">จัดทำรายงาน / ลงนาม / ส่งดำเนินการ</span>
+        <span class="flow-ref">ฐานความผิดที่ชี้มูล ? อาญา → 7.1 · วินัย → 7.2 (เลือกได้ทั้งคู่) — กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)</span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -300,6 +305,17 @@
 
     <div class="document-workspace" id="docWorkspace">
       <div id="docLeftCol">
+        <!-- 18/12/2569: ทางแยก "ฐานความผิดที่ชี้มูล ?" (Process Final 17/12 หน้า 07) — เลือกได้ทั้ง 7.1 และ 7.2 ในเรื่องเดียว
+             ค่าเริ่มต้นจากมติ (hasCriminalTrack72 / hasDisciplineTrack72) · ผู้ลงนามเป็นปุ่มในหน้าเดิม ไม่แยกขั้น -->
+        <div class="ws-card mb-3" id="offenseKindCard">
+          <div class="card-body py-2">
+            <label class="form-label field-req fw-semibold mb-1">ฐานความผิดที่ชี้มูล ?</label>
+            <div class="d-flex flex-wrap gap-4">
+              <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="okCriminal"><label class="form-check-label" for="okCriminal">ลงโทษทางอาญา → 7.1 จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล → ส่งให้ผู้รับผิดชอบสำนวนเพื่อดำเนินการต่อ</label></div>
+              <div class="form-check mb-0"><input class="form-check-input" type="checkbox" id="okDiscipline"><label class="form-check-label" for="okDiscipline">ลงโทษทางวินัย → 7.2 จัดทำหนังสือลงโทษทางวินัย → ส่งกลุ่มงานบริหารติดตามคดีเพื่อติดตามผลต่อไป</label></div>
+            </div>
+          </div>
+        </div>
         <div id="chairView" class="d-none"></div>
 
         <div class="ws-card mb-3">
@@ -504,7 +520,7 @@
 
         <!-- 5. ส่ง ป.วินัย ให้ กจ.8 (ติดตามผลทางวินัย) -->
         <div class="ws-card mb-3 d-none" id="dispatchDisciplineCard">
-          <div class="card-header"><i class="fa-solid fa-paper-plane"></i><span>ส่ง ป.วินัย ให้ระบบบริหารจัดการ การตรวจสอบประวัติบุคคลและกระบวนงานภายหลังที่คณะกรรมการ ป.ป.ท. มีมติ <span class="text-nowrap">(ติดตามผลทางวินัย)<span id="simReturnSlot" data-a7ro-keep></span></span></span></div>
+          <div class="card-header"><i class="fa-solid fa-paper-plane"></i><span>7.2 ส่งกลุ่มงานบริหารติดตามคดีเพื่อติดตามผลต่อไป <span class="text-nowrap">(ติดตามผลทางวินัย)<span id="simReturnSlot" data-a7ro-keep></span></span></span></div>
           <div class="card-body" id="dispatchDisciplineBody"></div>
         </div>
       </div>
@@ -639,7 +655,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
   <script src="assets/a7-dircase-approval.js?v=20261122-b1"></script>
@@ -1709,8 +1726,26 @@
     /* Task 216: หนังสือลงโทษทางวินัยทำหลังประธานฯ ลงนามรายงาน (รอส่งดำเนินคดี) และเฉพาะมติที่มีสายวินัย —
        ระหว่างร่าง/ลงนามรายงานเห็นเฉพาะแท็บรายงานวินิจฉัยชี้มูล */
     function disciplineDocOpen() {
+      /* 18/12/2569: วินัยอย่างเดียว (ไม่มีสายอาญา) เปิดแท็บ 7.2 ได้ทันทีไม่ต้องรอ 7.1 — เดิมเปิดเฉพาะหลังประธานฯ ลงนามรายงาน */
+      if (ECMIS.hasDisciplineTrack72(kase) && !ECMIS.hasCriminalTrack72(kase)) return true;
       return ECMIS.hasDisciplineTrack72(kase) && ['PENDING_DISPATCH_GUILTY_72', 'CLOSED_72'].includes(kase.status);
     }
+    /* 18/12/2569: ตัวเลือกฐานความผิดที่ชี้มูล (อาญา 7.1 / วินัย 7.2) — ตั้ง guiltyCriminal72 / guiltyDiscipline72 ในหน่วยความจำของหน้า */
+    (function initOffenseKind() {
+      const c = document.getElementById('okCriminal'), d = document.getElementById('okDiscipline');
+      if (!c || !d) return;
+      const sync = () => { c.checked = ECMIS.hasCriminalTrack72(kase); d.checked = ECMIS.hasDisciplineTrack72(kase); };
+      sync();
+      const ro = !(typeof mayEdit !== 'undefined' ? mayEdit : true);
+      [c, d].forEach(el => {
+        el.disabled = ro;
+        el.addEventListener('change', () => {
+          if (!c.checked && !d.checked) { el.checked = true; ECMIS.toastWarn('ต้องเลือกฐานความผิดอย่างน้อย 1 ฐาน'); return; }
+          kase.guiltyCriminal72 = c.checked; kase.guiltyDiscipline72 = d.checked;
+          try { if (typeof renderActions === 'function') renderActions(); else syncDocTabs(); if (typeof renderDoc === 'function') renderDoc(); } catch (e) { console.warn(e); }
+        });
+      });
+    })();
     function syncDocTabs() {
       const open = disciplineDocOpen();
       const tab = document.querySelector('#docTabs .ws-doc-tab[data-doc="discipline"]');
@@ -2319,11 +2354,11 @@
         actions.push('<button class="btn btn-sm btn-success" id="btnSignRuling"><i class="fa-solid fa-signature me-1"></i>ลงนามรายงานวินิจฉัยชี้มูล</button>');
       }
       if (showDispatchAction) {
-        actions.push('<button class="btn btn-sm btn-navy" id="btnDispatchDiscipline"><i class="fa-solid fa-paper-plane me-1"></i>ส่ง ป.วินัย ไปติดตามผลทางวินัย</button>');
+        actions.push('<button class="btn btn-sm btn-navy" id="btnDispatchDiscipline"><i class="fa-solid fa-paper-plane me-1"></i>ส่งกลุ่มงานบริหารติดตามคดี (7.2)</button>');
       }
       const crimTrack = kase.criminalTrack72 || {};
       if (ECMIS.hasCriminalTrack72(kase) && mayDispatchDiscipline && kase.status === 'PENDING_DISPATCH_GUILTY_72' && crimTrack.status !== 'DISPATCHED') {
-        actions.push('<button class="btn btn-sm btn-navy" id="btnDispatchCriminal"><i class="fa-solid fa-gavel me-1"></i>บันทึกส่งสายอาญา</button>');
+        actions.push('<button class="btn btn-sm btn-navy" id="btnDispatchCriminal"><i class="fa-solid fa-gavel me-1"></i>ส่งให้ผู้รับผิดชอบสำนวนดำเนินการต่อ (7.1)</button>');
       }
       if ((mayEdit || maySign) && !isChairView) {
         actions.push('<button class="btn btn-sm btn-outline-secondary" id="btnSaveDraft"><i class="fa-solid fa-floppy-disk me-1"></i>บันทึกฉบับร่าง</button>');
@@ -2507,6 +2542,15 @@
       const today = new Date().toISOString().slice(0, 10);
       const show = html => { card.classList.remove('d-none'); body.innerHTML = html; };
 
+      /* 18/12/2569: แจ้งผล ม.32 / ส่ง ป.ป.ช. อยู่ที่ 5.6 แจ้งผลมติ (resolution-dispatch.html) ตาม Process Final 17/12 หน้า 05
+         ซ่อนฟอร์มในหน้านี้ (โค้ดเดิมยังอยู่) — เปิดกลับ: ตั้ง SHOW_POST_RULING_NOTICE_NACC=true */
+      const SHOW_POST_RULING_NOTICE_NACC = false;
+      if (!SHOW_POST_RULING_NOTICE_NACC && (st === 'PENDING_AREA_NOTICE_72' || st === 'DISPATCHING_NACC_72')) {
+        title.textContent = 'ดำเนินการต่อที่ 5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน';
+        show(`<div class="ws-callout mb-0"><i class="fa-solid fa-circle-info me-1"></i>มติกรณีอื่น (ไม่ชี้มูลความผิด / ส่ง ป.ป.ช.) ดำเนินการแจ้งผลที่
+          <a href="resolution-dispatch.html">5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน</a></div>`);
+        return;
+      }
       if (st === 'PENDING_AREA_NOTICE_72') {
         const r = ECMIS.resolution72(kase.resolution72) || {};
         title.textContent = 'แจ้งผลผู้ถูกกล่าวหา / หน่วยงานต้นสังกัด (ม.32)';
@@ -2555,7 +2599,7 @@
 
       if (st === 'PENDING_DISPATCH_GUILTY_72' && ECMIS.hasCriminalTrack72(kase)) {
         const track = kase.criminalTrack72 || {};
-        title.textContent = 'ส่งเรื่องดำเนินคดีอาญา (สายอาญา)';
+        title.textContent = '7.1 ส่งให้ผู้รับผิดชอบสำนวนเพื่อดำเนินการต่อ (สายอาญา)';
         if (track.status === 'DISPATCHED') {
           show(`<div class="alert alert-success py-2 mb-0"><i class="fa-solid fa-circle-check me-1"></i>ส่งสายอาญาแล้ว — ${esc(track.to || '')} หนังสือ ${esc(track.letterNo || '')} ลงวันที่ ${esc(kase.crimLetterDate ? ECMIS.thaiDate(ECMIS.toBuddhistFakeIso(kase.crimLetterDate)) : '—')} วันที่ส่ง ${esc(ECMIS.thaiDate(ECMIS.toBuddhistFakeIso(track.sentDate || '')))} · เลข EMS ${esc(kase.crimEmsNo || '—')}
             ${ECMIS.hasDisciplineTrack72(kase) && !ECMIS.bothTracksDone72(kase) ? '<div class="small mt-1">รอส่งสายวินัย (ส่ง ป.วินัย ไปติดตามผลทางวินัย) จึงจะปิดสำนวน</div>' : ''}</div>`);
@@ -2563,11 +2607,11 @@
         }
         show(`<div class="row g-2">
             <div class="col-md-4"><label class="form-label field-req">ส่งถึง</label><select class="form-select" id="prCrimTo" ${dis}>
-              <option>อัยการสูงสุด</option><option>พนักงานสอบสวน</option></select></div>
-            <div class="col-md-4"><label class="form-label field-req" for="prCrimLetter">เลขหนังสือส่ง</label><input class="form-control" id="prCrimLetter" ${dis}></div>
+              ${FLOW07_SEND_OWNER ? '<option>ผู้รับผิดชอบสำนวน (หน่วยงานเจ้าของสำนวน)</option>' : '<option>อัยการสูงสุด</option><option>พนักงานสอบสวน</option>'}</select></div>
+            <div class="col-md-4"><label class="form-label field-req" for="prCrimLetter">${FLOW07_SEND_OWNER ? 'เลขหนังสือส่งรายงาน (7.1.2)' : 'เลขหนังสือส่ง'}</label><input class="form-control" id="prCrimLetter" ${dis}></div>
             <div class="col-md-4"><label class="form-label" for="prCrimLetterDate">ลงวันที่ (หนังสือ)</label><input type="date" class="form-control" id="prCrimLetterDate" value="${esc(kase.crimLetterDate || '')}" ${dis}></div>
             <div class="col-md-4"><label class="form-label field-req" for="prCrimDate">วันที่ส่ง</label><input type="date" class="form-control" id="prCrimDate" value="${today}" ${dis}></div>
-            <div class="col-md-8"><label class="form-label" for="prCrimEms">เลข EMS</label>
+            <div class="col-md-8${FLOW07_SEND_OWNER ? ' d-none' : ''}"><label class="form-label" for="prCrimEms">เลข EMS</label>
               <input class="form-control" id="prCrimEms" inputmode="text" autocomplete="off" spellcheck="false" placeholder="เช่น EQ 1702 9983 1 TH" aria-describedby="prCrimEmsHint" value="${esc(kase.crimEmsNo || '')}" ${dis}>
               <div class="form-text" id="prCrimEmsHint">อักษร 2 ตัว + เลข 9 หลัก + TH (พิมพ์หรือใช้เครื่องยิงบาร์โค้ดได้ ไม่บังคับกรอก)</div>
               <div class="small text-danger d-none" id="prCrimEmsErr" role="alert"><i class="fa-solid fa-circle-exclamation me-1"></i>รูปแบบเลข EMS ไม่ถูกต้อง — ต้องเป็นอักษร 2 ตัว + เลข 9 หลัก + TH เช่น EQ170299831TH</div>
@@ -2630,7 +2674,7 @@
       }
       const emsNo = emsRaw.trim() ? normalizeEms(emsRaw) : '';
       if (!no || !d) { ECMIS.toastWarn('กรุณาระบุเลขหนังสือส่งและวันที่ส่ง (การ์ดสายอาญา)'); document.getElementById('prCrimLetter')?.focus(); return; }
-      const ok = await ECMIS.confirmAction({ title: 'ยืนยันส่งเรื่องดำเนินคดีอาญา', html: `<p>สำนวน <strong>${esc(kase.id)}</strong> ส่งถึง ${esc(to)} หนังสือ ${esc(no)}</p>`, confirmText: 'บันทึก' });
+      const ok = await ECMIS.confirmAction({ title: FLOW07_SEND_OWNER ? 'ยืนยันส่งให้ผู้รับผิดชอบสำนวน' : 'ยืนยันส่งเรื่องดำเนินคดีอาญา', html: `<p>สำนวน <strong>${esc(kase.id)}</strong> ส่งถึง ${esc(to)} หนังสือ ${esc(no)}</p>`, confirmText: 'บันทึก' });
       if (!ok.isConfirmed) return;
       /* A7-17/18/19: ลงวันที่หนังสือ + เลข EMS เก็บเป็น key ใหม่ใน trr_resolution_data (ไม่แตะรูปแบบ criminalTrack72 เดิม) */
       const patch = { criminalTrack72: { status: 'DISPATCHED', to, letterNo: no, sentDate: d, dispatchedAt: new Date().toISOString() }, crimLetterDate: letterDate, crimEmsNo: emsNo };
@@ -3050,7 +3094,7 @@
       /* การ์ดเลขหนังสือของขั้นนี้: ขอเลข → แนบไฟล์ลงนาม → ส่งต่อ/ส่งไปรษณีย์ → ปิดเรื่อง (ผู้ขอเลข = กลุ่มงานกิจการฯ) */
       if (ECMIS.mountSarabanDocs && !isChairView) ECMIS.mountSarabanDocs({
         host: document.getElementById('sarabanDocsHost'), kase, sb,
-        codes: ['7.1.1', '7.1.2', '7.1.3', '7.2.1', '7.2.2', '7.2.3'],
+        codes: ['7.1.1', '7.1.2', '7.1.3', '7.2.1', '7.2.2', '7.2.3'].filter(c => !(FLOW07_SEND_OWNER && c === '7.1.3')),
         inputs: () => ({ crimDispatchLetter72: document.getElementById('prCrimLetter'), discDispatchLetter72: document.getElementById('dispLetterNo') }),
         onChange: () => renderDoc()
       });

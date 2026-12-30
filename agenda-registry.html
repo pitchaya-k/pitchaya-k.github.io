@@ -13,7 +13,7 @@
   <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <style>
     .meet-row{cursor:pointer}
     #meetTb tr:hover{background:var(--table-row-hover)}
@@ -30,6 +30,8 @@
     <div class="page-head">
       <div>
         <h1><i class="fa-solid fa-calendar-days me-2"></i>ทะเบียนวาระการประชุม</h1>
+        <!-- 18/12/2569: คำบรรยายขั้นตาม Process Final 17/12 หน้า 04 -->
+        <div class="small text-muted mt-1">4.2 ดำเนินการจัดวาระ — กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ</div>
       </div>
       <div class="d-flex align-items-center gap-2 ms-auto">
         <a href="agenda-detail.html?meet=ALL" class="btn btn-sm btn-outline-navy fw-semibold">
@@ -95,7 +97,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -172,8 +175,7 @@
         { id: 'ALL', l: 'ทั้งหมด', i: 'fa-list', c: '#0F2A62', n: queueCases.length },
         { id: 'NEW', l: 'เรื่องใหม่', i: 'fa-file-circle-plus', c: '#0F2A62', n: counts.NEW },
         { id: 'SCREENING', l: 'จากอนุกรรมการกลั่นกรอง', i: 'fa-filter', c: '#0d9488', n: counts.SCREENING },
-        { id: 'RETURN', l: 'กลับมาอีก (เลื่อน/ถอนวาระเดิม)', i: 'fa-arrows-rotate', c: '#6b3fa0', n: counts.RETURN },
-        { id: 'URGENT', l: 'เรื่องเร่งด่วน', i: 'fa-bolt', c: '#DB2626', n: counts.URGENT }
+        { id: 'RETURN', l: 'กลับมาอีก (เลื่อน/ถอนวาระเดิม)', i: 'fa-arrows-rotate', c: '#6b3fa0', n: counts.RETURN }
       ];
       document.getElementById('categoryChips').innerHTML = chips.map(k => {
         const active = categoryFilterVal === k.id;

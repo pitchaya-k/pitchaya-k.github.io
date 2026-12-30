@@ -13,7 +13,7 @@
   <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <style>
     .agenda-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin-bottom:1rem}
     .agenda-stat{padding:.9rem 1.05rem;border:1px solid var(--border-divider);border-radius:var(--radius-card);background:var(--bg-surface)}
@@ -151,7 +151,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -296,7 +297,7 @@
 
         if (isMaster) {
           document.getElementById('pageTitle').textContent = 'ทะเบียนคุมเลขคดีและวาระการประชุม (รวมทุกครั้ง)';
-          document.getElementById('meetSubline').textContent = 'สืบค้นและติดตามวาระการประชุมคณะกรรมการ ป.ป.ท. ทุกครั้ง';
+          document.getElementById('meetSubline').textContent = '4.2 ดำเนินการจัดวาระ — สืบค้นและติดตามวาระการประชุมคณะกรรมการ ป.ป.ท. ทุกครั้ง';
           document.getElementById('cardHeaderTitle').textContent = 'ทะเบียนคุมวาระรวมทุกครั้ง (Master View)';
           document.getElementById('confirmedBadge').innerHTML = '';
           document.getElementById('btnAddItem').style.display = 'none';
@@ -304,7 +305,7 @@
           document.getElementById('tabItemsBtn').textContent = 'ทะเบียนคุมวาระ (รวม)';
         } else {
           document.getElementById('pageTitle').textContent = `รายละเอียดวาระ — ครั้งที่ ${meeting.trc_name}`;
-          document.getElementById('meetSubline').textContent = `วันที่ ${ECMIS.thaiDate(meeting.trc_date)}`;
+          document.getElementById('meetSubline').textContent = `4.2 ดำเนินการจัดวาระ · วันที่ ${ECMIS.thaiDate(meeting.trc_date)}`;
           document.getElementById('cardHeaderTitle').textContent = `รายการวาระ — ครั้งที่ ${meeting.trc_name}`;
           document.getElementById('confirmedBadge').innerHTML = AR.meetingBadge(meeting.trc_status, meeting.trc_confirmed);
           document.getElementById('btnAddItem').style.display = '';

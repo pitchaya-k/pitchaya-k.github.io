@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -163,7 +163,8 @@
 <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
   <script src="assets/saraban-docs.js?v=20261121-a7-saraban"></script>
@@ -264,12 +265,15 @@
     }
 
     /* Task 300: ช่องเลขสารบรรณของรายงานการประชุม — เลขเดียวเขียนลงทุกเรื่องในครั้งประชุม (group = ครั้งที่ประชุม) */
+    /* 18/12/2569 (รอบ 2): Process Final 17/12 หน้า 05 มีเอกสารเพียง 5.3 บันทึกนำส่งมติ และ 5.3.1 หนังสือส่งมติถึงผู้รับผิดชอบสำนวน
+       (5.4 เป็นงานคัดแยก ไม่มีหนังสือ) — ซ่อนช่องเลข 5.3.2 / 5.4 ในหน้านี้ รหัสและ slot เดิมคงไว้ · แสดงกลับ: SHOW_NONFLOW_DOCS_5 = true */
+    const SHOW_NONFLOW_DOCS_5 = false;
     let sarabanDocsMeeting = null;
     function mountMinutesSaraban() {
       if (ECMIS.mountSarabanDocs) {
         if (!sarabanDocsMeeting) sarabanDocsMeeting = ECMIS.mountSarabanDocs({
           host: document.getElementById('sarabanDocsHost'), kases: () => items, sb, readonly: !mayEdit,
-          group: () => `meeting:${currentMeetNo}`, codes: ['5.3.2', '5.4'], onChange: () => renderDoc() });
+          group: () => `meeting:${currentMeetNo}`, codes: SHOW_NONFLOW_DOCS_5 ? ['5.3.2', '5.4'] : [], onChange: () => renderDoc() });
         else sarabanDocsMeeting.refresh();
       }
       const row = document.getElementById('minutesNoRow');

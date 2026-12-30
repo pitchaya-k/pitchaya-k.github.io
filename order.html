@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ออกคำสั่งแต่งตั้งคณะไต่สวน ม.24 | E-CMIS</title>
+  <title>6 ดำเนินการจัดทำคำสั่ง | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
   <style>
     .mode-switch{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem}
@@ -36,10 +36,10 @@
   <main class="app-main">
     <div class="page-head">
       <div>
-        <h1><i class="fa-solid fa-stamp me-2"></i><span id="pageTitle">ออกคำสั่งแต่งตั้งผู้ไต่สวน (มาตรา 24)</span></h1>
+        <h1><i class="fa-solid fa-stamp me-2"></i><span id="pageTitle">ดำเนินการจัดทำคำสั่ง</span></h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref">ดำเนินการออกคำสั่งหลังมีมติรับไว้ไต่สวน</span>
+        <span class="flow-ref" id="orderKindRef">6 ดำเนินการจัดทำคำสั่ง — กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)</span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -49,6 +49,19 @@
     </div>
 
     <div id="closurePanel" class="d-none"></div>
+
+    <!-- 18/12/2569: ทางแยก "ประเภทคำสั่ง ?" (Process Final 17/12 หน้า 06) — ผู้ลงนาม (ประธานฯ / เลขาธิการฯ) เป็นปุ่มลงนามในหน้านี้ ไม่แยกขั้น -->
+    <div class="ws-card mb-3" id="orderKindCard">
+      <div class="card-body py-2">
+        <label class="form-label field-req fw-semibold mb-1">ประเภทคำสั่ง ?</label>
+        <div class="d-flex flex-wrap gap-4">
+          <div class="form-check mb-0"><input class="form-check-input" type="radio" name="orderKind" id="ok61" value="6.1"><label class="form-check-label" for="ok61">6.1 คำสั่งคณะกรรมการแต่งตั้งคณะอนุกรรมการไต่สวน</label></div>
+          <div class="form-check mb-0"><input class="form-check-input" type="radio" name="orderKind" id="ok62" value="6.2"><label class="form-check-label" for="ok62">6.2 คำสั่งอื่น ๆ</label></div>
+          <div class="form-check mb-0"><input class="form-check-input" type="radio" name="orderKind" id="ok63" value="6.3"><label class="form-check-label" for="ok63">6.3 คำสั่งสำนักงานแต่งตั้งคณะพนักงานไต่สวน</label></div>
+        </div>
+        <div id="orderKind62Note" class="small text-muted mt-1 d-none"><i class="fa-solid fa-file-word me-1"></i>คำสั่งอื่น ๆ ใช้แม่แบบ <a href="assets/templates/order-general.docx">order-general.docx</a> · เลขหนังสือ 6.2.1 / 6.2.2</div>
+      </div>
+    </div>
 
     <div class="mode-switch" id="modeSwitch">
       <button type="button" data-mode="appoint"><i class="fa-solid fa-user-plus me-1"></i>ออกคำสั่งแต่งตั้ง</button>
@@ -88,7 +101,7 @@
             </div>
           </div>
 
-          <!-- เลขหนังสือของขั้นนี้ (6.1.x คำสั่งคณะกรรมการ / 6.2.x คำสั่งสำนักงาน ตาม Check List สารบรรณ x Process 20/11/2569) -->
+          <!-- เลขหนังสือของขั้นนี้ (6.1.x คำสั่งคณะกรรมการ / 6.2.x คำสั่งอื่น ๆ / 6.3.x คำสั่งสำนักงาน — เดิม 6.2.x = คำสั่งสำนักงาน ตาม Check List สารบรรณ x Process 20/11/2569) -->
           <div id="sarabanDocsHost" hidden data-a7ro-keep></div>
 
           <div class="ws-card mb-3">
@@ -447,7 +460,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/resolution-split.js?v=20261014-a7-split2"></script>
 <script src="../shared-assets/handoff.js"></script>
@@ -495,6 +509,23 @@
        kase.subCommittee (ผ่านอนุกลั่นกรองคณะฯ = สาย "sub" เสนอตรงเลขาธิการฯ = สาย "base") หรือ
        kase.code === 'ACCEPT_S24P3' จากมติบอร์ด ซึ่งใช้ดึงองค์ประกอบอนุกรรมการอัตโนมัติ */
     let isSub = orderIsSubLevel(kase, resCode);
+    /* 18/12/2569: ประเภทคำสั่งตามทางแยกใน flow หน้า 06 — ค่าเริ่มต้นจากมติ (ACCEPT_S24P3 = 6.1 / อื่น = 6.3) เลือก 6.2 คำสั่งอื่น ๆ ได้ */
+    let orderKindSel = '';
+    function orderKind() { return orderKindSel || (isSub ? '6.1' : '6.3'); }
+    function applyOrderKind() {
+      const k = orderKind();
+      const el = document.getElementById('ok' + k.replace('.', '')); if (el) el.checked = true;
+      const n = document.getElementById('orderKind62Note'); if (n) n.classList.toggle('d-none', k !== '6.2');
+      const ref = document.getElementById('orderKindRef');
+      if (ref) ref.textContent = '6 ดำเนินการจัดทำคำสั่ง — ' + ({ '6.1': '6.1 คำสั่งคณะกรรมการแต่งตั้งคณะอนุกรรมการไต่สวน', '6.2': '6.2 คำสั่งอื่น ๆ', '6.3': '6.3 คำสั่งสำนักงานแต่งตั้งคณะพนักงานไต่สวน' })[k];
+    }
+    document.querySelectorAll('[name="orderKind"]').forEach(r => r.addEventListener('change', () => {
+      orderKindSel = r.value;
+      if (r.value === '6.1') isSub = true; else if (r.value === '6.3') isSub = false;
+      applyOrderKind();
+      try { if (typeof refreshSignerConfig === 'function') refreshSignerConfig(); if (typeof setMode === 'function' && typeof currentMode !== 'undefined') setMode(currentMode); if (typeof renderDoc === 'function') renderDoc(); } catch (e) { console.warn(e); }
+    }));
+    applyOrderKind();
     const M = ECMIS.mergeField;
 
     const SUPABASE_URL = 'https://ljhabbwjxnoucrcrsoii.supabase.co';
@@ -749,7 +780,7 @@
 
     function setMode(mode) {
       currentMode = mode;
-      document.getElementById('pageTitle').textContent = PAGE_TITLES[mode];
+      document.getElementById('pageTitle').textContent = 'ดำเนินการจัดทำคำสั่ง · ' + PAGE_TITLES[mode]; /* 18/12/2569: เดิม PAGE_TITLES[mode] */
       document.getElementById('panelAppoint').classList.toggle('d-none', mode !== 'appoint');
       document.getElementById('panelMemo').classList.toggle('d-none', mode !== 'memo');
       document.getElementById('panelAmend').classList.toggle('d-none', mode !== 'amend');
@@ -1881,7 +1912,7 @@
             ${confirmRow('จำนวนผู้ไต่สวน', members && members.length ? members.length + ' คน' : '')}
           </table>
           <div class="ws-callout" style="padding:.6rem .8rem;border-left:4px solid #caa631;background:#fff8e5;color:#5f5027;border-radius:0 6px 6px 0">
-            <i class="fa-solid fa-circle-info me-1"></i>เมื่อยืนยัน สำนวนจะเข้าสู่ชั้นไต่สวนวินิจฉัยชี้มูลทันที</div>`;
+            <i class="fa-solid fa-circle-info me-1"></i>เมื่อยืนยัน สำนวนจะเข้าสู่ชั้นไต่สวนเพื่อวินิจฉัยชี้มูลทันที</div>`;
 
         (async () => {
           const ok = await ECMIS.confirmAction({ title: confirmWord[0], html: confirmHtml, confirmText: confirmWord[1] });
@@ -1989,7 +2020,7 @@
             }
           }
 
-          ECMIS.toastOk('ออกคำสั่งเรียบร้อย' + ' · ' + ECMIS.caseNo(kase), `คำสั่งที่ ${orderNoVal} · สำนวนเข้าสู่ชั้นไต่สวนวินิจฉัยชี้มูล`);
+          ECMIS.toastOk('ออกคำสั่งเรียบร้อย' + ' · ' + ECMIS.caseNo(kase), `คำสั่งที่ ${orderNoVal} · สำนวนเข้าสู่ชั้นไต่สวนเพื่อวินิจฉัยชี้มูล`);
           ECMIS.goAfterSaves(ECMIS.homeHref(role.id));
         })();
         return;
@@ -2347,7 +2378,8 @@
          slot memoNo ผูกกับช่อง "เลขที่บันทึกข้อความ" เดิม เลขที่ได้จึงลงในเอกสารด้วย */
       if (ECMIS.mountSarabanDocs) sarabanFields.push(ECMIS.mountSarabanDocs({
         host: document.getElementById('sarabanDocsHost'), kase, sb,
-        codes: () => (isSub ? ['6.1.1', '6.1.4', '6.1.5'] : ['6.2.1', '6.2.2', '6.2.3']),
+        /* 18/12/2569: 6.1 คำสั่งคณะกรรมการ / 6.2 คำสั่งอื่น ๆ / 6.3 คำสั่งสำนักงาน (เดิม isSub ? 6.1.x : 6.2.x) */
+        codes: () => (orderKind() === '6.2' ? ['6.2.1', '6.2.2'] : isSub ? ['6.1.1', '6.1.4', '6.1.5'] : ['6.3.1', '6.3.2', '6.3.3']),
         readonly: !appointOrderAllowed(kase),
         inputs: { memoNo: document.getElementById('memoNo') }, onChange: rerender
       }));
@@ -2368,7 +2400,8 @@
       }
       if (!live) return;
       Object.assign(kase, live);
-      isSub = orderIsSubLevel(kase, resCode);
+      isSub = orderKindSel ? (orderKindSel === '6.1' ? true : orderKindSel === '6.3' ? false : orderIsSubLevel(kase, resCode)) : orderIsSubLevel(kase, resCode);
+      applyOrderKind();
       refreshSignerConfig();
 
       document.getElementById('stBadge').innerHTML = `<span class="chip me-1">เลขสำนวน ${ECMIS.caseNo(kase)}</span>` + ECMIS.statusBadge(kase.status);

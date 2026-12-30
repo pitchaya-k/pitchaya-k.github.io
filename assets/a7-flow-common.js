@@ -1,5 +1,5 @@
 /* กิจกรรมที่ 7 · เครื่องมือกลางของ "ผังกระบวนงานและหน้าจอ" (flow-to-page.html) และ "คู่มือเดิน Flow" (flow-guide.html)
-   - ใช้ข้อมูลชุดเดียว window.A7FLOW (assets/a7-flow-data.js สร้างจาก User Flow V1.0.14 + ผลตรวจต้นแบบ)
+   - ใช้ข้อมูลชุดเดียว window.A7FLOW (assets/a7-flow-data.js สร้างจาก ผัง Process Final 8 กระบวนการ)
    - เครื่องเดินผัง: ไล่โหนดตามเส้นในผังจริง ข้ามตัวเชื่อม "ไป x-x" ไปยัง "จาก x-x" ของหน้าปลายทาง
    - สถานะสาธิต (Demo Session) เก็บใน localStorage 'ecmis_a7_demo' — ใช้ร่วมกับหน้าต้นแบบผ่าน ecmis-app.js
    - การสลับบทบาทเป็นของโหมดสาธิตเท่านั้น: เขียน sessionStorage แบบเดียวกับปุ่มเข้าสู่ระบบด่วน ไม่มีการยืนยันตัวตนจริง */
@@ -67,7 +67,7 @@
     if (!p || !n) return [];
     if (n.type === 'connector' && /^ไป/.test(n.label)) {
       const ts = connectorTargets(opt, pid, n);
-      return ts.length > 1 ? ts.map((t, i) => ({ index: i, label: `ไปหน้า ${t}`, toPage: t, describe: (pageOf(opt, t) || {}).title || '' })) : [];
+      return ts.length > 1 ? ts.map((t, i) => ({ index: i, label: `ไปกระบวนการที่ ${t[0]}`, toPage: t, describe: (pageOf(opt, t) || {}).title || '' })) : [];
     }
     if (n.type !== 'decision' && n.type !== 'gateway') return [];
     return outEdges(p, nid).map((e, i) => {
@@ -91,7 +91,7 @@
         if (!ts.length) return { pid: p.id, nid: n.id, passed, dead: `ปลายทาง ${n.label} ไม่มีใน Option ${opt}` };
         const t = ts[Math.min(choice || 0, ts.length - 1)];
         passed.push({ pid: p.id, nid: n.id, jump: t });
-        const entry = entryOf(opt, t, p.id);
+        const entry = (n.entry && nodeOf(opt, t, n.entry)) ? n.entry : entryOf(opt, t, p.id);  // n.entry = จุดเข้าที่ระบุตรงในข้อมูลผัง
         p = pageOf(opt, t); n = nodeOf(opt, t, entry); choice = 0;
         if (n && isStop(n)) return { pid: p.id, nid: n.id, passed };
         continue;
@@ -223,7 +223,7 @@
       case 'start': return `${id}(["${lab}"])`;
       case 'end': return `${id}(["${lab}"])`;
       case 'merge': return `${id}((" "))`;
-      case 'connector': return `${id}>"${lab}"]`;
+      case 'connector': return `${id}>"${lab.replace(/(ไป|จาก) (\d)-\d ?/, '$1กระบวนการที่ $2 ')}"]`;
       default: return `${id}("${html}")`;
     }
   }
@@ -273,15 +273,15 @@
   function overviewMermaid(opt) {
     const { edges, ends } = overviewData(opt);
     const L = ['flowchart LR', '  START(["เริ่ม"])', '  XCMP>"ระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา"]', '  END(["สิ้นสุด"])',
-      '  XEOF[/"ระบบงานสารบรรณ (e-office)"/]', '  XFOL[/"กลุ่มงานบริหารติดตามคดี / ป.ป.ช. / อัยการ"/]'];
+      '  XEOF[/"ระบบงานสารบรรณ (e-office)"/]', '  XFOL[/"กลุ่มงานบริหารติดตามคดี / ผู้รับผิดชอบสำนวน"/]'];
     D.processes.forEach(p => {
       const n = pagesOf(opt).filter(x => x.proc === p.id).length;
-      L.push(`  ${p.id}("<b>${p.id} ${mmText(p.name)}</b><br/><span class='mm-sub'>${p.abbr} · ${n} หน้าผัง</span>")`);
+      L.push(`  ${p.id}("<b>${p.id} ${mmText(p.name)}</b><br/><span class='mm-sub'>${p.abbr}</span>")`);
     });
     L.push('  START --> XCMP', '  XCMP -->|"ส่งสำนวน/รายงาน"| P1');
     Object.entries(edges).forEach(([k]) => { const [a, b] = k.split('>'); L.push(`  ${a} --> ${b}`); });
     ends.forEach(p => { if (p !== 'P8') L.push(`  ${p} -.-> END`); });
-    L.push('  P1 -.->|"ปฏิเสธการรับ"| XCMP', '  P4 -.->|"ขอเลข"| XEOF', '  P5 -.->|"ขอเลข"| XEOF', '  P6 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ส่งต่อ/ติดตาม"| XFOL');
+    L.push('  P4 -.->|"ขอเลข"| XEOF', '  P5 -.->|"ขอเลข"| XEOF', '  P6 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ขอเลข"| XEOF', '  P7 -.->|"ส่งต่อ/ติดตาม"| XFOL');
     L.push('  P8 -.-|"ใช้ได้ทุกช่วง"| P5');
     L.push('  classDef proc fill:#ffffff,stroke:#082b50,stroke-width:1.5px,color:#082b50;', '  classDef ext fill:#f3f4f6,stroke:#9ca3af,color:#374151,stroke-dasharray:5 3;',
       '  classDef term fill:#ffffff,stroke:#334155;', `  class ${D.processes.map(p => p.id).join(',')} proc;`, '  class XCMP,XEOF,XFOL ext;', '  class START,END term;');

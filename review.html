@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -23,7 +23,7 @@
   <main class="app-main">
     <div class="page-head">
       <div>
-        <h1><i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนามรายงาน 213</h1>
+        <h1><i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนามรายงานแบบ ปปท. ๒-๑๓</h1>
       </div>
       <div class="ms-auto text-end">
         <span class="flow-ref"><strong>จุดเริ่มต้นของการพิจารณาในระบบ</strong></span>
@@ -179,7 +179,7 @@
         </div>
 
         <div class="ws-card mb-3 d-none" id="signCard">
-          <div class="card-header"><i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบนรายงาน 213</div>
+          <div class="card-header"><i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบนรายงานแบบ ปปท. ๒-๑๓</div>
           <div class="card-body">
             <div class="sig-box" id="sigBox">
               <i class="fa-solid fa-file-signature fa-2x mb-2" style="color:#7C8CA3"></i>
@@ -269,7 +269,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
@@ -557,7 +558,7 @@
         }
 
         /* ช่อง "เป็นกรณีเร่งด่วนหรือไม่?" — เดิมมีแค่ในหน้าจอ RULING (initRulingScreen)
-           แต่เคสทั้งสาย 7.1 และ 7.2 ที่ยังอยู่ขั้นรายงาน 644/213 ก็ต้องเลือกด่วน/ไม่ด่วนได้
+           แต่เคสทั้งสาย 7.1 และ 7.2 ที่ยังอยู่ขั้นรายงานแบบ ปปท. ๖-๔๔/213 ก็ต้องเลือกด่วน/ไม่ด่วนได้
            เช่นกัน (inbox.html ไม่ได้ตั้งค่านี้ไว้ล่วงหน้าให้ทุกเคส) — default ไม่เร่งด่วน
            ส่วนเคสที่ตั้งต้นเป็นด่วนมาแล้ว (มี badge "ด่วน" ใน inbox.html) ไม่ต้องให้เลือกซ้ำ
            แต่บังคับแนบไฟล์ใบด่วนก่อนบันทึก/ลงนามแทน */
@@ -1455,7 +1456,7 @@
         if (act === 'return') {
           const opts = ECMIS.RETURN_REASONS.map(r => `<option value="${r.code}">${r.label}</option>`).join('');
           Swal.fire({
-            title: 'ปฏิเสธการรับรายงานการไต่สวนวินิจฉัยชี้มูล',
+            title: 'ปฏิเสธการรับรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล',
             html: `<div class="text-start" style="font-size:.9rem">
               <div style="background:#fdecea;border-left:4px solid #DB2626;padding:.6rem .8rem;border-radius:0 6px 6px 0;margin-bottom:.8rem">
                 การปฏิเสธการรับจะส่งสำนวนคืนให้เจ้าของสำนวนแก้ไข แล้วต้องเสนอใหม่ทั้งสายอนุมัติ ระบบ<strong>บังคับ</strong>ระบุเหตุผล

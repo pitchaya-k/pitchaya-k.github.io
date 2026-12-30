@@ -128,10 +128,12 @@ T("UT-ST-06", "EX-04: องค์ประชุมไม่ครบ → บ�
   assert.equal(r.reason, "GUARD_FAILED");
 });
 
-T("UT-ST-07", "EX-09 A: สั่งบรรจุวาระด่วนไม่ได้ถ้า ผอ.กบค. ยังไม่รับรองใบด่วน", () => {
+/* 18/12/2569 (Process Final 17/12 หน้า 01): ใบด่วนไม่ผ่าน ผอ.กบค. — เลขาธิการฯ 1.2 ให้ความเห็นกำกับใบด่วนแล้วประธานฯ 4.1 ลงนามบรรจุวาระได้
+   (เดิม: ไม่มีลายเซ็นรับรอง ผอ.กบค. = บรรจุวาระด่วนไม่ได้) — ยังต้องเป็นเรื่องด่วน (urgent) จึงข้ามคณะอนุฯ ได้ */
+T("UT-ST-07", "EX-09 A: สั่งบรรจุวาระด่วนได้เมื่อเป็นเรื่องด่วน (ไม่ต้องรอ ผอ.กบค. รับรอง)", () => {
   const r = E.canTransition("PENDING_CHAIRMAN", "AGENDA_SET",
-    K({ actorRoleId: "chairman", urgent: true, urgentCertified: false }));
-  assert.equal(r.ok, false, "ไม่มีลายเซ็นรับรอง = Bypass ต้องทำไม่ได้");
+    K({ actorRoleId: "chairman", urgent: false, urgentCertified: false }));
+  assert.equal(r.ok, false, "ไม่ใช่เรื่องด่วน = บรรจุวาระตรงไม่ได้");
   const ok = E.canTransition("PENDING_CHAIRMAN", "AGENDA_SET",
     K({ actorRoleId: "chairman", urgent: true, urgentCertified: true }));
   assert.equal(ok.ok, true);

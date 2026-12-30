@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -26,7 +26,7 @@
         <h1><i class="fa-solid fa-gavel me-2"></i>บันทึกมติที่ประชุมคณะกรรมการ ป.ป.ท. (วินิจฉัยชี้มูล)</h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref">บันทึกมติวินิจฉัยชี้มูลของที่ประชุม</span>
+        <span class="flow-ref">5.2 จัดทำมติ — บันทึกมติวินิจฉัยชี้มูลของที่ประชุม</span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -213,7 +213,7 @@
         </div>
 
         <!-- Task 300: เลขบันทึกแจ้งมติชี้มูลความผิดอาญาและวินัย — กลุ่มงานวินิจฉัยฯ ยกร่างหลังบอร์ดมีมติ (ตารางออกเลข แถว 4) -->
-        <!-- เลขหนังสือของขั้นนี้ (5.3.1 / 5.3.3 ตาม Check List สารบรรณ x Process 20/11/2569) — assets/saraban-docs.js -->
+        <!-- เลขหนังสือของขั้นนี้ (5.3 บันทึกนำส่งมติ / 5.3.1 หนังสือส่งมติถึงผู้รับผิดชอบสำนวน — เดิม 5.3.1 / 5.3.3 ตาม Check List สารบรรณ x Process 20/11/2569) — assets/saraban-docs.js -->
         <div id="sarabanDocsHost" hidden data-a7ro-keep></div>
         <div class="ws-card mb-3 d-none" id="resNotifyNoCard" data-a7ro-keep>
           <div class="card-header"><i class="fa-solid fa-hashtag"></i> เลขบันทึกแจ้งมติ</div>
@@ -309,7 +309,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
   <script src="assets/saraban-docs.js?v=20261121-a7-saraban"></script>
@@ -1478,12 +1479,12 @@
     if (ECMIS.mountSarabanField && document.getElementById('resNotifyNoCard')) {
       document.getElementById('resNotifyNoCard').classList.remove('d-none');
       sarabanRes72 = ECMIS.mountSarabanField({ host: document.getElementById('resNotifyMemoBox'), id: 'notifyMemo72No',
-        label: 'เลขบันทึกข้อความแจ้งมติชี้มูลความผิดอาญาและวินัย', slot: 'notifyMemo72', prefix: 'ปป 0004.5/', kase, sb,
+        label: '5.3 เลขบันทึกนำส่งมติ (ชี้มูลความผิดอาญาและวินัย)', slot: 'notifyMemo72', prefix: 'ปป 0004.5/', kase, sb,
         readonly: role.id !== 'board_sec' && !(ECMIS.canEditMaster && ECMIS.canEditMaster(role.id)), ignoreCaseLock: true });
     }
-    /* การ์ดเลขหนังสือของขั้นนี้ (5.3.1 / 5.3.3 สาย 7.2) — ผู้ขอเลข = กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ */
+    /* การ์ดเลขหนังสือของขั้นนี้ (5.3 / 5.3.1 สาย 7.2 — เดิม 5.3.1 / 5.3.3) — ผู้ขอเลข = กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ */
     const sarabanDocs72 = ECMIS.mountSarabanDocs ? ECMIS.mountSarabanDocs({
-      host: document.getElementById('sarabanDocsHost'), kase, sb, codes: ['5.3.1', '5.3.3'],
+      host: document.getElementById('sarabanDocsHost'), kase, sb, codes: ['5.3', '5.3.1'],
       readonly: role.id !== 'board_sec' && !(ECMIS.canEditMaster && ECMIS.canEditMaster(role.id)) }) : null;
 
     (async function refreshFromSupabase() {

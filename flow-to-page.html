@@ -14,12 +14,12 @@
 
 <body class="a7f">
   <!-- Flow to Page: ผังกระบวนงาน 8 กระบวนการ → ขั้น → บทบาท → จุดตัดสินใจ → หน้าจอต้นแบบ
-       ข้อมูลทั้งหมดมาจาก assets/a7-flow-data.js (สร้างจาก User Flow V1.0.14 + ผลตรวจต้นแบบ 22/11/2569) -->
+       ข้อมูลทั้งหมดมาจาก assets/a7-flow-data.js (สร้างจาก ผัง Process Final 8 กระบวนการ ตรวจกับต้นแบบ 22/12/2569) -->
   <header class="a7f-top">
     <a class="brand" href="flow-to-page.html"><img src="assets/pacc_logo.png" alt=""><span><b>ผังกระบวนงานและหน้าจอ</b><small>E-CMIS กิจกรรมที่ 7 · Flow to Page</small></span></a>
     <span class="a7f-demo-tag" title="หน้านี้ใช้สาธิตต้นแบบเท่านั้น"><i class="fa-solid fa-flask"></i>โหมดสาธิต</span>
     <span class="spacer"></span>
-    <a class="a7f-link" href="flow-guide.html"><i class="fa-solid fa-route me-1"></i>คู่มือเดิน Flow</a>
+    <a class="a7f-link" href="flow-guide.html"><i class="fa-solid fa-route me-1"></i>คู่มือการใช้งาน</a>
     <a class="a7f-link" href="login.html" id="lnkProto"><i class="fa-solid fa-display me-1"></i>เปิดต้นแบบ</a>
     <div id="roleSwitcher"></div>
   </header>
@@ -92,10 +92,11 @@
 
   <script src="assets/vendor/supabase/supabase.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/vendor/mermaid/mermaid.min.js"></script>
-  <script src="assets/a7-flow-data.js?v=20261122-flow2"></script>
-  <script src="assets/a7-flow-common.js?v=20261122-flow1"></script>
+  <script src="assets/a7-flow-data.js?v=20261222-pf8"></script>
+  <script src="assets/a7-flow-common.js?v=20261222-pf8"></script>
   <script>
   (function () {
     const F = window.A7Flow, D = F.D, esc = F.esc;
@@ -112,8 +113,7 @@
     function paintTabs() {
       const cnt = id => F.pagesOf(opt).filter(p => p.proc === id).length;
       $('procTabs').innerHTML = `<button data-v="overview" class="${view === 'overview' ? 'is-on' : ''}"><i class="fa-solid fa-sitemap me-1"></i>ภาพรวม</button>`
-        + D.processes.map(p => `<button data-v="${p.id}" class="${view === 'process' && proc === p.id ? 'is-on' : ''}" title="${esc(p.name)}">${p.id} ${esc(p.name.length > 22 ? p.name.slice(0, 22) + '…' : p.name)}<span class="cnt">${cnt(p.id)}</span></button>`).join('')
-        + `<button data-v="report" class="${view === 'report' ? 'is-on' : ''}"><i class="fa-solid fa-clipboard-list me-1"></i>รายงานการแมป</button>`;
+        + D.processes.map(p => `<button data-v="${p.id}" class="${view === 'process' && proc === p.id ? 'is-on' : ''}" title="${esc(p.name)}">${p.id} ${esc(p.name.length > 22 ? p.name.slice(0, 22) + '…' : p.name)}<span class="cnt">${cnt(p.id)}</span></button>`).join('');
     }
     $('procTabs').addEventListener('click', e => {
       const b = e.target.closest('button[data-v]'); if (!b) return;
@@ -128,8 +128,8 @@
 
     /* ---------- ภาพรวม ---------- */
     async function renderOverview() {
-      $('ovSub').textContent = `Option ${opt} · ${F.pagesOf(opt).length} หน้าผัง`;
-      $('ovLegend').innerHTML = '<span class="me-2 fw-bold">สถานะการแมปขั้นกับหน้าจอ:</span>' + legendHtml();
+      $('ovSub').textContent = 'กดกระบวนการเพื่อดูขั้นตอนและหน้าจอ';
+      $('ovLegend').innerHTML = '<span class="me-2 fw-bold">สีของกล่อง:</span>' + legendHtml();
       const def = F.overviewMermaid(opt);
       const svg = await F.renderMermaid($('ovStage'), def, id => { if (/^P\d$/.test(id)) location.hash = id; });
       ovPz = ovPz || F.panZoom($('ovCanvas'), $('ovStage'), { fitWhole: true });
@@ -144,7 +144,7 @@
         const bar = ['mapped', 'partial', 'pending', 'missing', 'external'].map(s => `<span style="width:${by(s) / tot * 100}%;background:${{ mapped: '#10b981', partial: '#f59e0b', pending: '#60a5fa', missing: '#f87171', external: '#9ca3af' }[s]}" title="${F.STATUS[s].label} ${by(s)}"></span>`).join('');
         return `<div class="a7f-card a7f-proc" data-p="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}">
           <div class="bd"><div class="d-flex align-items-center gap-2 mb-1"><span class="num">${p.num}</span><b>${esc(p.name)}</b></div>
-          <div class="small text-muted">${p.id} · ${p.abbr} · หน้าผัง ${pages.map(x => x.id).join(', ') || '—'}</div>
+          <div class="small text-muted">${p.id} · ${p.abbr}</div>
           <div class="small mt-1">ขั้นงาน ${tasks.length} · มีหน้าจอ ${by('mapped')} · บางส่วน ${by('partial')} · รอยืนยัน ${by('pending')} · ยังไม่มี ${by('missing')}</div>
           <div class="a7f-bar">${bar}</div>
           <div class="small mt-2"><b>ข้อมูลเข้า:</b> ${esc(p.inputs.slice(0, 2).join(' · ') || '—')}${p.inputs.length > 2 ? ' …' : ''}</div>
@@ -157,8 +157,8 @@
     document.querySelectorAll('[data-ov]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.ov, svg = $('ovStage').querySelector('svg');
       if (a === 'fit') ovPz && ovPz.fit();
-      if (a === 'svg' && svg) F.exportSvg(svg, `A7-ภาพรวม-Option${opt}`);
-      if (a === 'png') F.exportPng($('ovCanvas').dataset.def, `A7-ภาพรวม-Option${opt}`, 'landscape');
+      if (a === 'svg' && svg) F.exportSvg(svg, `A7-ภาพรวม`);
+      if (a === 'png') F.exportPng($('ovCanvas').dataset.def, `A7-ภาพรวม`, 'landscape');
     }));
 
     /* ---------- ผังรายกระบวนการ ---------- */
@@ -166,8 +166,8 @@
       const p = F.procOf(proc);
       const pages = F.pagesOf(opt).filter(x => x.proc === proc);
       if (!pid || !pages.some(x => x.id === pid)) pid = pages.length ? pages[0].id : null;
-      $('procTitle').innerHTML = `<span class="badge bg-dark me-1">${proc}</span>${esc(p.name)} <small class="text-muted fw-normal">· Option ${opt}</small>`;
-      $('pageChips').innerHTML = pages.map(x => `<button data-pg="${x.id}" class="${x.id === pid ? 'is-on' : ''}" title="${esc(x.title)}">หน้า ${x.id}</button>`).join('') || '<span class="text-muted small">ไม่มีหน้าผังของกระบวนการนี้ใน Option นี้</span>';
+      $('procTitle').innerHTML = `<span class="badge bg-dark me-1">${proc}</span>${esc(p.name)}`;
+      $('pageChips').innerHTML = pages.map(x => `<button data-pg="${x.id}" class="${x.id === pid ? 'is-on' : ''}" title="${esc(x.title)}">กระบวนการที่ ${x.id[0]}</button>`).join('') || '<span class="text-muted small">ไม่มีหน้าผังของกระบวนการนี้ใน Option นี้</span>';
       if (!pid) { $('stage').innerHTML = ''; return; }
       const pg = F.pageOf(opt, pid);
       $('pageTitle').textContent = pg.title + (pg.sub && pg.sub !== pg.title ? ' · ' + pg.sub : '');
@@ -182,8 +182,8 @@
     document.querySelectorAll('[data-z]').forEach(b => b.addEventListener('click', () => {
       const a = b.dataset.z;
       if (a === 'in') pz && pz.zoomIn(); if (a === 'out') pz && pz.zoomOut(); if (a === 'fit') pz && pz.fit();
-      if (a === 'svg') { const s = $('stage').querySelector('svg'); if (s) F.exportSvg(s, `A7-ผัง-${pid}-Option${opt}`); }
-      if (a === 'png') F.exportPng($('canvas').dataset.def, `A7-ผัง-${pid}-Option${opt}`, 'portrait');
+      if (a === 'svg') { const s = $('stage').querySelector('svg'); if (s) F.exportSvg(s, `A7-ผัง-${pid}`); }
+      if (a === 'png') F.exportPng($('canvas').dataset.def, `A7-ผัง-${pid}`, 'portrait');
       if (a === 'panel') $('main').classList.toggle('panel-off');
     }));
 
@@ -208,20 +208,20 @@
       const list = ch.length ? ch.map(c => ({ label: c.label, r: F.advance(o, p, n, c.index) })) : [{ label: '', r: F.advance(o, p, n, 0) }];
       return list.map(({ label, r }) => {
         const nn = r.nid ? F.nodeOf(o, r.pid, r.nid) : null;
-        const txt = r.dead ? r.dead : nn ? (nn.type === 'end' ? 'สิ้นสุด' : `${nn.label}${r.pid !== p ? ` (หน้า ${r.pid})` : ''}`) : '—';
+        const txt = r.dead ? r.dead : nn ? (nn.type === 'end' ? 'สิ้นสุด' : `${nn.label}${r.pid !== p ? ` (กระบวนการที่ ${r.pid[0]})` : ''}`) : '—';
         return `<li>${label ? `<b>${esc(label)}</b> → ` : ''}${r.nid && !r.dead && nn && nn.type !== 'end' ? `<a href="#P${r.pid[0]}/${r.pid}/${r.nid}">${esc(txt)}</a>` : esc(txt)}${nn && nn.role && nn.role !== (F.nodeOf(o, p, n) || {}).role ? ` <span class="badge text-bg-light border">ส่งต่อ: ${esc(F.roleInfo(nn.role).title)}</span>` : ''}</li>`;
       }).join('');
     }
     function showNode(p, nid) {
       const n = F.nodeOf(opt, p, nid);
       const box = $('panelBody');
-      if (!n) { box.innerHTML = '<div class="a7f-empty">ไม่พบขั้นนี้ใน Option ' + opt + '</div>'; return; }
+      if (!n) { box.innerHTML = '<div class="a7f-empty">ไม่พบขั้นนี้ในผัง</div>'; return; }
       $('main').classList.remove('panel-off');
       if (n.type === 'connector' || n.type === 'start' || n.type === 'end' || n.type === 'merge') {
         const ts = n.type === 'connector' ? F.connectorTargets(opt, p, n) : [];
         box.innerHTML = `<h6 class="fw-bold text-navy">${esc(n.label || (n.type === 'merge' ? 'จุดรวมเส้นทาง' : n.type))}</h6>
-          <div class="small text-muted mb-2">${n.type === 'connector' ? 'ตัวเชื่อมระหว่างหน้าผัง' : n.type === 'start' ? 'จุดเริ่มต้น' : n.type === 'end' ? 'จุดสิ้นสุด' : 'จุดรวม/แยกเส้นทาง'} · หน้า ${p}</div>
-          ${ts.length ? `<div class="small">ไปหน้า: ${ts.map(t => `<a href="#P${t[0]}/${t}">${t}</a>`).join(', ')}</div>` : ''}
+          <div class="small text-muted mb-2">${n.type === 'connector' ? 'ตัวเชื่อมระหว่างหน้าผัง' : n.type === 'start' ? 'จุดเริ่มต้น' : n.type === 'end' ? 'จุดสิ้นสุด' : 'จุดรวม/แยกเส้นทาง'}</div>
+          ${ts.length ? `<div class="small">ไปกระบวนการที่ ${ts.map(t => `<a href="#P${t[0]}/${t}">${t[0]}</a>`).join(', ')}</div>` : ''}
           ${/6-3/.test(n.label) && opt === 'B' ? '<div class="a7f-note">ผังชี้ไปหน้า 6-3 ซึ่งไม่มีใน Option B — 6.3 รวมเข้า 6.1 ตามเล่ม 4.1 ระบบจึงพาไปหน้า 6-1</div>' : ''}`;
         return;
       }
@@ -235,7 +235,7 @@
         <div class="d-flex align-items-start gap-2 mb-2"><div class="flex-grow-1"><div class="small text-muted">${esc(pr.id)} · ${esc(pr.name)}</div>
           <h6 class="fw-bold mb-0" style="color:#082b50">${esc(n.label)}</h6></div><span class="st-pill ${sm.cls}"><i class="fa-solid ${sm.icon}"></i>${sm.label}</span></div>
         <dl class="a7f-kv">
-          <dt>1. กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)} · หน้าผัง ${esc(p)}</dd>
+          <dt>1. กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)}</dd>
           <dt>2. รหัสขั้น</dt><dd>${esc(n.step || '—')} <small class="text-muted">(โหนด ${esc(n.id)})</small></dd>
           <dt>3. ชื่อขั้น</dt><dd>${esc(n.label)}${n.stepName && n.stepName !== n.label ? `<br><small class="text-muted">เล่ม 4.1: ${esc(n.stepName)}</small>` : ''}</dd>
           <dt>4. ผู้รับผิดชอบ</dt><dd>ในผัง: ${esc(n.lane || '—')}${role ? `<br>ในต้นแบบ: <b>${esc(role.title)}</b>${role.login ? ` (${esc(role.login)})` : ''}` : ''}</dd>
@@ -248,7 +248,7 @@
           <dt>11. ขั้นถัดไป</dt><dd><ul>${nextStops(opt, p, nid)}</ul></dd>
           <dt>12. หน้าจอ</dt><dd>${url ? `<code>${esc(n.url)}</code>` : '<span class="text-muted">— ไม่มีหน้าจอในต้นแบบ —</span>'}${scr ? `<br><small>${esc(n.code)} ${esc(scr.name)}</small>` : ''}</dd>
           <dt>13. ภาพหน้าจอ</dt><dd>${url ? 'กด "ดูตัวอย่างหน้าจอ" (เปิดหน้าจริงแบบอ่านอย่างเดียว ไม่บันทึกข้อมูล)' : '—'}</dd>
-          <dt>14. อ้างอิง</dt><dd>User Flow V1.0.14 Option ${opt} หน้า ${esc(p)} · เล่ม 4.1 หัวข้อ 2.2 ขั้น ${esc(n.step || '—')}${n.code ? ` · บทที่ 4 ${esc(n.code)}` : ''}</dd>
+          <dt>14. อ้างอิง</dt><dd>ผังกระบวนงานที่ ${esc(p[0])} · เล่ม 4.1 หัวข้อ 2.2 ขั้น ${esc(n.step || '—')}${n.code ? ` · บทที่ 4 ${esc(n.code)}` : ''}</dd>
           <dt>15. สถานะการแมป</dt><dd><span class="st-pill ${sm.cls}">${sm.label}</span> <small class="text-muted">${esc(sm.desc)}</small>${n.case && n.case !== '—' ? `<br>เรื่องตัวอย่าง: <b>${esc(n.case)}</b>${n.caseStatus ? ` <small class="text-muted">(${esc(n.caseStatus)} ณ 22/11/2569)</small>` : ''}` : ''}</dd>
         </dl>
         ${n.note ? `<div class="a7f-note"><i class="fa-solid fa-circle-exclamation me-1"></i>${esc(n.note)}</div>` : ''}
@@ -295,11 +295,11 @@
         const nx = F.advance(opt, pg.id, n.id, 0);
         const nn = nx.nid ? F.nodeOf(opt, nx.pid, nx.nid) : null;
         const hand = nn && nn.role && nn.role !== roleSel ? F.roleInfo(nn.role).title : '';
-        rows.push(`<li><a href="#${pg.proc}/${pg.id}/${n.id}">${esc(n.label)}</a> <small class="text-muted">หน้า ${pg.id}${n.step ? ' · ' + esc(n.step) : ''}</small>${hand ? `<br><small>ส่งต่อ → ${esc(hand)}</small>` : ''}</li>`);
+        rows.push(`<li><a href="#${pg.proc}/${pg.id}/${n.id}">${esc(n.label)}</a> <small class="text-muted">กระบวนการที่ ${pg.id[0]}${n.step ? ' · ' + esc(n.step) : ''}</small>${hand ? `<br><small>ส่งต่อ → ${esc(hand)}</small>` : ''}</li>`);
       }));
       $('panelBody').innerHTML = `<h6 class="fw-bold" style="color:#082b50">${esc(r.title)}</h6><div class="small text-muted mb-2">${esc(r.name || '')} ${r.login ? '· ' + esc(r.login) : ''}</div>
         <button class="btn btn-sm btn-navy mb-2" id="btnSwitchR"><i class="fa-solid fa-user-gear me-1"></i>สลับเป็นบัญชีนี้</button>
-        <div class="small fw-bold mb-1">ขั้นของบทบาทนี้ใน Option ${opt} (${rows.length})</div><ul class="small ps-3">${rows.join('') || '<li class="text-muted">ไม่มี</li>'}</ul>`;
+        <div class="small fw-bold mb-1">ขั้นของบทบาทนี้ (${rows.length})</div><ul class="small ps-3">${rows.join('') || '<li class="text-muted">ไม่มี</li>'}</ul>`;
       $('btnSwitchR').addEventListener('click', () => F.switchRole(roleSel, 'role-filter'));
     }
     $('roleFilter').addEventListener('change', () => { roleSel = $('roleFilter').value; selected = null; applyRole(); if (!roleSel) $('panelBody').innerHTML = '<div class="a7f-empty">คลิกกล่องในผังเพื่อดูรายละเอียด</div>'; });
@@ -315,7 +315,7 @@
         const hay = [n.label, n.step, n.code, n.case, n.url, n.lane, pg.id].join(' ').toLowerCase();
         if (hay.includes(t)) hits.push({ pg, n });
       }));
-      res.innerHTML = hits.slice(0, 15).map(h => `<button data-h="${h.pg.proc}/${h.pg.id}/${h.n.id}"><b>${esc(h.n.label)}</b><br><small>หน้า ${h.pg.id} · ${esc(h.n.step || '')} ${h.n.code ? '· ' + esc(h.n.code) : ''} ${h.n.case && h.n.case !== '—' ? '· ' + esc(h.n.case) : ''}</small></button>`).join('') || '<div class="p-2 small text-muted">ไม่พบ</div>';
+      res.innerHTML = hits.slice(0, 15).map(h => `<button data-h="${h.pg.proc}/${h.pg.id}/${h.n.id}"><b>${esc(h.n.label)}</b><br><small>กระบวนการที่ ${h.pg.id[0]} · ${esc(h.n.step || '')} ${h.n.code ? '· ' + esc(h.n.code) : ''} ${h.n.case && h.n.case !== '—' ? '· ' + esc(h.n.case) : ''}</small></button>`).join('') || '<div class="p-2 small text-muted">ไม่พบ</div>';
       res.classList.remove('d-none');
     });
     $('qRes').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return; $('qRes').classList.add('d-none'); location.hash = b.dataset.h; });

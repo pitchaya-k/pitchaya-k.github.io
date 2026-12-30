@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -23,7 +23,7 @@
   <main class="app-main">
     <div class="page-head">
       <div>
-        <h1><i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนามรายงาน 213</h1>
+        <h1><i class="fa-solid fa-user-check me-2"></i>1.1 ให้ความเห็นและลงนามรายงานการไต่สวน</h1>
       </div>
       <div class="ms-auto text-end">
         <span class="flow-ref"><strong>จุดเริ่มต้นของการพิจารณาในระบบ</strong></span>
@@ -95,21 +95,21 @@
             <div id="urgentPreBadge" class="d-none border rounded-3 p-3 mb-3" style="background:#fffaf0"></div>
 
             <div id="urgentBox72" class="d-none border rounded-3 p-3 mb-3" style="background:#f8fafc">
-              <label class="form-label field-req fw-semibold mb-2">เป็นกรณีเร่งด่วนหรือไม่?</label>
+              <label class="form-label field-req fw-semibold mb-2">พิจารณาความเร่งด่วน</label>
               <div class="d-flex flex-wrap gap-4">
                 <div class="form-check mb-0">
                   <input class="form-check-input" type="radio" name="urgent72toggle" id="urgentNo72" value="no" checked>
-                  <label class="form-check-label" for="urgentNo72">ไม่เร่งด่วน</label>
+                  <label class="form-check-label" for="urgentNo72">ไม่ด่วน — ส่งต่อตามประเภทเรื่อง</label>
                 </div>
                 <div class="form-check mb-0">
                   <input class="form-check-input" type="radio" name="urgent72toggle" id="urgentYes72" value="yes">
-                  <label class="form-check-label" for="urgentYes72">เร่งด่วน</label>
+                  <label class="form-check-label" for="urgentYes72">ด่วน — 1.2 ให้ความเห็นกำกับใบด่วน แล้วเสนอประธานกรรมการ ป.ป.ท. ลงนามบรรจุวาระ (4.1)</label>
                 </div>
               </div>
               <div id="urgentReasonBox72" class="mt-2 d-none">
-                <label class="form-label field-req">เหตุผลที่ถือเป็นกรณีเร่งด่วน</label>
+                <label class="form-label field-req">1.2 ความเห็นกำกับใบด่วน</label>
                 <textarea class="form-control" id="urgentReason72" rows="2"
-                  placeholder="ระบุเหตุผลที่ถือว่าสำนวนนี้เป็นกรณีเร่งด่วน"></textarea>
+                  placeholder="ระบุความเห็นของเลขาธิการฯ ที่กำกับใบด่วน เช่น เหตุผลความจำเป็นเร่งด่วน"></textarea>
               </div>
             </div>
 
@@ -172,7 +172,7 @@
         </div>
 
         <div class="ws-card mb-3 d-none" id="signCard">
-          <div class="card-header"><i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบนรายงาน 213</div>
+          <div class="card-header"><i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบนรายงานแบบ ปปท. ๒-๑๓</div>
           <div class="card-body">
             <div class="sig-box" id="sigBox">
               <i class="fa-solid fa-file-signature fa-2x mb-2" style="color:#7C8CA3"></i>
@@ -278,7 +278,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -399,7 +400,7 @@
     });
 
     /* ด่านรับรอง/ยืนยันความเร่งด่วนของสาย 7.1 (T7 ผอ.กบค. + เลขาธิการฯ ยืนยันซ้ำ) — คนละงานกับ
-       การพิจารณารายงาน 213/G1/G3 ตามปกติของหน้านี้ จึงแทนที่ docWorkspace ทั้งหมดด้วย UI เบา ๆ
+       การพิจารณารายงานแบบ ปปท. ๒-๑๓/G1/G3 ตามปกติของหน้านี้ จึงแทนที่ docWorkspace ทั้งหมดด้วย UI เบา ๆ
        แยกต่างหาก แทนที่จะฝังเข้าไปในฟอร์ม G1/G3/m28 ที่ซับซ้อนอยู่แล้ว */
     /* การ์ดสรุปสำนวน (A7-01 – A7-07) อยู่ในไฟล์กลาง assets/case-summary-card.js — ใช้ร่วมกับหน้าจอ Mock
        approval-review-mock-01..06.html เพื่อให้หน้าตาและกติกาการแสดงช่องว่างเหมือนกันทุกหน้า */
@@ -843,6 +844,9 @@
     /* ข้อความสรุปเส้นทาง (#g1Outcome) และปุ่มลงนามของเลขาธิการฯ — อยู่ใน assets/secgen-route-text.js (ใช้ร่วมกับหน้าจอ Mock)
        อ่านคู่กับ secgenRoute() (หน้าจอ 213) และ ECMIS.nextStates() (หน้าจอชี้มูล) จึงตรงกับเส้นทางที่บันทึกจริงเสมอ */
     const SECGEN_ROUTE_TEXT = window.ECMISSecgenRouteText.TEXT;
+    /* 18/12/2569 (Process Final 17/12 หน้า 01): ตัดคำถาม "เป็นกรณีซับซ้อนหรือไม่" ออกจากหน้าเลขาธิการฯ (ขั้นนี้อยู่กิจกรรมที่ 5)
+       โค้ดกล่อง g1Box / กิ่ง PENDING_SUPPORT_ASSIGN ยังอยู่ครบ — เปิดกลับ: เปลี่ยน SHOW_COMPLEX_Q เป็น true */
+    const SHOW_COMPLEX_Q = false;
     const DIVERGED_REASON = window.ECMISSecgenRouteText.DIVERGED_REASON;
     const SECGEN_SIG_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70">' +
@@ -906,8 +910,9 @@
 
     function initReport213Screen() {
 
-      document.querySelector('.page-head h1').innerHTML =
-        `<i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนาม${docType.short}`;
+      document.querySelector('.page-head h1').innerHTML = role.id === 'secgen'
+        ? `<i class="fa-solid fa-user-check me-2"></i>1.1 ให้ความเห็นและลงนามรายงานการไต่สวน`
+        : `<i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนาม${docType.short}`;
       document.querySelector('#signCard .card-header').innerHTML =
         `<i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบน${docType.short}`;
       document.getElementById('docTitleBar').textContent = docType.label;
@@ -1040,7 +1045,7 @@
         document.getElementById('signCard').classList.remove('d-none');
 
         /* ช่อง "เป็นกรณีเร่งด่วนหรือไม่?" — เดิมมีแค่ในหน้าจอ RULING (initRulingScreen)
-           แต่เคสทั้งสาย 7.1 และ 7.2 ที่ยังอยู่ขั้นรายงาน 644/213 ก็ต้องเลือกด่วน/ไม่ด่วนได้
+           แต่เคสทั้งสาย 7.1 และ 7.2 ที่ยังอยู่ขั้นรายงานแบบ ปปท. ๖-๔๔/213 ก็ต้องเลือกด่วน/ไม่ด่วนได้
            เช่นกัน (inbox.html ไม่ได้ตั้งค่านี้ไว้ล่วงหน้าให้ทุกเคส) — default ไม่เร่งด่วน
            ส่วนเคสที่ตั้งต้นเป็นด่วนมาแล้ว (มี badge "ด่วน" ใน inbox.html) ไม่ต้องให้เลือกซ้ำ
            แต่บังคับแนบไฟล์ใบด่วนก่อนบันทึก/ลงนามแทน */
@@ -1053,10 +1058,22 @@
           if (preBadge) {
             preBadge.classList.toggle('d-none', !preFlaggedUrgent);
             preBadge.innerHTML = preFlaggedUrgent
-              ? `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>มีใบด่วนแนบ: ${ECMIS.escapeHtml(kase.urgentReason || '—')}</span>`
+              ? `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>${kase.urgentReason ? 'มีใบด่วนแนบ: ' + ECMIS.escapeHtml(kase.urgentReason) : 'มีใบด่วนแนบมากับสำนวน'}</span>` /* 18/12/2569 (รอบ 2): เดิมแสดง '—' เมื่อไม่มีเหตุผล */
               : '';
           }
+          /* 18/12/2569: แสดงกล่องพิจารณาความเร่งด่วนเสมอ (ทางแยกแรกใน flow หน้า 01) — ใบด่วนที่แนบมาจากต้นทางตั้งเป็น "ด่วน" ไว้ก่อน
+             และเปิดช่อง 1.2 ความเห็นกำกับใบด่วน (บังคับ) · เดิม: ซ่อนกล่องเมื่อมีใบด่วนแนบ และซ่อนช่องเหตุผลเสมอ (ผอ.กบค. เขียนเหตุผล) */
           if (urgentBox) {
+            urgentBox.classList.remove('d-none');
+            const yesEl0 = document.getElementById('urgentYes72');
+            if (preFlaggedUrgent && yesEl0) yesEl0.checked = true;
+            document.getElementById('urgentReasonBox72')?.classList.toggle('d-none', !preFlaggedUrgent);
+            if (preFlaggedUrgent) document.getElementById('urgentReason72').value = kase.urgentOpinion || '';
+            document.querySelectorAll('[name="urgent72toggle"]').forEach(r => r.addEventListener('change', () => {
+              document.getElementById('urgentReasonBox72')?.classList.toggle('d-none', !urgentYes());
+            }));
+          }
+          if (false && urgentBox) { /* โค้ดเดิม (คงไว้) */
             urgentBox.classList.toggle('d-none', preFlaggedUrgent);
             if (!preFlaggedUrgent) {
               const noEl = document.getElementById('urgentNo72');
@@ -1103,7 +1120,7 @@
           // พิจารณาให้ความเห็นชอบ ดู /grill-me 2026-09-25)
           document.getElementById('g1Box').classList.toggle('d-none', !g1BoxVisible());
           /* ความเห็นในสายบังคับบัญชาไม่ตรงกัน (g1Triggers.diverged): บังคับซับซ้อน ปิดตัวเลือกไม่ซับซ้อน */
-          if (g1.diverged) {
+          if (SHOW_COMPLEX_Q && g1.diverged) {
             document.getElementById('g1yes').checked = true;
             document.getElementById('g1no').disabled = true;
             document.getElementById('g1DivergedNote').classList.remove('d-none');
@@ -1114,7 +1131,7 @@
       /* กล่องซับซ้อนแสดงเมื่อ: เลขาธิการฯ · สาย 7.1/7.2 · คำสั่ง ม.28 = รับไว้ · ยังไม่ผ่านคณะอนุฯ สนับสนุน */
       function g1BoxVisible() {
         const hasSupport = !!(kase.supportOpinion || kase.supportOpinion72 || kase.supportDecision);
-        return role.id === 'secgen' && !ECMIS.isCase73(kase) && m28Selected() === 'ACCEPT' && !hasSupport;
+        return SHOW_COMPLEX_Q && role.id === 'secgen' && !ECMIS.isCase73(kase) && m28Selected() === 'ACCEPT' && !hasSupport;
       }
       if (role.id === 'support_sub') document.getElementById('g2Box').classList.remove('d-none');
 
@@ -1184,6 +1201,7 @@
       }
 
       function g1Yes() {
+        if (!SHOW_COMPLEX_Q) return false;
         const g1yes = document.getElementById('g1yes');
         return g1yes ? g1yes.checked : false;
       }
@@ -1202,7 +1220,7 @@
           return;
         }
         el.innerHTML = kase.urgent
-          ? `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>มีใบด่วนแนบ: ${kase.urgentReason || '—'}</span>`
+          ? `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>${kase.urgentReason ? 'มีใบด่วนแนบ: ' + kase.urgentReason : 'มีใบด่วนแนบมากับสำนวน'}</span>` /* 18/12/2569 (รอบ 2): เดิมแสดง '—' */
           : `<span class="text-muted"><i class="fa-solid fa-circle-check text-success me-1"></i>ไม่มีใบด่วนแนบ (เส้นทางปกติ)</span>`;
       }
 
@@ -1212,7 +1230,7 @@
         const el = document.getElementById('g1Outcome');
         if (!el || role.id !== 'secgen') return;
         const r = secgenRoute();
-        const text = r.m28 !== 'ACCEPT' ? `ปิดเรื่องตามคำสั่ง ม.28 — ${r.dest}` : ((SECGEN_ROUTE_TEXT[r.targetStatus] || {}).summary || r.dest);
+        const text = r.m28 !== 'ACCEPT' ? `ปิดเรื่องตามคำสั่ง ม.28 — ${r.dest}` : ((SECGEN_ROUTE_TEXT[r.routeKey || r.targetStatus] || {}).summary || r.dest);
         const why = (r.targetStatus === 'PENDING_SUPPORT_ASSIGN' || r.targetStatus === 'PENDING_SUPPORT_ASSIGN_72') && g1.diverged
           ? `<div class="text-muted mt-1" style="font-size:.78rem">เหตุ: ${DIVERGED_REASON}</div>` : '';
         el.innerHTML = `<strong>เส้นทางเมื่อลงนาม:</strong> ${text}${why}`;
@@ -1373,7 +1391,7 @@
         const complex = g1Yes();
         const hasSupportOpinion = !!(kase.supportOpinion || kase.supportOpinion72 || kase.supportDecision);
         const is72 = ECMIS.isCase72(kase);
-        let dest, path, targetStatus;
+        let dest, path, targetStatus, routeKey = null;
 
         if (m28 !== 'ACCEPT') {
           const lawSel = document.getElementById('m28Law');
@@ -1381,6 +1399,13 @@
           targetStatus = is72 ? 'CLOSED_72' : 'CLOSED';
           dest = order.label;
           path = `ม.28 — ${order.label} (${order.lawRef} มาตรา ${lawSel ? lawSel.value : ''})`;
+        } else if (kase.urgent || urgentYes()) {
+          /* 18/12/2569 Process Final 17/12 หน้า 01: พิจารณาความเร่งด่วน ? ด่วน → 1.2 ให้ความเห็นกำกับใบด่วน → ไป 4 (ประธานฯ 4.1)
+             ไม่ผ่าน ผอ.กบค. และไม่ต้องยืนยันซ้ำ (เดิม PENDING_URGENT → ผอ.กบค. รับรองเหตุผลเร่งด่วน — กิ่งเดิมด้านล่างคงไว้แต่ไม่ถูกเรียก) */
+          targetStatus = is72 ? 'PENDING_CHAIRMAN_URGENT_72' : 'PENDING_CHAIRMAN';
+          routeKey = 'URGENT';
+          dest = 'ประธานกรรมการ ป.ป.ท. (4.1 ลงนามบรรจุวาระ — ใบด่วน)';
+          path = 'เรื่องด่วน: 1.2 ให้ความเห็นกำกับใบด่วน แล้วเสนอประธานกรรมการ ป.ป.ท. ลงนามบรรจุวาระ (4.1)';
         } else if (complex && !hasSupportOpinion) {
           targetStatus = is72 ? 'PENDING_SUPPORT_ASSIGN_72' : 'PENDING_SUPPORT_ASSIGN';
           dest = 'ผอ.กบค. (ออกเลขทะเบียนคุม / มอบหมายคณะอนุสนับสนุนฯ)';
@@ -1402,7 +1427,8 @@
              ประธานฯ ตรงตามเดิม — gate คัดกรองความยุ่งยากของ กบค. (2026-09-17) ใช้เฉพาะเส้นทาง
              "สำนวนปกติ" ที่เสนอตรงจากเลขาธิการฯ เท่านั้น */
           targetStatus = is72 ? 'PENDING_CHAIRMAN_72' : 'PENDING_CHAIRMAN';
-          dest = 'ประธานกรรมการ ป.ป.ท.';
+          if (!hasSupportOpinion) routeKey = 'OTHER_41';
+          dest = hasSupportOpinion ? 'ประธานกรรมการ ป.ป.ท.' : 'ประธานกรรมการ ป.ป.ท. (4.1 ลงนามบรรจุวาระ)';
           path = hasSupportOpinion
             ? 'ผ่านการกลั่นกรองโดยคณะอนุสนับสนุนฯ แล้ว — เสนอประธานฯ เพื่อพิจารณาสั่งการบรรจุวาระการประชุม'
             : 'เรื่องทั่วไป / ข้อกฎหมาย (7.3): เสนอประธานฯ เพื่อพิจารณาสั่งบรรจุวาระการประชุม';
@@ -1424,11 +1450,13 @@
           /* สาย 7.1: 2026-09-23 ตัด gate คัดกรองความยุ่งยากออกแล้ว — เข้าคิวประธานฯ ตรงจากเลขาธิการฯ
              เหมือนก่อนมีฟีเจอร์นี้ (2026-09-17) ดู
              docs/memory/plans/2026-09-23-scope-complexity-gate-to-72-only.md */
+          /* 18/12/2569: ไต่สวนเบื้องต้น สำนวนกองปราบ → 2.2 ประธานฯ ลงนามใบบันทึกที่กองปราบเสนอ → 2.3 */
           targetStatus = 'PENDING_CHAIRMAN';
-          dest = 'ประธานกรรมการ ป.ป.ท.';
-          path = 'สำนวนปกติ: เสนอประธานฯ เพื่อพิจารณาสั่งการบรรจุวาระการประชุม';
+          routeKey = 'CHAIRMAN_22';
+          dest = 'ประธานกรรมการ ป.ป.ท. (2.2 ลงนามใบบันทึกที่กองปราบเสนอ)';
+          path = 'ไต่สวนเบื้องต้น สำนวนกองปราบ: เสนอประธานกรรมการ ป.ป.ท. ลงนามใบบันทึกที่กองปราบเสนอ (2.2) แล้วส่งกองบริหารคดีจ่ายงานคณะอนุกรรมการกลั่นกรองฯ (2.3)';
         }
-        return { m28, complex, hasSupportOpinion, is72, dest, path, targetStatus };
+        return { m28, complex, hasSupportOpinion, is72, dest, path, targetStatus, routeKey };
       }
 
       /* A7-11: ข้อความตัวเลือก "ไม่ซับซ้อน" บอกปลายทางจริงตาม secgenRoute() (เปลี่ยนเฉพาะข้อความ ไม่แตะ routing) */
@@ -1455,7 +1483,8 @@
           const hasSupportOpinion = !!(kase.supportOpinion || kase.supportOpinion72 || kase.supportDecision);
           /* ป้ายปุ่มตามปลายทางจริงจาก secgenRoute() — ข้อความเดียวกับสรุปเส้นทาง (#g1Outcome)
              เคสด่วน (ตั้งต้นด่วน หรือเลขาฯ เลือกด่วน) จึงขึ้นปลายทาง ผอ.กบค. เสมอ ตามลำดับใน save_status (Task 195) */
-          const routeText = SECGEN_ROUTE_TEXT[secgenRoute().targetStatus] || {};
+          const rr = secgenRoute();
+          const routeText = SECGEN_ROUTE_TEXT[rr.routeKey || rr.targetStatus] || {};
           if (signed) {
             return [
               { act: 'edit_sign', label: 'แก้ไข / ลงนามใหม่', icon: 'fa-pen-to-square', cls: 'btn-outline-warning' },
@@ -1725,6 +1754,9 @@
               signedBySecgen: true
             };
             if (urgentReasonNow) resolutionData.urgentReason = urgentReasonNow;
+            /* 18/12/2569: 1.2 ความเห็นกำกับใบด่วนของเลขาธิการฯ */
+            const urgentOpinionNow = urgentNow ? (document.getElementById('urgentReason72')?.value || '').trim() : '';
+            if (urgentOpinionNow) resolutionData.urgentOpinion = urgentOpinionNow;
             if (targetStatus === 'PENDING_SUPPORT_ASSIGN' || targetStatus === 'PENDING_SUPPORT_ASSIGN_72') {
               resolutionData.complexReason = (document.getElementById('complexReason')?.value || '').trim();
               resolutionData.complexMemoBy = 'secgen';
@@ -1736,6 +1768,8 @@
               secgenSignedAt: new Date().toLocaleString('th-TH'),
               secgenOpinion: secOp,
               urgent: urgentNow,
+              urgentOpinion: urgentOpinionNow,
+              urgentReason: kase.urgentReason || urgentOpinionNow,
               resolutionData
             });
             await ECMIS.logRequestEvent(kase.trr_id, fromStatus, targetStatus, {
@@ -1803,9 +1837,19 @@
           }
 
           const complex = g1Yes();
+          /* 18/12/2569: ด่วน → ต้องกรอก 1.2 ความเห็นกำกับใบด่วน ก่อนลงนาม */
+          if (urgentYes()) {
+            const uo = document.getElementById('urgentReason72');
+            if (uo && !uo.value.trim()) {
+              uo.classList.add('is-invalid-ecmis');
+              ECMIS.toastWarn('กรุณาระบุ 1.2 ความเห็นกำกับใบด่วน ก่อนลงนาม');
+              return;
+            }
+          }
 
           const SEC = { name: 'นายอภิชาติ สุจริตกุล', title: 'เลขาธิการคณะกรรมการ ป.ป.ท.' };
-          const needsSequential = !complex && !!kase.urgent;
+          /* 18/12/2569: ใบด่วนไม่ต้องรอ ผอ.กบค. รับรองแล้ว (เดิม !complex && !!kase.urgent → ลงนามต่อเนื่องกับ ผอ.กบค.) */
+          const needsSequential = false;
           const signers = needsSequential
             ? [SEC, {
               name: 'นางสาวกรรณิกา วงศ์ศิริ',
@@ -1840,10 +1884,13 @@
     function initRulingScreen() {
       const M = ECMIS.mergeField;
 
-      document.querySelector('.page-head h1').innerHTML =
-        `<i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนาม${docType.short}`;
-      document.querySelector('.flow-ref').innerHTML =
-        `<strong>สายอนุมัติ 3 ชั้น + เลขาธิการฯ ลงนาม/ชี้สำนวนซับซ้อน-เร่งด่วน</strong>`;
+      /* 18/12/2569: หัวหน้าจอเลขาธิการฯ ตามชื่อขั้น 1.1 ใน Process Final 17/12 */
+      document.querySelector('.page-head h1').innerHTML = role.id === 'secgen'
+        ? `<i class="fa-solid fa-user-check me-2"></i>1.1 ให้ความเห็นและลงนามรายงานการไต่สวน`
+        : `<i class="fa-solid fa-user-check me-2"></i>เลขาธิการฯ พิจารณาและลงนาม${docType.short}`;
+      document.querySelector('.flow-ref').innerHTML = role.id === 'secgen'
+        ? `<strong>1 รับและตรวจสอบรายงานเสนอพิจารณา — พิจารณาความเร่งด่วน</strong>`
+        : `<strong>สายอนุมัติ 3 ชั้น + เลขาธิการฯ ลงนาม/ชี้สำนวนซับซ้อน-เร่งด่วน</strong>`;
       document.querySelector('#signCard .card-header').innerHTML =
         `<i class="fa-solid fa-signature"></i> ลายมือชื่อดิจิทัลบน${docType.short}`;
       document.getElementById('docTitleBar').textContent = docType.label;
@@ -1957,9 +2004,9 @@
       if (role.id === 'secgen') {
         /* กล่องซับซ้อนเฉพาะรอบแรก (ยังไม่ผ่านคณะอนุฯ สนับสนุน) · ตัวเลือก "ไม่ซับซ้อน" บอกปลายทางของ 7.2 (A7-11) */
         const hasSupport = !!(kase.supportOpinion || kase.supportOpinion72 || kase.supportDecision);
-        document.getElementById('g1Box').classList.toggle('d-none', hasSupport);
+        document.getElementById('g1Box').classList.toggle('d-none', hasSupport || !SHOW_COMPLEX_Q);
         document.querySelector('label[for="g1no"]').textContent = 'ไม่ซับซ้อน — เสนอประธานกรรมการ ป.ป.ท. ลงรับและคัดกรองสำนวน';
-        if (!hasSupport && g1.diverged) {
+        if (SHOW_COMPLEX_Q && !hasSupport && g1.diverged) {
           /* ความเห็นในสายบังคับบัญชาไม่ตรงกัน: บังคับซับซ้อน ปิดตัวเลือกไม่ซับซ้อน (เหมือนหน้าจอ 213) */
           document.getElementById('g1yes').checked = true;
           document.getElementById('g1no').disabled = true;
@@ -1968,13 +2015,16 @@
         /* มีใบด่วนแนบจากต้นทาง: ซ่อนกล่องเลือก แสดงป้ายแทน — ตั้งตัวเลือกเร่งด่วน (ซ่อน) และเหตุผลจากต้นทางไว้
            เพื่อให้ approve/nextStates() เดิมเห็นค่าเร่งด่วนเหมือนที่ผู้ใช้เห็นบนหน้าจอ */
         const preUrgent = !!(kase.urgent || kase.urgent72);
-        document.getElementById('urgentBox72').classList.toggle('d-none', preUrgent);
+        /* 18/12/2569: แสดงกล่องพิจารณาความเร่งด่วนเสมอ — ใบด่วนจากต้นทางตั้งเป็น "ด่วน" และเปิดช่อง 1.2 ความเห็นกำกับใบด่วน
+           (เดิม toggle('d-none', preUrgent) และเติมเหตุผลจากต้นทางลงช่อง) */
+        document.getElementById('urgentBox72').classList.remove('d-none');
         if (preUrgent) {
           document.getElementById('urgentYes72').checked = true;
-          document.getElementById('urgentReason72').value = kase.urgentReason72 || kase.urgentReason || '';
+          document.getElementById('urgentReasonBox72')?.classList.remove('d-none');
+          document.getElementById('urgentReason72').value = kase.urgentOpinion || '';
           const preBadge = document.getElementById('urgentPreBadge');
           preBadge.classList.remove('d-none');
-          preBadge.innerHTML = `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>มีใบด่วนแนบ: ${ECMIS.escapeHtml(kase.urgentReason72 || kase.urgentReason || '—')}</span>`;
+          preBadge.innerHTML = `<span class="text-warning fw-medium"><i class="fa-solid fa-bolt me-1"></i>${(kase.urgentReason72 || kase.urgentReason) ? 'มีใบด่วนแนบ: ' + ECMIS.escapeHtml(kase.urgentReason72 || kase.urgentReason) : 'มีใบด่วนแนบมากับสำนวน'}</span>`; /* 18/12/2569 (รอบ 2): เดิมแสดง '—' */;
         }
         document.getElementById('g1Outcome').classList.remove('d-none');
         /* ไม่มีการลงนามดิจิทัลในขั้นนี้ -- รายงานการไต่สวนวินิจฉัยชี้มูล (ม.24 วรรคท้าย) ตัวจริง
@@ -1985,7 +2035,7 @@
         if (reasonBox) reasonBox.classList.add('d-none');
       }
 
-      function complexYes() { const el = document.getElementById('g1yes'); return el ? el.checked : false; }
+      function complexYes() { if (!SHOW_COMPLEX_Q) return false; const el = document.getElementById('g1yes'); return el ? el.checked : false; }
       function urgentYes() { const el = document.getElementById('urgentYes72'); return el ? el.checked : false; }
 
       function onComplexChange() {
@@ -2041,8 +2091,8 @@
           <div class="doc-h">ความเห็นของเลขาธิการฯ</div>
           <div class="doc-indent">
             ${complexYes() ? `เห็นว่าสำนวนนี้มีประเด็นซับซ้อนยุ่งยาก — ${M(complexReasonEl ? complexReasonEl.value.trim() : '', '……………', 'complexReason')}<br>` : ''}
-            ${urgentYes() ? `เห็นว่าเป็นกรณีเร่งด่วน — ${M(urgentReasonEl ? urgentReasonEl.value.trim() : '', '……………', 'urgentReason72')}` : ''}
-            ${(!complexYes() && !urgentYes()) ? 'เห็นควรพิจารณาตามเส้นทางปกติ ส่งคณะอนุกรรมการกลั่นกรองเรื่องไต่สวนข้อเท็จจริงต่อไป' : ''}
+            ${urgentYes() ? `ความเห็นกำกับใบด่วน (1.2) — ${M(urgentReasonEl ? urgentReasonEl.value.trim() : '', '……………', 'urgentReason72')}` : ''}
+            ${(!complexYes() && !urgentYes()) ? 'เห็นควรเสนอประธานกรรมการ ป.ป.ท. ลงรับและคัดกรองสำนวน (2.1) ต่อไป' : ''}
           </div>` : ''}
           <div class="doc-sign" id="docSign">
             ${signed ? `<img class="doc-sig-img" src="${SECGEN_SIG_IMG}" alt="ลายมือชื่อ">
@@ -2147,7 +2197,7 @@
         if (act === 'return') {
           const opts = ECMIS.RETURN_REASONS.map(r => `<option value="${r.code}">${r.label}</option>`).join('');
           Swal.fire({
-            title: 'ปฏิเสธการรับรายงานการไต่สวนวินิจฉัยชี้มูล',
+            title: 'ปฏิเสธการรับรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล',
             html: `<div class="text-start" style="font-size:.9rem">
               <div style="background:#fdecea;border-left:4px solid #DB2626;padding:.6rem .8rem;border-radius:0 6px 6px 0;margin-bottom:.8rem">
                 การปฏิเสธการรับจะส่งสำนวนคืนให้เจ้าของสำนวนแก้ไข แล้วต้องเสนอใหม่ทั้งสายอนุมัติ ระบบ<strong>บังคับ</strong>ระบุเหตุผล
@@ -2220,13 +2270,13 @@
             ECMIS.toastWarn('กรุณาระบุเหตุผลที่ถือเป็นเรื่องยุ่งยากซับซ้อน'); return;
           }
           if (urgentYes() && (!urgentReasonEl || !urgentReasonEl.value.trim())) {
-            ECMIS.toastWarn('กรุณาระบุเหตุผลที่ถือเป็นกรณีเร่งด่วน'); return;
+            ECMIS.toastWarn('กรุณาระบุ 1.2 ความเห็นกำกับใบด่วน'); return;
           }
 
           kase.complex72 = complexYes();
           kase.urgent72 = urgentYes();
           if (kase.complex72) kase.complexReason72 = complexReasonEl.value.trim();
-          if (kase.urgent72) kase.urgentReason72 = urgentReasonEl.value.trim();
+          if (kase.urgent72) { kase.urgentReason72 = urgentReasonEl.value.trim(); kase.urgentOpinion = kase.urgentReason72; }
 
           const options = ECMIS.nextStates(secgenPendingStatus, kase);
           if (!options.length) { ECMIS.toastWarn('ไม่พบเส้นทางที่ถูกต้องสำหรับเงื่อนไขนี้'); return; }
@@ -2246,7 +2296,7 @@
                  อ่าน complexReason ไปใส่ใบบันทึกซับซ้อนถึง ผอ.กบค. (เดิม 7.2 บันทึกแค่สถานะ เหตุผลหาย — Task 169) */
               const reasons = {};
               if (kase.complex72) { reasons.complexReason = kase.complexReason72; reasons.complex72 = true; }
-              if (kase.urgent72) reasons.urgentReason72 = kase.urgentReason72;
+              if (kase.urgent72) { reasons.urgentReason72 = kase.urgentReason72; reasons.urgentOpinion = kase.urgentReason72; }
               await persistCase(kase, Object.keys(reasons).length
                 ? { status: next.to, resolutionData: reasons } : { status: next.to });
             } catch (err) {

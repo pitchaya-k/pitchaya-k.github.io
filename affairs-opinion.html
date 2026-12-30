@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ทำความเห็นเสนอ (กลุ่มงานกิจการฯ) | E-CMIS</title>
+  <title>ทำความเห็นเสนอ | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
   <style>
     .kv .k { color: var(--ecmis-muted); font-weight: 600; }
@@ -29,10 +29,10 @@
     <div class="page-head">
       <div>
         <div class="mb-1"></div>
-        <h1><i class="fa-solid fa-pen-to-square me-2" style="color:#0F2A62"></i>ทำความเห็นเสนอประธานฯ</h1>
+        <h1><i class="fa-solid fa-pen-to-square me-2" style="color:#0F2A62"></i>ทำความเห็นเสนอ (กรณีไม่ซับซ้อนยุ่งยาก)</h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref"><strong>กลุ่มงานกิจการคณะกรรมการ ทำความเห็นเสนอ (7.2 — ไม่ยุ่งยาก)</strong></span>
+        <span class="flow-ref"><strong>กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ) — ไป 4 บรรจุวาระ</strong></span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -156,7 +156,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="../shared-assets/handoff.js"></script>
   <script src="../shared-assets/junctions.js"></script>
@@ -260,7 +261,7 @@
     /* ---------- แถบลงนาม/ส่ง ด้านล่าง ---------- */
     function renderActionButtons() {
       document.getElementById('actionBarSlot').innerHTML = ECMIS.actionBar(kase, role.id,
-        [{ act: 'go', label: 'ส่งความเห็นเสนอประธานฯ', icon: 'fa-paper-plane', cls: 'btn-navy' }]);
+        [{ act: 'go', label: 'ส่งความเห็นเสนอประธานฯ ลงนามบรรจุวาระ (4.1)', icon: 'fa-paper-plane', cls: 'btn-navy' }]);
       document.querySelectorAll('.action-bar [data-act]').forEach(b =>
         b.addEventListener('click', () => { if (b.dataset.act === 'go') submitForm(); }));
     }

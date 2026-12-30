@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>คู่มือเดิน Flow | E-CMIS กิจกรรมที่ 7</title>
+  <title>คู่มือการใช้งาน | E-CMIS กิจกรรมที่ 7</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link href="assets/vendor/fonts/fonts.css" rel="stylesheet">
   <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
@@ -14,10 +14,10 @@
 </head>
 
 <body class="a7f">
-  <!-- Flow Guide: เดินตามผัง User Flow V1.0.14 บนหน้าจอต้นแบบจริงทีละขั้น พร้อมจุดตัดสินใจ การส่งต่องาน และการสลับบทบาททันที
+  <!-- Flow Guide: เดินตามผัง Process Final (8 กระบวนการ) บนหน้าจอต้นแบบจริงทีละขั้น พร้อมจุดตัดสินใจ การส่งต่องาน และการสลับบทบาททันที
        เส้นทางคำนวณจากผังจริงใน assets/a7-flow-data.js (แหล่งเดียวกับ flow-to-page.html) -->
   <header class="a7f-top">
-    <a class="brand" href="flow-guide.html"><img src="assets/pacc_logo.png" alt=""><span><b>คู่มือเดิน Flow</b><small>E-CMIS กิจกรรมที่ 7 · Flow Guide</small></span></a>
+    <a class="brand" href="flow-guide.html"><img src="assets/pacc_logo.png" alt=""><span><b>คู่มือการใช้งาน</b><small>E-CMIS กิจกรรมที่ 7 · เดินตามขั้นตอนบนหน้าจอจริง</small></span></a>
     <span class="a7f-demo-tag" id="modeTag"><i class="fa-solid fa-flask"></i>โหมดสาธิต</span>
     <span class="spacer"></span>
     <span class="small d-none d-lg-inline" id="hdScenario"></span>
@@ -29,9 +29,13 @@
   <!-- ===== หน้าเลือกสถานการณ์ ===== -->
   <section id="viewStart" class="a7g-start d-none">
     <div class="a7f-card mb-3"><div class="bd">
-      <h5 class="fw-bold mb-1" style="color:#082b50"><i class="fa-solid fa-route me-2"></i>เริ่มจำลองการทำงาน</h5>
-      <p class="small text-muted mb-2">เลือกสถานการณ์ด้านล่าง คู่มือจะเปิดหน้าจอต้นแบบจริงของแต่ละขั้น บอกว่าต้องกดอะไร ให้เลือกทางที่จุดตัดสินใจ และพาสลับบทบาทเมื่อส่งต่องาน
-        เส้นทางทุกสถานการณ์คำนวณจากผัง <b>User Flow V1.0.14</b> · แต่ละขั้นใช้ <b>เรื่องตัวอย่างที่อยู่ในสถานะของขั้นนั้น</b> (checkpoint) เพราะโหมดสาธิตไม่บันทึกข้อมูลลงฐานข้อมูลร่วม</p>
+      <h5 class="fw-bold mb-1" style="color:#082b50"><i class="fa-solid fa-route me-2"></i>เริ่มใช้งานคู่มือ</h5>
+      <ol class="small mb-2 ps-3">
+        <li>เลือกเรื่องที่ใกล้เคียงกับงานของคุณจากการ์ดด้านล่าง แล้วกด <b>เริ่ม</b></li>
+        <li>หน้าจอจริงจะเปิดตรงกลาง ปุ่มที่ต้องกดมี<b>กรอบสีแดง</b> แผงด้านขวาบอกว่าต้องทำอะไรและจะเกิดอะไรต่อ</li>
+        <li>กด <b>ถัดไป</b> เพื่อไปขั้นต่อไป เมื่องานเปลี่ยนผู้รับผิดชอบ กด <b>สลับไปยังบทบาทถัดไป</b> ได้ทันทีโดยไม่ต้องเข้าสู่ระบบใหม่</li>
+      </ol>
+      <p class="small text-muted mb-2">คู่มือนี้อยู่ใน<b>โหมดสาธิต</b> กดปุ่มตามขั้นตอนได้โดยไม่บันทึกข้อมูลจริง · แต่ละขั้นใช้เรื่องตัวอย่างที่อยู่ในสถานะของขั้นนั้น เลขสำนวนจึงเปลี่ยนไปในแต่ละขั้น</p>
       <div class="d-flex flex-wrap gap-2 align-items-center">
         <label class="small fw-bold" for="fProc">กระบวนการ</label>
         <select class="form-select form-select-sm" id="fProc" style="width:auto"></select>
@@ -80,9 +84,10 @@
   <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
   <script src="assets/vendor/supabase/supabase.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
-  <script src="assets/a7-flow-data.js?v=20261122-flow2"></script>
-  <script src="assets/a7-flow-common.js?v=20261122-flow1"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
+  <script src="assets/a7-flow-data.js?v=20261222-pf8"></script>
+  <script src="assets/a7-flow-common.js?v=20261222-pf8"></script>
   <script>
   (function () {
     const F = window.A7Flow, D = F.D, esc = F.esc;
@@ -111,17 +116,17 @@
         if (fp && !procs.includes(fp)) return '';
         const [sp, sn] = r.start;
         const startNode = F.nodeOf(opt, sp, sn) || {};
-        const stepOpts = r.path.map(k => { const [p, n] = k.split(':'); const nd = F.nodeOf(opt, p, n); return nd && nd.type === 'task' ? `<option value="${esc(k)}">${esc(p)} · ${esc(nd.label.slice(0, 40))}</option>` : ''; }).join('');
+        const stepOpts = r.path.map(k => { const [p, n] = k.split(':'); const nd = F.nodeOf(opt, p, n); return nd && nd.type === 'task' ? `<option value="${esc(k)}">${esc(nd.label.slice(0, 48))}</option>` : ''; }).join('');
         return `<div class="a7f-card"><div class="hd" style="font-size:.88rem">${esc(sc.name)}</div><div class="bd">
           <div><b>วัตถุประสงค์:</b> ${esc(sc.objective)}</div>
-          <div class="mt-1"><b>จุดเริ่ม:</b> หน้า ${esc(sp)} · ${esc(startNode.label || '')}</div>
+          <div class="mt-1"><b>จุดเริ่ม:</b> ${esc(startNode.label || '')}</div>
           <div class="mt-1"><b>ผลที่คาดหวัง:</b> ${esc(sc.outcome)}</div>
-          <div class="meta"><span class="chip">สาย ${esc(sc.line)}</span><span class="chip">${r.path.length} ขั้น/จุดตัดสินใจ</span><span class="chip">ครอบคลุม ${procs.join(' ')}</span></div>
+          <div class="meta"><span class="chip">${esc(sc.line)}</span><span class="chip">${r.path.length} ขั้น/จุดตัดสินใจ</span><span class="chip">ครอบคลุม ${procs.join(' ')}</span></div>
           <div class="meta">${sc.roles.map(x => `<span class="chip" style="background:#fff8e5">${esc(F.roleInfo(x).title)}</span>`).join('')}</div></div>
           <div class="ft"><select class="form-select form-select-sm" data-from="${esc(sc.id)}" aria-label="เริ่มที่ขั้น"><option value="">เริ่มตั้งแต่ต้น</option>${stepOpts}</select>
           <button class="btn btn-sm btn-navy text-nowrap" data-sc="${esc(sc.id)}"><i class="fa-solid fa-play me-1"></i>เริ่ม</button></div></div>`;
       }).join('');
-      $('scenList').innerHTML = cards || '<div class="a7f-empty">ไม่มีสถานการณ์ของกระบวนการนี้ใน Option ' + opt + '</div>';
+      $('scenList').innerHTML = cards || '<div class="a7f-empty">ไม่มีสถานการณ์ของกระบวนการนี้</div>';
     }
     $('fProc').addEventListener('change', paintScenarios);
     $('scenList').addEventListener('click', e => {
@@ -137,7 +142,7 @@
       const sc = F.scenarioFor(opt, id);
       if (!sc) return;
       const start = from || sc.start;
-      S = newSession({ scenario_id: sc.id, scenario_name: sc.name, line: sc.line, answers: Object.assign({}, sc.choices || {}), start: { pid: start[0], nid: start[1] } });
+      S = newSession({ scenario_id: sc.id, scenario_name: sc.name, line: sc.line, answers: Object.assign({}, sc.choices || {}), overrides: sc.overrides || {}, start: { pid: start[0], nid: start[1] } });
       S.workflow_history.push({ t: new Date().toISOString(), type: 'start', scenario: sc.id, at: start.join(':') });
       F.save(S);
       enter(start[0], start[1], { autoRole: true });
@@ -146,7 +151,7 @@
     function startFree(o, pid, nid) {
       opt = o; F.setOption(o);
       const n = F.nodeOf(o, pid, nid);
-      S = newSession({ scenario_id: 'free', scenario_name: `เริ่มจากขั้น "${n ? n.label.slice(0, 40) : nid}" (หน้า ${pid})`, line: '—', start: { pid, nid } });
+      S = newSession({ scenario_id: 'free', scenario_name: `เริ่มจากขั้น "${n ? n.label.slice(0, 40) : nid}" (กระบวนการที่ ${pid[0]})`, line: '—', start: { pid, nid } });
       S.workflow_history.push({ t: new Date().toISOString(), type: 'start', scenario: 'free', at: `${pid}:${nid}` });
       F.save(S);
       enter(pid, nid, { autoRole: true });
@@ -162,12 +167,14 @@
       render();
       loadFrame();
     }
-    const cur = () => S && S.cur ? F.nodeOf(opt, S.cur.pid, S.cur.nid) : null;
+    /* เรื่องตัวอย่างต่างกันตามสถานการณ์ (เช่น สำนวนกองปราบ / ไต่สวนชี้มูล) — ทับค่าจากผังด้วย overrides ของสถานการณ์ */
+    const nodeAt = (pid, nid) => { const n = F.nodeOf(opt, pid, nid), o = S && S.overrides && S.overrides[nid]; return n && o ? Object.assign({}, n, o) : n; };
+    const cur = () => S && S.cur ? nodeAt(S.cur.pid, S.cur.nid) : null;
     const isChoice = n => n && (n.type === 'decision' || n.type === 'gateway' || (n.type === 'connector' && F.choicesOf(opt, S.cur.pid, S.cur.nid).length > 1));
     function enter(pid, nid, o) {
       o = o || {};
       S.cur = { pid, nid }; S.current_step_id = `${pid}:${nid}`; S.done = null; S.handover = null; S.mismatch = false;
-      const n = F.nodeOf(opt, pid, nid);
+      const n = nodeAt(pid, nid);
       if (n && n.case) { S.case_id = n.case; S.case_status = n.caseStatus || ''; }
       const need = F.roleForNode(n);
       if (need && o.autoRole && F.activeRole() !== need) F.switchRole(need, 'guide-start');
@@ -327,7 +334,7 @@
       const nx = F.advance(opt, p, S.cur.nid, idx || 0);
       S.steps.push({ pid: p, nid: S.cur.nid, done: S.done ? S.done.kind : (isChoice(n) ? 'choice' : 'skip'), choice: isChoice(n) ? S.selected_branch : null, role: F.activeRole(), t: new Date().toISOString() });
       if (!nx.nid || nx.dead) { S.workflow_history.push({ t: new Date().toISOString(), type: 'dead', at: `${p}:${S.cur.nid}`, why: nx.dead }); F.save(S); Swal.fire({ icon: 'info', title: 'ไปต่อไม่ได้', text: nx.dead || 'ไม่พบขั้นถัดไปในผัง' }); return; }
-      const next = F.nodeOf(opt, nx.pid, nx.nid);
+      const next = nodeAt(nx.pid, nx.nid);
       const nextRole = F.roleForNode(next);
       enter(nx.pid, nx.nid);
       if (nextRole && nextRole !== F.activeRole() && next.type === 'task') {
@@ -397,7 +404,7 @@
       /* รายการขั้นซ้าย */
       const li = (st, cls, i) => { const nn = F.nodeOf(opt, st.pid, st.nid) || {}; const dec = nn.type === 'decision' || nn.type === 'gateway';
         const ic = cls === 'done' ? '<i class="fa-solid fa-check"></i>' : cls === 'sim' ? '<i class="fa-solid fa-wand-magic-sparkles"></i>' : cls === 'cur' ? '<i class="fa-solid fa-location-dot"></i>' : (dec ? '<span>?</span>' : '');
-        return `<li class="${cls} ${dec ? 'dec' : ''}" ${i != null ? `data-i="${i}" title="ย้อนกลับไปขั้นนี้ (checkpoint)" style="cursor:pointer"` : ''}><span class="ic">${ic}</span><span>${esc(nn.label || (nn.type === 'end' ? 'สิ้นสุด' : ''))}<small>หน้า ${esc(st.pid)}${nn.role ? ' · ' + esc(F.roleInfo(nn.role).title) : ''}${st.choice ? ' · เลือก "' + esc(st.choice) + '"' : ''}</small></span></li>`; };
+        return `<li class="${cls} ${dec ? 'dec' : ''}" ${i != null ? `data-i="${i}" title="ย้อนกลับไปขั้นนี้ (checkpoint)" style="cursor:pointer"` : ''}><span class="ic">${ic}</span><span>${esc(nn.label || (nn.type === 'end' ? 'สิ้นสุด' : ''))}<small>กระบวนการที่ ${esc(st.pid[0])}${nn.role ? ' · ' + esc(F.roleInfo(nn.role).title) : ''}${st.choice ? ' · เลือก "' + esc(st.choice) + '"' : ''}</small></span></li>`; };
       $('stepList').innerHTML = (S.steps.length ? '<li class="sep">ผ่านแล้ว</li>' : '')
         + S.steps.map((st, i) => li(st, st.done === 'real' ? 'done' : st.done === 'choice' ? 'done' : 'sim', i)).join('')
         + '<li class="sep">ขั้นปัจจุบัน</li>' + li(S.cur, 'cur')
@@ -421,7 +428,7 @@
       if (n) {
         const sm = F.statusMeta(n.status);
         html += `<div class="a7g-sec"><h6><i class="fa-solid fa-location-dot"></i>ตอนนี้อยู่ที่ไหน</h6>
-          <dl class="a7f-kv"><dt>กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)}</dd><dt>ขั้น</dt><dd>${esc(n.step || '—')} · ${esc(n.label || (n.type === 'end' ? 'สิ้นสุด' : ''))} <small class="text-muted">(หน้าผัง ${esc(pid)})</small></dd>
+          <dl class="a7f-kv"><dt>กระบวนการ</dt><dd>${esc(pr.id)} ${esc(pr.name)}</dd><dt>ขั้น</dt><dd>${esc(n.label || (n.type === 'end' ? 'สิ้นสุด' : ''))}</dd>
           <dt>บทบาทตอนนี้</dt><dd>${esc(F.roleInfo(F.activeRole()).title)}</dd>${need ? `<dt>ผู้ทำขั้นนี้</dt><dd>${esc(F.roleInfo(need).title)}</dd>` : ''}
           <dt>สถานะเรื่อง</dt><dd>${esc(S.case_id || '—')}${S.case_status ? ` · ${esc(S.case_status)}` : ''}</dd>
           ${n.status ? `<dt>หน้าจอ</dt><dd><span class="st-pill ${sm.cls}">${sm.label}</span></dd>` : ''}</dl></div>`;
@@ -435,14 +442,13 @@
           html += `<div class="a7g-sec"><h6><i class="fa-solid fa-code-branch"></i>จุดตัดสินใจ: ${esc(n.label || (n.type === 'gateway' ? 'แยกทางคู่ขนาน' : 'เลือกปลายทาง'))}</h6>
             ${n.do ? `<div class="small mb-2">${esc(n.do)}</div>` : ''}
             <div class="a7g-choice">${ch.map(c => { const r = F.advance(opt, pid, S.cur.nid, c.index); const nn = r.nid ? F.nodeOf(opt, r.pid, r.nid) : null;
-              return `<button data-ch="${c.index}" class="${c.index === def ? 'is-def' : ''}"><b>${esc(c.label)}</b><small>→ ${esc(nn ? (nn.type === 'end' ? 'สิ้นสุด' : nn.label) : (r.dead || c.describe || ''))}${r.pid && r.pid !== pid ? ` (หน้า ${esc(r.pid)})` : ''}${nn && nn.role ? ` · ${esc(F.roleInfo(nn.role).title)}` : ''}</small></button>`; }).join('')}</div>
+              return `<button data-ch="${c.index}" class="${c.index === def ? 'is-def' : ''}"><b>${esc(c.label)}</b><small>→ ${esc(nn ? nn.label : (r.dead || c.describe || ''))}${r.pid && r.pid !== pid ? ` (กระบวนการที่ ${esc(r.pid[0])})` : ''}${nn && nn.role ? ` · ${esc(F.roleInfo(nn.role).title)}` : ''}</small></button>`; }).join('')}</div>
             <div class="small text-muted mt-2">กรอบทอง = ทางของสถานการณ์นี้ · เลือกทางอื่นได้ แล้วกลับมาเล่นทางเดิมด้วยการย้อน checkpoint</div></div>`;
         } else {
           html += `<div class="a7g-sec"><h6><i class="fa-solid fa-hand-pointer"></i>ต้องทำอะไร</h6><div class="a7g-do">${esc(n.do || '—')}
             ${n.target ? `<br><span class="target"><i class="fa-solid fa-arrow-pointer me-1"></i>${esc(n.target)}</span>${S.targetFound === false && n.url ? '<div class="small text-danger mt-1">ไม่พบปุ่มนี้บนหน้าจอ (เรื่องตัวอย่างอาจเปลี่ยนสถานะแล้ว หรือบทบาทไม่ตรง)</div>' : ''}` : ''}</div>
             ${n.note ? `<div class="a7f-note">${esc(n.note)}</div>` : ''}</div>
             <div class="a7g-sec"><h6><i class="fa-solid fa-right-to-bracket"></i>ข้อมูลที่ต้องใช้</h6><ul>${(pr.inputs || []).slice(0, 3).map(x => `<li>${esc(x)}</li>`).join('') || '<li>—</li>'}</ul>${n.case && n.case !== '—' ? `<div class="small mt-1">เรื่องตัวอย่าง: <b>${esc(n.case)}</b></div>` : ''}</div>
-            <div class="a7g-sec"><h6><i class="fa-solid fa-scale-balanced"></i>กฎที่เกี่ยวข้อง</h6><ul>${n.sla && n.sla !== '-' ? `<li>SLA: ${esc(n.sla)}</li>` : ''}${(n.rules || []).map(r => `<li>${esc(F.ruleText(r))}</li>`).join('')}${!(n.rules || []).length && !(n.sla && n.sla !== '-') ? '<li>—</li>' : ''}</ul>${(n.pending || []).length ? `<div class="a7f-note">${(n.pending || []).map(k => esc(F.pendingText(k))).join('<br>')}</div>` : ''}</div>
             <div class="a7g-sec"><h6><i class="fa-solid fa-forward"></i>จะเกิดอะไรต่อ</h6><div>${esc(n.result || '—')}</div>${nextHint(pid, S.cur.nid)}</div>`;
         }
       }
@@ -461,7 +467,7 @@
       const nn = r.nid ? F.nodeOf(opt, r.pid, r.nid) : null;
       if (!nn) return '';
       const role = F.roleForNode(nn);
-      return `<div class="small mt-1">ขั้นถัดไป: <b>${esc(nn.type === 'end' ? 'สิ้นสุด' : nn.label)}</b>${r.pid !== pid ? ` (หน้า ${esc(r.pid)})` : ''}${role ? `<br>ผู้รับผิดชอบถัดไป: ${esc(F.roleInfo(role).title)}${role !== F.activeRole() ? ' <span class="badge text-bg-info">ส่งต่องาน</span>' : ''}` : ''}</div>`;
+      return `<div class="small mt-1">ขั้นถัดไป: <b>${esc(nn.label)}</b>${r.pid !== pid ? ` (กระบวนการที่ ${esc(r.pid[0])})` : ''}${role ? `<br>ผู้รับผิดชอบถัดไป: ${esc(F.roleInfo(role).title)}${role !== F.activeRole() ? ' <span class="badge text-bg-info">ส่งต่องาน</span>' : ''}` : ''}</div>`;
     }
     $('stepList').addEventListener('click', e => { const l = e.target.closest('li[data-i]'); if (l) restoreAt(Number(l.dataset.i)); });
 

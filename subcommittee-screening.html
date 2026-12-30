@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>คณะอนุกลั่นกรองฯ คณะที่ 1–8 | E-CMIS</title>
+    <title>2.4 กลั่นกรองและเสนอมติของคณะอนุกรรมการ | E-CMIS</title>
     <link rel="icon" type="image/png" href="assets/pacc_logo.png">
     <link
         href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
     <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
     <link href="assets/ecmis-app.css" rel="stylesheet">
     <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-    <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+    <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -23,10 +23,10 @@
     <main class="app-main">
         <div class="page-head">
             <div>
-                <h1><i class="fa-solid fa-users-viewfinder me-2"></i>คณะอนุกรรมการกลั่นกรองเรื่องไต่สวนข้อเท็จจริง</h1>
+                <h1><i class="fa-solid fa-users-viewfinder me-2"></i>2.4 กลั่นกรองและเสนอมติของคณะอนุกรรมการ</h1>
             </div>
             <div class="ms-auto text-end">
-                <span class="flow-ref">กระจายงานอัตโนมัติและบันทึกมติอนุฯ</span>
+                <span class="flow-ref">คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8 — ไป 4 บรรจุวาระ</span>
                 <div class="mt-1" id="stBadge"></div>
             </div>
         </div>
@@ -71,6 +71,16 @@
                             </div>
                             <div class="col-md-6"><label class="form-label field-req">วันที่ประชุม</label>
                                 <input class="form-control" id="subMeetDate" placeholder="วว/ดด/ปปปป หรือ YYYY-MM-DD">
+                            </div>
+                        </div>
+
+                        <!-- 22/12/2569 (feedback IT 18/12 ข้อ 1): แสดงชื่อเลขานุการคณะอนุกรรมการ ใช้ชุดข้อมูลเดียวกับผู้ลงนามในมติ (draftSigner) -->
+                        <div class="row g-2 mb-3" id="subSecretaryBox">
+                            <div class="col-12"><label class="form-label" for="subSecName">เลขานุการคณะอนุกรรมการ</label>
+                                <input class="form-control" id="subSecName" readonly>
+                            </div>
+                            <div class="col-12"><label class="form-label" for="subSecTitle">ตำแหน่ง</label>
+                                <input class="form-control" id="subSecTitle" readonly>
                             </div>
                         </div>
 
@@ -213,7 +223,8 @@
     <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
     <script src="../cases.js"></script>
-    <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+    <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
     <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
 <script src="../shared-assets/handoff.js"></script>
@@ -317,7 +328,10 @@
             ? ECMIS.stepperHtml(kase, ECMIS.FLOW_STEPS_72, ECMIS.STATUS_STEP_72)
             : ECMIS.stepperHtml(kase);
 
-        if (isRuling) {
+        /* 18/12/2569 (รอบ 2): หัวหน้าจอเรื่องไต่สวนชี้มูลใช้ชื่อขั้น "2.4 กลั่นกรองและเสนอมติของคณะอนุกรรมการ" ตาม Process Final หน้า 02
+           เหมือนเรื่องไต่สวนเบื้องต้น — หัวเดิมยังอยู่ เปิดกลับ: RULING_OLD_TITLE = true */
+        const RULING_OLD_TITLE = false;
+        if (isRuling && RULING_OLD_TITLE) {
             document.querySelector('.page-head h1').innerHTML =
                 '<i class="fa-solid fa-users-viewfinder me-2"></i>คณะอนุกลั่นกรองเรื่องไต่สวนข้อเท็จจริง พิจารณา';
             document.querySelector('.flow-ref').innerHTML = 'คณะอนุกลั่นกรองฯ พิจารณาและส่งต่อเพื่อเตรียมประชุม';
@@ -374,6 +388,8 @@
                 title: 'อนุกรรมการและเลขานุการ คณะอนุกรรมการกลั่นกรองฯ'
             };
         }
+
+        { const sec = draftSigner(); document.getElementById('subSecName').value = sec.name; document.getElementById('subSecTitle').value = sec.title; }
 
         const savedMeeting = savedScreeningMeeting();
         document.getElementById('subMeetNo').value = savedMeeting.number;
@@ -652,7 +668,7 @@
                 return [
                     { act: 'edit_sign', label: 'แก้ไข / ลงนามใหม่', icon: 'fa-pen-to-square', cls: 'btn-outline-warning' },
                     { act: 'clear_sign', label: 'ลบลายเซ็น', icon: 'fa-trash-can', cls: 'btn-outline-danger' },
-                    { act: 'save_status', label: 'บันทึกเพื่อส่งมติ', icon: 'fa-paper-plane', cls: 'btn-success' }
+                    { act: 'save_status', label: 'บันทึกและเสนอประธานฯ ลงนามบรรจุวาระ (4.1)', icon: 'fa-paper-plane', cls: 'btn-success' }
                 ];
             }
             return [
@@ -948,7 +964,7 @@
                     return [
                         { act: 'edit_sign', label: 'แก้ไข / ลงนามใหม่', icon: 'fa-pen-to-square', cls: 'btn-outline-warning' },
                         { act: 'clear_sign', label: 'ลบลายเซ็น', icon: 'fa-trash-can', cls: 'btn-outline-danger' },
-                        { act: 'save_status', label: 'บันทึกเพื่อส่งบรรจุวาระ', icon: 'fa-check', cls: 'btn-success' }
+                        { act: 'save_status', label: 'บันทึกและเสนอประธานฯ ลงนามบรรจุวาระ (4.1)', icon: 'fa-check', cls: 'btn-success' }
                     ];
                 }
                 return [

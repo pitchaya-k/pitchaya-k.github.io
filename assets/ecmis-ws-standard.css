@@ -655,3 +655,13 @@ body.ws-std .app-main .pagination{ flex-wrap:wrap; row-gap:.25rem; }
   body.ws-std .d-flex.flex-nowrap:has(> #btnReset) > .input-group{ flex:1 1 100%; }
   body.ws-std .d-flex.flex-nowrap:has(> #btnReset) > :not(.input-group){ flex:1 1 auto; justify-content:center; }
 }
+
+/* 22/12/2569 — แถบ 8 กระบวนการหลัก (feedback IT 18/12 ข้อ 1) */
+body.ws-std .flow-stepper-main{ overflow:visible; padding-bottom:.9rem; }
+body.ws-std .flow-stepper-main .fstep{ min-width:0; padding:0 .2rem; }
+body.ws-std .flow-stepper-main .lbl{ font-size:.76rem; line-height:1.35; text-wrap:balance; }
+body.ws-std .flow-stepper-main .fstep.na .dot,
+body.ws-std .flow-stepper-main .fstep.support .dot{ background:#f4f6f8; border:1px dashed #b9c5cf; color:#7a8894; box-shadow:none; }
+body.ws-std .flow-stepper-main .fstep.na .lbl,
+body.ws-std .flow-stepper-main .fstep.support .lbl{ color:#7a8894; font-weight:500; }
+@media (max-width:900px){ body.ws-std .flow-stepper-main{ overflow-x:auto; } body.ws-std .flow-stepper-main .fstep{ min-width:96px; } }

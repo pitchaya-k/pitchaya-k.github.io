@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
 </head>
 
@@ -26,7 +26,7 @@
         <h1><i class="fa-solid fa-scale-balanced me-2"></i>บันทึกมติที่ประชุมคณะกรรมการ ป.ป.ท.</h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref">บันทึกผลมติที่ประชุม</span>
+        <span class="flow-ref">5.2 จัดทำมติ — บันทึกผลมติที่ประชุม</span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -189,7 +189,7 @@
         </div>
 
         <!-- Task 300: เลขบันทึกแจ้งมติ — กลุ่มงานวินิจฉัยฯ ยกร่างหลังบอร์ดมีมติ (ตารางออกเลข แถว 1–3) -->
-        <!-- เลขหนังสือของขั้นนี้ (5.3.1 / 5.3.3 ตาม Check List สารบรรณ x Process 20/11/2569) — assets/saraban-docs.js -->
+        <!-- เลขหนังสือของขั้นนี้ (5.3 บันทึกนำส่งมติ / 5.3.1 หนังสือส่งมติถึงผู้รับผิดชอบสำนวน — เดิม 5.3.1 / 5.3.3 ตาม Check List สารบรรณ x Process 20/11/2569) — assets/saraban-docs.js -->
         <div id="sarabanDocsHost" hidden data-a7ro-keep></div>
         <div class="ws-card mb-3 d-none" id="resNotifyNoCard" data-a7ro-keep>
           <div class="card-header"><i class="fa-solid fa-hashtag"></i> เลขบันทึกแจ้งมติ</div>
@@ -286,7 +286,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/resolution-split.js?v=20261014-a7-split2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
@@ -1710,13 +1711,13 @@
       card.classList.remove('d-none');
       const readonly = role.id !== 'board_sec' && !(ECMIS.canEditMaster && ECMIS.canEditMaster(role.id));
       const field = o => sarabanRes.push(ECMIS.mountSarabanField(Object.assign({ kase, sb, readonly, ignoreCaseLock: true }, o)));
-      field({ host: document.getElementById('resNotifyMemoBox'), id: 'resNotifyMemo71No', label: 'เลขบันทึกข้อความแจ้งมติ', slot: 'resNotifyMemo71', prefix: 'ปป 0004.5/' });
-      field({ host: document.getElementById('resReturnLetterBox'), id: 'resReturnLetter71No', label: 'เลขหนังสือนำส่งพร้อมสำนวนคืนสำนัก/เขต', slot: 'resReturnLetter71', prefix: 'ปป 0004/' });
+      field({ host: document.getElementById('resNotifyMemoBox'), id: 'resNotifyMemo71No', label: '5.3 เลขบันทึกนำส่งมติ', slot: 'resNotifyMemo71', prefix: 'ปป 0004.5/' });
+      field({ host: document.getElementById('resReturnLetterBox'), id: 'resReturnLetter71No', label: '5.3.1 เลขหนังสือส่งมติถึงผู้รับผิดชอบสำนวน', slot: 'resReturnLetter71', prefix: 'ปป 0004/' });
       document.getElementById('resList').addEventListener('change', syncResSaraban);
       syncResSaraban();
       /* การ์ดเลขหนังสือของขั้นนี้ — ผู้ขอเลข = กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (board_sec) */
       if (ECMIS.mountSarabanDocs) sarabanRes.push(ECMIS.mountSarabanDocs({
-        host: document.getElementById('sarabanDocsHost'), kase, sb, readonly, codes: ['5.3.1', '5.3.3'] }));
+        host: document.getElementById('sarabanDocsHost'), kase, sb, readonly, codes: ['5.3', '5.3.1'] }));
     }
     mountResSaraban();
 

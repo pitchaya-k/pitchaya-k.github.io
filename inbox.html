@@ -11,7 +11,7 @@
 <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
 <link href="assets/ecmis-app.css" rel="stylesheet">
 <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-<link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+<link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
 <style>
 .btn-xs { font-size: 0.76rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
 .bg-purple { background-color: #7E22CE !important; }
@@ -89,9 +89,10 @@
           <label class="form-label fw-semibold text-dark small mb-1"><i class="fa-solid fa-folder me-1 text-muted"></i>ประเภทเรื่อง</label>
           <select id="docTypeFilter" class="form-select form-select-sm">
             <option value="ALL">ทั้งหมด</option>
-            <option value="71">สำนวนไต่สวนเบื้องต้น (ม.๒๔)</option>
-            <option value="72">สำนวนไต่สวนข้อเท็จจริงเพื่อวินิจฉัยชี้มูล</option>
-            <option value="73">เรื่องทั่วไป / ทบทวนมติพนักงานอัยการ</option>
+            <!-- 18/12/2569: ชื่อประเภทเรื่องตามทางแยก "ประเภทเรื่อง ?" ใน Process Final 17/12 หน้า 01 -->
+            <option value="71">รายงานการไต่สวนเบื้องต้น</option>
+            <option value="72">รายงานการไต่สวนชี้มูล</option>
+            <option value="73">เรื่องอื่น ๆ</option>
           </select>
         </div>
         <div class="col-md-3">
@@ -101,7 +102,7 @@
             <option value="PENDING" id="stOptPending">รอเลขาพิจารณาลงนาม</option>
             <option value="SIGNED" id="stOptSigned">ลงนามแล้ว</option>
             <option value="RETURNED" id="stOptReturned">ไม่ลงนาม / ปฏิเสธการรับ</option>
-            <option value="SCREENING">ส่งให้อนุกลั่นกรองพิจารณา</option>
+            <option value="SCREENING">ส่งกองบริหารคดีจ่ายงานคณะอนุกรรมการกลั่นกรองฯ (2.3)</option>
           </select>
         </div>
         <div class="col-md-2 text-end">
@@ -139,6 +140,8 @@
                   <th class="sortable-header" data-sort="id" style="cursor:pointer">เรื่องที่ <i class="fa-solid fa-sort-down ms-1" style="font-size:0.75rem"></i></th>
                   <th>ประเภทเรื่อง</th>
                   <th>เรื่องกล่าวหา</th>
+                  <th id="colExtra1Header" class="d-none"></th>
+                  <th id="colExtra2Header" class="d-none"></th>
                   <th id="colStatusHeader">สถานะเสนอ/ลงนาม</th>
                   <th class="sortable-header" data-sort="slaDays" style="cursor:pointer">กำหนดเวลา <i class="fa-solid fa-sort ms-1" style="font-size:0.75rem"></i></th>
                   <th class="text-end">ดำเนินการ</th>
@@ -171,7 +174,8 @@
 <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
 <script src="../cases.js"></script>
-<script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+<script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -248,7 +252,8 @@ function isChairActionable(c) {
          c.status === 'PENDING_CASE_ADMIN_SCREEN_72' || // 2026-09-30: ประธานฯ ลงรับ/คัดกรอง 7.2 แทน affairs
          c.status === 'PENDING_SIGN_AGENDA_72' ||
          c.status === 'PENDING_SIGN_AGENDA' ||  // 7.1 ลงนามสั่งบรรจุวาระหลังกลั่นกรอง (Task 164)
-         c.status === 'PENDING_SIGN_RULING_72';
+         /* 18/12/2569 (รอบ 2): ลงนามรายงานชี้มูลไม่มีใน Process Final หน้า 07 — ซ่อนตาม ECMIS.SHOW_SIGN_RULING_STEP (เดิมนับเสมอ) */
+         (c.status === 'PENDING_SIGN_RULING_72' && !!ECMIS.SHOW_SIGN_RULING_STEP);
 }
 /* "สั่งการบรรจุวาระเรียบร้อย" — ทุกสถานะปลายทางที่หลุดออกจากมือประธานฯ ไปแล้ว (นับตามสถานะปัจจุบัน
    ตรงๆ เหมือน KPI อื่นในไฟล์นี้ ไม่ได้ตรวจ history ว่าผ่านมือประธานฯ จริงหรือไม่ — งานนี้เป็นเดโม
@@ -281,8 +286,27 @@ const AFFAIRS_STATUSES = ['RESOLVED', 'DISPATCHING', 'RESOLVED_PENDING_72', 'PEN
    ไม่มีคำสั่ง ม.24 — จบที่แจ้งมติ/ปิดเรื่องแทน ดู FLOW_STEPS_73 ใน ecmis-app.js) — งานแจ้งมติของ
    สาย 7.3 ยังไม่ได้ออกแบบหน้าจอ/สถานะเฉพาะ จึงยังไม่ดึงเข้าคิวนี้ ป้องกันป้ายผิดว่า "รอจัดทำคำสั่ง"
    ทั้งที่ไม่มีคำสั่งต้องออก (ดู getAffairsActionBadge()) */
+/* 18/12/2569 (รอบ 2): เลนกลุ่มงานกิจการคณะกรรมการใน Process Final 17/12 มีเฉพาะ ทำความเห็นเสนอ (หน้า 02),
+   6 จัดทำคำสั่ง (หน้า 06) และ 7 รายงานชี้มูล / หนังสือลงโทษทางวินัย (หน้า 07) — งานแจ้งมติ/แจ้งผลมติ (5.5 / 5.6)
+   เป็นของกลุ่มงานคำวินิจฉัยและมติคณะกรรมการ จึงไม่นำเข้าคิวนี้ · เปิดกลับ: AFFAIRS_FLOW_ONLY = false */
+const AFFAIRS_FLOW_ONLY = true;
+function isAffairsFlowStep(c) {
+  if (c.status === 'PENDING_AFFAIRS_OPINION_72' || c.status === 'RESOLVED_PENDING_72') return true;
+  if (c.status === 'PENDING_DISPATCH_GUILTY_72') { // 7 → ส่งผู้รับผิดชอบสำนวน / กลุ่มงานบริหารติดตามคดี ที่ยังค้างส่ง (ส่งครบแล้ว = รอปิดสำนวน ไม่มีใน flow)
+    const ds = ECMIS.trackStatus72(c, 'disciplinary');
+    return ECMIS.trackStatus72(c, 'criminal') === 'PENDING' || ds === 'PENDING' || ds === 'RETURNED';
+  }
+  if (ECMIS.isCase73(c)) return false; // มติอื่น ๆ → 5.5
+  if (c.status === 'DISPATCHING') return true; // คำสั่งรอฉบับลงนามกลับ (6)
+  if (c.status === 'RESOLVED') {
+    const rc = c.code || (c.resolutionData && c.resolutionData.code) || (typeof c.resolution === 'string' ? c.resolution : '');
+    return !rc || rc.startsWith('ACCEPT'); // รับไว้ไต่สวน → 6 · กรณีอื่น → 5.6
+  }
+  return false; // PENDING_AREA_NOTICE_72 / DISPATCHING_NACC_72 = กรณีอื่น → 5.6
+}
 function isAffairsQueueCase(c) {
   if (!AFFAIRS_STATUSES.includes(c.status)) return false;
+  if (AFFAIRS_FLOW_ONLY && !isAffairsFlowStep(c)) return false;
   /* 7.3 หลังมติ: แจ้งมติ/ส่ง กกม./ปิดเรื่อง ที่หน้ามติ 7.3 (Task 178) — เดิมตัดออกเพราะยังไม่มีหน้าจอ */
   /* กันเคสข้อมูลผิดสาย (พบจริงกับ 1119/2565 — เคส 7.2 ที่ดันตั้ง status เป็น 'RESOLVED' ของสาย
      หลักแทน 'RESOLVED_PENDING_72') ไม่ให้หลุดเข้าคิว "รอจัดทำคำสั่ง" ของสาย 7.1 — ถ้าเป็นเคส 7.2
@@ -451,7 +475,7 @@ if(ECMIS.isUpstreamRole(role.id)){
       <strong><i class="fa-solid fa-circle-info me-1"></i>บทบาทนี้อยู่นอกขอบเขตของระบบนี้</strong><br>
       <strong>${role.title}</strong> เป็นส่วนหนึ่งของ<strong>การเสนอตามลำดับชั้นภายในกอง / สำนักงาน ป.ป.ท. เขต</strong>
       ซึ่งเป็นกระบวนงาน<strong>ไต่สวนข้อเท็จจริง</strong>ต้นทาง ไม่ใช่กระบวนงานของระบบนี้
-      <br><small>ระบบนี้เริ่มนับเมื่อรายงาน 213 มาถึง <strong>เลขาธิการคณะกรรมการ ป.ป.ท.</strong>
+      <br><small>ระบบนี้เริ่มนับเมื่อรายงานแบบ ปปท. ๒-๑๓ มาถึง <strong>เลขาธิการคณะกรรมการ ป.ป.ท.</strong>
       — บทบาทนี้จึงมีเพียงสิทธิ์ <strong>ติดตามสถานะ</strong> สำนวนของตนเองในโมดูลนี้</small>
     </div>`;
 } else if (role.id === 'chairman') {
@@ -461,7 +485,6 @@ if(ECMIS.isUpstreamRole(role.id)){
     sf.innerHTML = `
       <option value="ALL">ทั้งหมด</option>
       <option value="PENDING_NORMAL">รอสั่งการวาระปกติ</option>
-      <option value="PENDING_URGENT">วาระด่วน</option>
       <option value="PENDING_RULING">รอลงนามรายงานชี้มูล</option>
       <option value="CHAIR_DONE">สั่งการบรรจุวาระเรียบร้อย</option>
     `;
@@ -493,12 +516,10 @@ if(ECMIS.isUpstreamRole(role.id)){
   if (sf) {
     sf.innerHTML = `
       <option value="ALL">ทั้งหมด</option>
-      <option value="PENDING_URGENT">รอรับรองเหตุผลเร่งด่วน</option>
-      <option value="PENDING_SECGEN_URGENT_CONFIRM">รับรองแล้ว (รอเลขาธิการฯ ยืนยันซ้ำ)</option>
       <option value="PENDING_SUPPORT_ASSIGN">รอออกเลขทะเบียนคุม / มอบหมายอนุสนับสนุนฯ</option>
     `;
   }
-} else if (role.id === 'secgen') {
+} else if (role.id === 'secgen' && false) { /* 18/12/2569: ไม่มีขั้นยืนยันวาระด่วนแล้ว (ใบด่วน 1.2 → ประธานฯ 4.1) */
   const sf = document.getElementById('statusFilter');
   if (sf) {
     const opt = document.createElement('option');
@@ -537,8 +558,10 @@ function renderKPICards() {
     const kpis = [
       { id:'ALL', n: allCasesCombined.length, l:'รายการทั้งหมด', i:'fa-folder-open', c:'#0F2A62' },
       { id:'PENDING_NORMAL', n: pendingNormalCount, l:'รอสั่งการวาระปกติ', i:'fa-hourglass-half', c:'#D0A830' },
-      { id:'PENDING_URGENT', n: pendingUrgentCount, l:'วาระด่วน', i:'fa-bolt', c:'#DB2626' },
-      { id:'PENDING_RULING', n: pendingRulingCount, l:'รอลงนามชี้มูล', i:'fa-file-signature', c:'#0284C7' },
+      /* 18/12/2569 (รอบ 2): การ์ด "รอลงนามชี้มูล" ไม่มีขั้นใน Process Final หน้า 07 — แสดงการ์ดใบด่วน (1.2 → 4.1) แทนเมื่อ SHOW_SIGN_RULING_STEP=false */
+      ECMIS.SHOW_SIGN_RULING_STEP
+        ? { id:'PENDING_RULING', n: pendingRulingCount, l:'รอลงนามชี้มูล', i:'fa-file-signature', c:'#0284C7' }
+        : { id:'PENDING_URGENT', n: pendingUrgentCount, l:'รอลงนามบรรจุวาระ (ใบด่วน)', i:'fa-bolt', c:'#DC2626' },
       { id:'CHAIR_DONE', n: doneCount, l:'สั่งการบรรจุวาระเรียบร้อย', i:'fa-circle-check', c:'#16A34A' }
     ];
 
@@ -594,9 +617,7 @@ function renderKPICards() {
 
     const kpis = [
       { id:'ALL', n: allCasesCombined.length, l:'รายการทั้งหมด', i:'fa-folder-open', c:'#0F2A62' },
-      { id:'PENDING_URGENT', n: pendingUrgentCount, l:'รอรับรองเหตุผลเร่งด่วน', i:'fa-bolt', c:'#DB2626' },
-      { id:'PENDING_SECGEN_URGENT_CONFIRM', n: certifiedCount, l:'รับรองแล้ว (รอเลขาธิการฯ ยืนยันซ้ำ)', i:'fa-circle-check', c:'#16A34A' },
-      { id:'PENDING_SUPPORT_ASSIGN', n: supportAssignCount, l:'รอออกเลขทะเบียนคุม / มอบหมายอนุสนับสนุนฯ', i:'fa-file-signature', c:'#0284C7' }
+      { id:'PENDING_SUPPORT_ASSIGN', n: supportAssignCount, l:'รอออกเลขทะเบียนคุม / มอบหมายคณะอนุกรรมการกลั่นกรอง', i:'fa-file-signature', c:'#0284C7' }
     ];
 
     document.getElementById('kpiRow').innerHTML = kpis.map(k => ECMIS.kpiCardHtml({
@@ -621,9 +642,9 @@ function renderKPICards() {
     { id:'ALL', n: allCasesCombined.length, l:'รายการทั้งหมด', i:'fa-folder-open', c:'#0F2A62' },
     { id:'PENDING', n: pendingCount, l:'รอเลขาพิจารณาลงนาม', i:'fa-hourglass-half', c:'#D0A830' },
     { id:'RETURNED', n: returnedCount, l:'ไม่ลงนาม / ปฏิเสธการรับ', i:'fa-circle-xmark', c:'#DB2626' },
-    { id:'SCREENING', n: screeningCount, l:'ส่งให้อนุกลั่นกรองพิจารณา', i:'fa-users-gear', c:'#0284C7' }
+    { id:'SCREENING', n: screeningCount, l:'ส่งกองบริหารคดีจ่ายงานคณะอนุกรรมการกลั่นกรองฯ (2.3)', i:'fa-users-gear', c:'#0284C7' }
   ];
-  if (role.id === 'secgen') {
+  if (false) {
     kpis.push({ id:'URGENT_CONFIRM', n: urgentConfirmCount, l:'รอยืนยันวาระด่วน (กบค. รับรองแล้ว)', i:'fa-bolt', c:'#B45309' });
   }
   // "ลงนามแล้ว" ย้ายไปท้ายสุดตามที่ขอ 2026-09-28 — ให้อยู่ขวาสุดเสมอไม่ว่า role นี้จะมีการ์ด
@@ -666,7 +687,7 @@ function caseIdSortValue(id) {
 function getSecgenActionBadge(c) {
   const cat = getSecgenStatusCategory(c);
   if (cat === 'SCREENING') {
-    return `<span class="meet-badge meet-review"><i class="fa-solid fa-users-gear me-1"></i>ส่งให้อนุกลั่นกรองพิจารณา</span>`;
+    return `<span class="meet-badge meet-review"><i class="fa-solid fa-users-gear me-1"></i>ส่งกองบริหารคดีจ่ายงานคณะอนุกรรมการกลั่นกรองฯ (2.3)</span>`;
   }
   if (cat === 'RETURNED') {
     return `<span class="meet-badge meet-returned"><i class="fa-solid fa-xmark me-1"></i>ไม่ลงนาม / ปฏิเสธการรับ</span>`;
@@ -780,6 +801,53 @@ function typeBadge(c, is72){
   return ECMIS.typeBadge(c, is72);
 }
 
+/* 18/12/2569 (Process Final 17/12): คอลัมน์เพิ่มตามบทบาท
+   - เลขาธิการฯ (1.1): "ความเร่งด่วน" + "สำนวนจากหน่วยงาน" (ทางแยกในหน้า 01)
+   - ประธานฯ (4.1): "ที่มา" (1.2 ใบด่วน / 2.4 คณะอนุฯ / ทำความเห็นเสนอ / 3.2 บัตรสนเท่ห์ / 1 เรื่องอื่น ๆ)
+   - กลุ่มงานกิจการฯ (6): "ประเภทคำสั่ง" (6.1 / 6.2 / 6.3) */
+const EXTRA_COLS = role.id === 'secgen' ? ['ความเร่งด่วน', 'สำนวนจากหน่วยงาน']
+  : role.id === 'chairman' ? ['ที่มา']
+  : role.id === 'affairs' ? ['ประเภทคำสั่ง'] : [];
+EXTRA_COLS.forEach((t, i) => {
+  const th = document.getElementById('colExtra' + (i + 1) + 'Header');
+  if (th) { th.textContent = t; th.classList.remove('d-none'); }
+});
+const TABLE_COLS = 6 + EXTRA_COLS.length;
+function caseOriginUnit(c) {
+  if (ECMIS.isCase72(c) || ECMIS.isCase73(c)) return '—';
+  const o = String(c.ownerOrg || '');
+  return o.includes('เขต') ? 'สำนวนเขตพื้นที่' : o.includes('กองปราบ') ? 'สำนวนกองปราบ' : '—';
+}
+function chairSourceLabel(c) {
+  if (c.status === 'PENDING_CHAIRMAN_URGENT_72' || (c.status === 'PENDING_CHAIRMAN' && c.urgent)) return '1.2 ใบด่วน (เลขาธิการฯ)';
+  if (c.anonymous || c.source === 'ANON') return '3.2 คณะอนุกรรมการบัตรสนเท่ห์';
+  if (c.status === 'PENDING_SIGN_AGENDA' || c.status === 'PENDING_SIGN_AGENDA_72') return '2.4 คณะอนุกรรมการกลั่นกรองฯ';
+  if (c.status === 'PENDING_CHAIRMAN_ASSIGN_72') return 'ทำความเห็นเสนอ (กลุ่มงานกิจการฯ)';
+  if (c.status === 'PENDING_CASE_ADMIN_SCREEN_72') return '1 ไต่สวนชี้มูล (เลขาธิการฯ) → 2.1';
+  if (c.status === 'PENDING_CHAIRMAN' && ECMIS.isCase73(c)) return '1 เรื่องอื่น ๆ (เลขาธิการฯ)';
+  if (c.status === 'PENDING_CHAIRMAN') return '1 ไต่สวนเบื้องต้น กองปราบ → 2.2';
+  if (c.status === 'PENDING_SIGN_RULING_72') return '7 รายงานวินิจฉัยชี้มูล';
+  return '—';
+}
+function orderTypeLabel(c) {
+  const res = c.resolution || c.code || (c.resolutionData && c.resolutionData.code) || '';
+  if (!['RESOLVED', 'PENDING_SIGN_ORDER_SECGEN', 'PENDING_SIGN_ORDER_CHAIRMAN', 'DISPATCHING'].includes(c.status) || ECMIS.isCase72(c) || ECMIS.isCase73(c)) return '—';
+  /* ACCEPT_S24P3 (คณะอนุกรรมการไต่สวน ม.24 วรรคสาม, ประธานฯ ลงนาม) = 6.1 · ACCEPT_S24P1 (องค์คณะพนักงาน ม.24 วรรคหนึ่ง, เลขาธิการฯ ลงนาม) = 6.3 */
+  if (res === 'ACCEPT_S24P3') return '6.1 คำสั่งคณะกรรมการแต่งตั้งคณะอนุกรรมการไต่สวน';
+  if (res === 'ACCEPT_S24P1' || res === 'ACCEPT') return '6.3 คำสั่งสำนักงานแต่งตั้งคณะพนักงานไต่สวน';
+  return '6.2 คำสั่งอื่น ๆ';
+}
+function extraCells(c) {
+  const sm = t => `<td><span class="small">${ECMIS.escapeHtml(t)}</span></td>`;
+  if (role.id === 'secgen') {
+    const u = (c.urgent || c.urgent72);
+    return `<td>${u ? '<span class="st st-urgent">ด่วน (มีใบด่วน)</span>' : '<span class="small text-muted">ไม่ด่วน</span>'}</td>` + sm(caseOriginUnit(c));
+  }
+  if (role.id === 'chairman') return sm(chairSourceLabel(c));
+  if (role.id === 'affairs') return sm(orderTypeLabel(c));
+  return '';
+}
+
 function row(c){
   const is72 = ECMIS.isCase72(c);
   /* PENDING_SUPPORT_ASSIGN(_72) ต้องชี้หน้าใหม่ dir-case-support-assign.html เสมอ ไม่ว่า role ไหนเปิดดู —
@@ -813,7 +881,8 @@ function row(c){
     if (c.status === 'PENDING_SIGN_RULING_72') {
       chairTarget = `ruling-report.html?case=${encodeURIComponent(c.id)}`;
     } else if (c.status === 'PENDING_CHAIRMAN_URGENT_72') {
-      chairTarget = `urgent-agenda.html?case=${encodeURIComponent(c.id)}`;
+      /* 18/12/2569: ใบด่วน 7.2 ประธานฯ 4.1 ลงนามบรรจุวาระที่ chairman-agenda.html (เดิม urgent-agenda.html) */
+      chairTarget = `chairman-agenda.html?case=${encodeURIComponent(c.id)}`;
     } else if (c.status === 'PENDING_CASE_ADMIN_SCREEN_72') {
       /* 2026-09-30: ประธานฯ ลงรับ/คัดกรองสาย 7.2 — ไปหน้าฟอร์มคัดกรอง (เดิมตกไป chairman-agenda.html ซึ่งเป็นหน้าลงนามเก่า) */
       chairTarget = `affairs-case-detail.html?case=${encodeURIComponent(c.id)}`;
@@ -832,6 +901,7 @@ function row(c){
         <div class="text-truncate fw-medium" title="${c.subject}">${c.subject}</div>
         <small class="text-muted d-block" style="font-size:0.75rem">${c.ownerOrg || '—'}</small>
       </td>
+      ${extraCells(c)}
       <td>${catBadge}</td>
       <td>${ECMIS.slaBadge(c)}</td>
       <td class="text-end">
@@ -860,10 +930,12 @@ function row(c){
   return `<tr>
     <td class="case-no">${ECMIS.caseNoListHtml(c)}${(c.urgent || c.urgent72)?' <span class="st st-urgent ms-1">ด่วน</span>':''}</td>
     <td>${typeTag}</td>
-    <td style="max-width:300px">
+    <!-- 18/12/2569 (รอบ 2): เลขาธิการฯ มี 2 คอลัมน์เพิ่ม — ลดความกว้างเรื่องกล่าวหาให้ตารางพอดีจอ 1600 px (เดิม 300px ทุกบทบาท) -->
+    <td style="max-width:${role.id === 'secgen' ? 230 : 300}px">
       <div class="text-truncate fw-medium" title="${c.subject}">${c.subject}</div>
       <small class="text-muted d-block" style="font-size:0.75rem">${c.ownerOrg || '—'}</small>
     </td>
+    ${extraCells(c)}
     <td>${statusBadgeHtml}</td>
     <td>${ECMIS.slaBadge(c)}</td>
     <td class="text-end">
@@ -893,6 +965,7 @@ function renderMyQueue(loading = false) {
           <td><div class="skeleton-box" style="width:80px"></div></td>
           <td><div class="skeleton-box" style="width:90px"></div></td>
           <td><div class="skeleton-box" style="width:200px"></div></td>
+          ${EXTRA_COLS.map(() => '<td><div class="skeleton-box" style="width:80px"></div></td>').join('')}
           <td><div class="skeleton-box" style="width:110px"></div></td>
           <td><div class="skeleton-box" style="width:80px"></div></td>
           <td class="text-end"><div class="skeleton-box ms-auto" style="width:80px"></div></td>
@@ -937,7 +1010,7 @@ function renderMyQueue(loading = false) {
 
   tbodyPrimary.innerHTML = paginatedCases.length
     ? paginatedCases.map(c => row(c)).join('')
-    : `<tr><td colspan="6" class="text-center text-muted py-4">
+    : `<tr><td colspan="${TABLE_COLS}" class="text-center text-muted py-4">
          <i class="fa-solid fa-face-smile fa-lg mb-2 d-block"></i>
          ไม่มีรายการสำนวนตามเงื่อนไขการค้นหา<br>
          <small>ลองเปลี่ยนข้อความค้นหาหรือตัวกรองสถานะ</small></td></tr>`;
@@ -1095,6 +1168,10 @@ function computeQueues() {
     : role.id === 'affairs'
       ? CASES.filter(c => isAffairsQueueCase(c) && !ECMIS.isUpstreamCase(c) && ECMIS.canViewCase(c, role.id))
       : inboxFor(role.id).filter(c => !ECMIS.isUpstreamCase(c) && ECMIS.canViewCase(c, role.id));
+  /* 18/12/2569 (รอบ 2): เรื่องตัวอย่างที่ไม่มีเลขสำนวน (เช่น 9507/2569 สาธิตเรื่องคู่ขนาน) ไม่ใช่งานตาม Process Final
+     — ไม่แสดงในรายการ (ข้อมูลยังอยู่ เปิดตรงด้วย URL ได้) · แสดงกลับ: HIDE_NO_CASE_NO_SAMPLE = false */
+  const HIDE_NO_CASE_NO_SAMPLE = true;
+  if (HIDE_NO_CASE_NO_SAMPLE) { all = all.filter(c => !ECMIS.hasNoCaseNumber(c)); mine = mine.filter(c => !ECMIS.hasNoCaseNumber(c)); }
   mineIds = new Set(mine.map(c => c.id));
   buildAllCasesCombined();
   filteredCombined = [...allCasesCombined];

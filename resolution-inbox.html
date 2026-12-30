@@ -10,7 +10,7 @@
 <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
 <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
 <link href="assets/ecmis-app.css" rel="stylesheet">
-<link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+<link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
 <style>
 .btn-xs { font-size: 0.76rem; padding: 0.2rem 0.5rem; border-radius: 4px; }
 /* 7 การ์ด KPI — เดิมตั้งตายตัวที่ 5 ใบ/แถว ทำให้แถวสุดท้ายเหลือ 2 ใบลอยไม่สมมาตร
@@ -75,6 +75,7 @@
   <div class="page-head">
     <div>
       <h1><i class="fa-solid fa-scale-balanced me-2" style="color:#0F2A62"></i>รายการจัดทำมติคณะกรรมการ ป.ป.ท.</h1>
+        <div class="small text-muted mt-1">5.2 จัดทำมติ — กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ</div>
     </div>
     <span class="flow-ref ms-auto"><strong>กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (กบค.)</strong></span>
   </div>
@@ -144,9 +145,38 @@
           <i class="fa-solid fa-share-nodes me-1 text-primary"></i>ทะเบียนมติและสถานะส่งต่อ
           <span class="badge bg-secondary rounded-pill ms-1" id="badgeDispatchedTab">0</span>
         </button>
+        <!-- 18/12/2569: แท็บ 5.4 คัดแยกผลมติ (Process Final 17/12 หน้า 05) — ประเภทมติ ? / ผลมติ ? → 6 / 7 / 5.6 / 5.5 -->
+        <button type="button" class="tab-btn" id="tabSplit" onclick="switchViewTab('split')">
+          <i class="fa-solid fa-code-branch me-1 text-success"></i>5.4 คัดแยกผลมติ
+          <span class="badge bg-success rounded-pill ms-1" id="badgeSplitTab">0</span>
+        </button>
       </div>
 
-      <div class="card card-ecmis mb-4 shadow-sm border-0" style="border-top-left-radius:0;">
+      <div class="card card-ecmis mb-4 shadow-sm border-0 d-none" id="splitCard" style="border-top-left-radius:0;">
+        <div class="card-header d-flex align-items-center gap-2 py-2 px-3 bg-white border-bottom">
+          <i class="fa-solid fa-code-branch text-success"></i>
+          <span class="fw-bold">5.4 คัดแยกผลมติ — ส่งต่อตามประเภทมติและผลมติ</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover tbl-ecmis mb-0 align-middle">
+              <thead>
+                <tr>
+                  <th>เรื่องที่</th>
+                  <th>ประเภทมติ ?</th>
+                  <th>ผลมติ ?</th>
+                  <th>เรื่องที่กล่าวหา / ผู้รับผิดชอบ</th>
+                  <th>ปลายทาง</th>
+                  <th class="text-end">ดำเนินการ</th>
+                </tr>
+              </thead>
+              <tbody id="splitQueue"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-ecmis mb-4 shadow-sm border-0" id="mainQueueCard" style="border-top-left-radius:0;">
         <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 bg-white border-bottom">
           <div class="d-flex align-items-center gap-2">
             <i class="fa-solid fa-list-check text-primary"></i>
@@ -200,7 +230,8 @@
 <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
 <script src="../cases.js"></script>
-<script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+<script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -379,6 +410,7 @@ function renderKPICards() {
   const bd = document.getElementById('badgeDispatchedTab');
   if (bp) bp.textContent = pendingCount;
   if (bd) bd.textContent = dispatchedCount;
+  renderSplit();
 
   /* เลขบนแถบเมนูด้านข้าง (badge สีแดง) มาจาก ECMIS.inboxFor('board_sec') ซึ่งอิง CASES จำลอง
      ส่วนกลาง ไม่ใช่ข้อมูลจริงจาก Supabase ที่โหลดในหน้านี้ — sync ให้ตรงกับคิวงานรอบันทึกมติจริง
@@ -404,10 +436,49 @@ function filterByKPI(statusId) {
   applyFilters();
 }
 
+/* 18/12/2569: 5.4 คัดแยกผลมติ — คำนวณประเภทมติ/ผลมติ/ปลายทางตาม Process Final 17/12 หน้า 05
+   เบื้องต้น: รับไว้ไต่สวน → 6 / กรณีอื่น → 5.6 · ชี้มูล: ชี้มูลความผิด → 7 / กรณีอื่น → 5.6 · มติอื่น ๆ → 5.5 */
+function splitInfo(c) {
+  const enc = encodeURIComponent(c.id);
+  if (ECMIS.isCase73(c)) return { type: 'มติอื่น ๆ', result: '—', dest: '5.5 ส่งบันทึกข้อความแจ้งมติ', href: 'resolution-dispatch.html?case=' + enc };
+  if (ECMIS.isCase72(c)) {
+    const guilty = c.resolution72 === 'GUILTY_72' || (c.resolutionData && c.resolutionData.resolution72 === 'GUILTY_72')
+      || ['PENDING_SIGN_RULING_72', 'PENDING_DISPATCH_GUILTY_72'].includes(c.status) || !!c.guiltyCriminal72 || !!c.guiltyDiscipline72;
+    return guilty
+      ? { type: 'ชี้มูล', result: 'ชี้มูลความผิด', dest: '7 จัดทำรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล', href: 'ruling-report.html?case=' + enc }
+      : { type: 'ชี้มูล', result: 'กรณีอื่น', dest: '5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน', href: 'resolution-dispatch.html?case=' + enc };
+  }
+  const res = String(c.resolution || c.code || (c.resolutionData && c.resolutionData.code) || '');
+  return res.startsWith('ACCEPT')
+    ? { type: 'เบื้องต้น', result: 'รับไว้ไต่สวน', dest: '6 ดำเนินการจัดทำคำสั่ง', href: 'order.html?case=' + enc }
+    : { type: 'เบื้องต้น', result: 'กรณีอื่น', dest: '5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน', href: 'resolution-dispatch.html?case=' + enc };
+}
+function splitCases() { return allCasesCombined.filter(c => getStage(c) >= 2).filter(matchesSearchTypeMeeting); }
+function renderSplit() {
+  const rows = splitCases();
+  const b = document.getElementById('badgeSplitTab'); if (b) b.textContent = rows.length;
+  const tb = document.getElementById('splitQueue'); if (!tb) return;
+  tb.innerHTML = rows.length ? rows.map(c => {
+    const i = splitInfo(c);
+    return `<tr>
+      <td class="case-no">${ECMIS.caseNoListHtml(c)}</td>
+      <td>${ECMIS.escapeHtml(i.type)}</td>
+      <td>${ECMIS.escapeHtml(i.result)}</td>
+      <td style="max-width:320px"><div class="text-truncate fw-medium" title="${ECMIS.escapeHtml(c.subject || '')}">${ECMIS.escapeHtml(c.subject || '')}</div><small class="text-muted">${ECMIS.escapeHtml(c.ownerOrg || '—')}</small></td>
+      <td><span class="meet-badge meet-review">${ECMIS.escapeHtml(i.dest)}</span></td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary px-3" href="${i.href}"><i class="fa-solid fa-arrow-right me-1"></i>ส่งต่อ</a></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="6" class="text-center text-muted py-4">ยังไม่มีมติที่จัดทำแล้วเสร็จสำหรับคัดแยก</td></tr>`;
+}
+
 function switchViewTab(tab, resetFilter = true) {
   currentTab = tab;
   document.getElementById('tabPending').classList.toggle('active', tab === 'pending');
   document.getElementById('tabDispatched').classList.toggle('active', tab === 'dispatched');
+  document.getElementById('tabSplit')?.classList.toggle('active', tab === 'split');
+  document.getElementById('splitCard')?.classList.toggle('d-none', tab !== 'split');
+  document.getElementById('mainQueueCard')?.classList.toggle('d-none', tab === 'split');
+  if (tab === 'split') { renderSplit(); return; }
 
   const titleEl = document.getElementById('card1TitleText');
 

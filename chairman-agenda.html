@@ -14,7 +14,7 @@
     <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
     <link href="assets/ecmis-app.css" rel="stylesheet">
     <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-    <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+    <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
     <style>
         .document-workspace {
@@ -32,6 +32,17 @@
         /* หน้านี้ประกาศ grid-template-columns/.ws-doc-pane ด้วย !important ของตัวเอง
            จึงต้องเพิ่ม override เฉพาะสถานะ .pane-collapsed ทับอีกชั้น ไม่งั้นปุ่มย่อ
            แผงเอกสาร (btnPaneCollapse) จะซ่อนแค่เนื้อหาแต่คอลัมน์ไม่ยุบ เหลือช่องว่าง */
+        /* 18/12/2569 (รอบ 2): โครงเอกสารสองฝั่ง (ecmis-livedoc) เพิ่มเส้นแบ่งเป็นลูกตัวที่ 3 — ต้องเป็น 3 คอลัมน์
+           ไม่งั้นแผงเอกสารตกไปอยู่ใต้ฟอร์มและฝั่งขวาว่าง (เดิมมีเฉพาะ 2 คอลัมน์ด้านบน) */
+        @media (min-width: 1201px) {
+            .document-workspace.ld-split:not(.pane-collapsed):not(.ld-full-form):not(.ld-full-doc) {
+                grid-template-columns: minmax(380px, var(--ld-left, 1fr)) 16px minmax(380px, var(--ld-right, 1fr)) !important;
+                column-gap: .25rem !important;
+            }
+            .document-workspace.ld-split.ld-full-form:not(.pane-collapsed) { grid-template-columns: minmax(0, 1fr) 16px !important; }
+            .document-workspace.ld-split.ld-full-doc:not(.pane-collapsed) { grid-template-columns: 16px minmax(0, 1fr) !important; }
+        }
+
         .document-workspace.pane-collapsed {
             grid-template-columns: minmax(0, 1fr) 44px !important;
             gap: .5rem !important;
@@ -108,6 +119,12 @@
                 <div class="ws-card mb-3 d-none" id="urgentCard">
                     <div class="card-header"><i class="fa-solid fa-bolt" style="color:#B45309"></i> เรื่องเร่งด่วน — ความเห็นกำกับ</div>
                     <div class="card-body" id="urgentCardBody"></div>
+                </div>
+
+                <!-- 18/12/2569: 4.1 ส่งครั้งที่ประชุม ลำดับวาระ และวันที่ประชุมกลับไปไว้ในสำนวนของหน่วยงานต้นเรื่อง (Process Final หน้า 04) -->
+                <div class="ws-card mb-3 d-none" id="agendaInfoCard">
+                    <div class="card-header"><i class="fa-solid fa-calendar-check"></i> ข้อมูลการบรรจุวาระ (ส่งกลับสำนวนต้นเรื่อง)</div>
+                    <div class="card-body" id="agendaInfoBody"></div>
                 </div>
 
                 <!-- Card 3.5: ฐานกฎหมาย + (ขั้น 122) ผลคัดกรองและความเห็นกลุ่มงานกิจการฯ — 2026-09-30 -->
@@ -256,7 +273,8 @@
     <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
     <script src="../cases.js"></script>
-    <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+    <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
@@ -329,8 +347,52 @@
             renderDoc();
             renderLawAndOpinion();
             renderUrgentOpinions();
+            applyStepHeading();
             renderUnitAssign73();
             renderActionButtons();
+        }
+
+        /* 18/12/2569 (Process Final 17/12): ใบด่วน 7.1/7.3 (PENDING_CHAIRMAN + urgent) และ 7.2 (PENDING_CHAIRMAN_URGENT_72)
+           มาจากเลขาธิการฯ 1.2 ให้ความเห็นกำกับใบด่วน → ประธานฯ 4.1 ลงนามบรรจุวาระ (ไม่ผ่าน ผอ.กบค.) */
+        function isUrgent41() {
+            return ECMIS.isUrgentAgendaCase(kase) || kase.status === 'PENDING_CHAIRMAN_URGENT_72';
+        }
+        /* ปุ่ม "มอบหมาย/สั่งการหน่วยงาน แล้วสิ้นสุดเรื่อง" (7.3) ไม่มีใน Process Final — ซ่อนด้วยค่าคงที่ (ฟังก์ชัน assignUnit73 ยังอยู่)
+           เปิดกลับ: เปลี่ยน SHOW_UNIT_ASSIGN_73 เป็น true */
+        const SHOW_UNIT_ASSIGN_73 = false;
+        /* หัวหน้าจอตามขั้นใน flow: 2.2 ลงนามใบบันทึกที่กองปราบเสนอ / 4.1 ลงนามบรรจุวาระ */
+        function is22Step() {
+            return isAssignStep() && !ECMIS.isCase73(kase) && !ECMIS.isCase72(kase);
+        }
+        function stepHeading() {
+            if (is22Step()) return { h: '2.2 ลงนามใบบันทึกที่กองปราบเสนอ', ref: '2 กลั่นกรองสำนวนซับซ้อนยุ่งยาก — ประธานกรรมการ ป.ป.ท.' };
+            if (isUrgent41()) return { h: '4.1 ลงนามบรรจุวาระการประชุม (ใบด่วน)', ref: '4 บรรจุวาระการประชุมคณะกรรมการ ป.ป.ท. — รับจาก 1.2 ใบด่วน' };
+            if (isAssignStep() || isDocketSignStep() || isDirectAssignSignStep()) return { h: '4.1 ลงนามบรรจุวาระการประชุม', ref: '4 บรรจุวาระการประชุมคณะกรรมการ ป.ป.ท.' };
+            return { h: 'ลงนามคำสั่งและรายงาน', ref: 'จุดลงนามคำสั่งและรายงาน' };
+        }
+        function applyStepHeading() {
+            const t = stepHeading();
+            const h1 = document.querySelector('.page-head h1');
+            if (h1) h1.innerHTML = `<i class="fa-solid fa-signature me-2" style="color:#0F2A62"></i>${t.h}`;
+            document.title = t.h + ' | E-CMIS';
+            const fr = document.querySelector('.page-head .flow-ref');
+            if (fr) fr.innerHTML = `<strong>${t.ref}</strong>`;
+            const tab = document.getElementById('tabMainOrder');
+            if (tab && is22Step()) tab.innerHTML = '<i class="fa-solid fa-file-signature me-1"></i>ใบบันทึกที่กองปราบเสนอ';
+            if (tab && isAssignStep() && ECMIS.isCase73(kase)) tab.innerHTML = '<i class="fa-solid fa-file-signature me-1"></i>บันทึกเสนอบรรจุวาระ';
+            const ag = document.getElementById('agendaInfoCard');
+            const show41 = !is22Step() && (isUrgent41() || isAssignStep() || isDocketSignStep() || isDirectAssignSignStep());
+            if (ag) {
+                ag.classList.toggle('d-none', !show41);
+                const v = x => x ? ECMIS.escapeHtml(String(x)) : '<span class="text-muted">กำหนดเมื่อจัดวาระ (4.2)</span>';
+                document.getElementById('agendaInfoBody').innerHTML = `
+                    <div class="row g-2 kv">
+                        <div class="col-md-4"><span class="k">ครั้งที่ประชุม:</span> <span class="v">${v(kase.meetingNo)}</span></div>
+                        <div class="col-md-4"><span class="k">ลำดับวาระ:</span> <span class="v">${v(kase.agendaNo)}</span></div>
+                        <div class="col-md-4"><span class="k">วันที่ประชุม:</span> <span class="v">${kase.meetingDate ? ECMIS.thaiDate(kase.meetingDate) : v('')}</span></div>
+                    </div>
+                    <div class="small text-muted mt-2"><i class="fa-solid fa-circle-info me-1"></i>เมื่อลงนามแล้ว ระบบส่งครั้งที่ประชุม ลำดับวาระ และวันที่ประชุมกลับไปไว้ในสำนวนของหน่วยงานต้นเรื่อง</div>`;
+            }
         }
 
         /* ขั้น "ลงนามมอบหมายส่งคณะอนุกลั่นกรองฯ" (เคสไม่ด่วน 7.1 + 7.2) — ก่อนชั้นกลั่นกรอง
@@ -437,14 +499,15 @@
             const card = document.getElementById('urgentCard');
             const body = document.getElementById('urgentCardBody');
             if (!card || !body) return;
-            const show = !!kase.urgent && kase.status === 'PENDING_CHAIRMAN' && !!(kase.urgentReason || kase.secgenUrgentOpinion);
+            /* 18/12/2569: แสดงเมื่อเป็นใบด่วนที่รอ 4.1 (7.1/7.3 และ 7.2) — เดิมต้องมีเหตุผล ผอ.กบค./ความเห็นยืนยันของเลขาฯ */
+            const show = isUrgent41();
             card.classList.toggle('d-none', !show);
             if (!show) return;
             const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
             const row = (who, txt) => `<div class="mb-2"><div class="small text-muted mb-1">${who}</div>
                 <div style="white-space:pre-wrap">${txt ? esc(txt) : '<span class="text-muted">— ไม่ได้ระบุ —</span>'}</div></div>`;
-            body.innerHTML = row('ความเห็นผู้อำนวยการกองบริหารคดี (ผอ.กบค.) — เหตุผลที่เป็นเรื่องเร่งด่วน', kase.urgentReason)
-                + row('ความเห็นเลขาธิการฯ — เหตุผลที่เป็นเรื่องเร่งด่วน', kase.secgenUrgentOpinion);
+            body.innerHTML = row('1.2 ความเห็นกำกับใบด่วน (เลขาธิการคณะกรรมการ ป.ป.ท.)', kase.urgentOpinion || (kase.resolutionData && kase.resolutionData.urgentOpinion) || kase.secgenUrgentOpinion || kase.urgentReason72)
+                + row('เหตุผลความเร่งด่วนตามใบด่วนจากต้นทาง', kase.urgentReason);
         }
 
         /* ฐานกฎหมาย + ผลคัดกรอง/ความเห็น กจ. (ขั้นลงนามสั่งบรรจุวาระของทางไม่ซับซ้อน, สถานะ 122) — 2026-09-30 */
@@ -470,7 +533,7 @@
         /* ---------- Live A4 Document Rendering ---------- */
         function syncMainTabLabel() {
             const t = document.getElementById('tabMainOrder');
-            if (t && ECMIS.isUrgentAgendaCase(kase)) t.innerHTML = '<i class="fa-solid fa-file-signature me-1"></i>บันทึกสั่งบรรจุวาระ (ด่วน)';
+            if (t && isUrgent41()) t.innerHTML = '<i class="fa-solid fa-file-signature me-1"></i>บันทึกสั่งบรรจุวาระ (ด่วน)';
         }
         function renderDoc() {
             syncMainTabLabel();
@@ -537,7 +600,7 @@
                             เรื่อง สั่งบรรจุเรื่องเข้าระเบียบวาระการประชุม (สำนวนไม่ยุ่งยากซับซ้อน)
                         </div>
                         <div class="doc-indent" style="margin-top:14px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
-                            ตามที่เลขาธิการคณะกรรมการ ป.ป.ท. ได้พิจารณาและลงนามรายงานการไต่สวนวินิจฉัยชี้มูล (รายงาน ปปท. ๖-๔๔) เรื่องเสร็จที่ <strong>${M(ECMIS.caseNo(kase))}</strong>
+                            ตามที่เลขาธิการคณะกรรมการ ป.ป.ท. ได้พิจารณาและลงนามรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล (แบบ ปปท. ๖-๔๔) เรื่องเสร็จที่ <strong>${M(ECMIS.caseNo(kase))}</strong>
                             เรื่อง ${M(kase.subject)} ซึ่งมี ${M(kase.ownerOrg || '')} เป็นผู้รับผิดชอบสำนวน และประธานกรรมการ ป.ป.ท. ได้คัดกรองแล้วเห็นว่าไม่เป็นเรื่องยุ่งยากซับซ้อน
                             พร้อมมอบหมายให้กลุ่มงานกิจการคณะกรรมการทำความเห็นเสนอ นั้น
                         </div>
@@ -614,8 +677,12 @@
                             ${signed ? `<div style="font-size:0.8rem; color:#16A34A; margin-top:4px;"><i class="fa-solid fa-certificate me-1"></i>Digital Signature Verified (${pendingSigData?.certCode || SIGNER_CERT})</div>` : ''}
                         </div>
                     </div>`;
+            } else if (isAssignStep() && ECMIS.isCase73(kase)) {
+                // 18/12/2569: 4.1 เรื่องอื่น ๆ — บันทึกเสนอบรรจุวาระ (แทนบันทึกมอบหมายส่งคณะอนุฯ ซึ่ง 7.3 ไม่ผ่าน)
+                docPaperEl.innerHTML = ECMIS.urgentAgendaMemoHtml(kase, { normal: true, signed, sigImg: pendingSigData && pendingSigData.sig, signerName: SIGNER_NAME, signerTitle: SIGNER_TITLE, cert: (pendingSigData && pendingSigData.certCode) || SIGNER_CERT });
             } else if (isAssignStep()) {
-                // บันทึกมอบหมายให้กองบริหารคดีส่งสำนวนเข้าคณะอนุกรรมการกลั่นกรองฯ (house-style บันทึกข้อความ)
+                // 18/12/2569: 2.2 ใบบันทึกที่กองปราบเสนอ — กองปราบเสนอประธานฯ ลงนามมอบหมายกองบริหารคดีจ่ายงานคณะอนุฯ (2.3)
+                // (เดิม: บันทึกจากกลุ่มงานประชุมและประสานมติ เรียน กบค.)
                 docPaperEl.innerHTML = `
                     <div class="doc-paper a4-paper active-page" id="docPaperPage">
                         <div class="text-center mb-2">
@@ -625,15 +692,15 @@
                         <div class="doc-title" style="font-size:20pt;font-weight:700;text-align:center;line-height:1.3;margin-top:4px;">บันทึกข้อความ</div>
 
                         <div style="margin-top:12px;font-size:16pt;line-height:1.5;">
-                            <div><strong>ส่วนราชการ</strong>&nbsp; สำนักงาน ป.ป.ท. &nbsp; กลุ่มงานประชุมและประสานมติ</div>
+                            <div><strong>ส่วนราชการ</strong>&nbsp; สำนักงาน ป.ป.ท. &nbsp; ${M(kase.ownerOrg || 'กองปราบปรามการทุจริตในภาครัฐ')}</div>
                             <div style="display:flex;gap:2.5em;flex-wrap:wrap;">
                                 <div><strong>ที่</strong>&nbsp; ปปท ๐๐๐๔/${M('')}</div>
                                 <div><strong>วันที่</strong>&nbsp; ${M(ECMIS.thaiDate(new Date().toISOString()))}</div>
                             </div>
-                            <div><strong>เรื่อง</strong>&nbsp; มอบหมายให้กองบริหารคดีส่งสำนวนเข้าคณะอนุกรรมการกลั่นกรองเรื่องกล่าวหาฯ พิจารณา</div>
+                            <div><strong>เรื่อง</strong>&nbsp; เสนอสำนวนการไต่สวนเบื้องต้นเพื่อส่งคณะอนุกรรมการกลั่นกรองฯ พิจารณา</div>
                         </div>
 
-                        <div style="margin-top:12px;font-size:16pt;">เรียน&nbsp; กบค.กลุ่มงานบริหารคดีและบริหารทั่วไป</div>
+                        <div style="margin-top:12px;font-size:16pt;">เรียน&nbsp; ประธานกรรมการ ป.ป.ท.</div>
 
                         <div class="doc-indent" style="margin-top:12px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
                             ตามที่สำนักงาน ป.ป.ท. ได้รับเรื่องกล่าวหา เรื่องเสร็จที่ <strong>${M(ECMIS.caseNo(kase))}</strong>
@@ -642,9 +709,9 @@
                         </div>
 
                         <div class="doc-indent" style="margin-top:10px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
-                            คณะกรรมการ ป.ป.ท. โดยประธานกรรมการ ป.ป.ท. พิจารณาแล้ว เห็นควรมอบหมายให้กองบริหารคดี
-                            ดำเนินการส่งสำนวนดังกล่าวเข้าสู่การพิจารณาของคณะอนุกรรมการกลั่นกรองเรื่องกล่าวหาเจ้าหน้าที่ของรัฐ
-                            คณะที่ ๑ – ๘ ตามหลักเกณฑ์การกระจายสำนวน เพื่อกลั่นกรองและเสนอความเห็นต่อคณะกรรมการ ป.ป.ท. ต่อไป
+                            ${M(kase.ownerOrg || 'กองปราบปรามการทุจริตในภาครัฐ')} พิจารณาแล้ว เห็นควรเสนอประธานกรรมการ ป.ป.ท. ลงนามมอบหมายให้กองบริหารคดี
+                            (กลุ่มงานบริหารคดีและบริหารทั่วไป) รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ
+                            ชุดที่ ๑ – ๘ ตามหลักเกณฑ์การกระจายสำนวน เพื่อกลั่นกรองและเสนอความเห็นต่อคณะกรรมการ ป.ป.ท. ต่อไป
                             ทั้งนี้ ตามมาตรา ๑๘/๑ และมาตรา ๒๓ แห่งพระราชบัญญัติมาตรการของฝ่ายบริหารในการป้องกันและปราบปรามการทุจริต พ.ศ. ๒๕๕๑
                         </div>
 
@@ -660,7 +727,7 @@
                             ${signed ? `<div style="font-size:0.8rem; color:#16A34A; margin-top:4px;"><i class="fa-solid fa-certificate me-1"></i>Digital Signature Verified (${pendingSigData?.certCode || SIGNER_CERT})</div>` : ''}
                         </div>
                     </div>`;
-            } else if (ECMIS.isUrgentAgendaCase(kase)) {
+            } else if (isUrgent41()) {
                 // Task 229: เคสด่วนสาย 7.1/7.3 ขั้น "สั่งการ" — ประธานฯ ลงนามบันทึกสั่งบรรจุวาระ (ด่วน) ไม่ใช่คำสั่งแต่งตั้ง ปปท. ๕-๐๒
                 docPaperEl.innerHTML = ECMIS.urgentAgendaMemoHtml(kase, { signed, sigImg: pendingSigData && pendingSigData.sig, signerName: SIGNER_NAME, signerTitle: SIGNER_TITLE, cert: (pendingSigData && pendingSigData.certCode) || SIGNER_CERT });
             } else {
@@ -780,13 +847,13 @@
         function buildButtons() {
             if (isDirectAssignSignStep()) {
                 return [
-                    { act: 'sign_assign', label: 'ลงนามสั่งบรรจุวาระ', icon: 'fa-signature', cls: 'btn-gold' }
+                    { act: 'sign_assign', label: 'ลงนามบรรจุวาระ (4.1)', icon: 'fa-signature', cls: 'btn-gold' }
                 ];
             }
             if (isDocketSignStep()) {
                 return [
                     { act: 'return_screening', label: 'ปฏิเสธการรับให้คณะอนุกลั่นกรองฯ ทบทวน', icon: 'fa-arrow-left-long', cls: 'btn-outline-danger' },
-                    { act: 'sign_agenda', label: 'ลงนามสั่งบรรจุวาระ', icon: 'fa-signature', cls: 'btn-gold' }
+                    { act: 'sign_agenda', label: 'ลงนามบรรจุวาระ (4.1)', icon: 'fa-signature', cls: 'btn-gold' }
                 ];
             }
             if (isAssignStep() && unitAssign73()) {
@@ -794,12 +861,12 @@
             }
             if (isAssignStep()) {
                 const assignLabel = ECMIS.isCase73(kase)
-                    ? 'ลงนามมอบหมาย → บรรจุวาระประชุม'
-                    : 'ลงนามมอบหมาย → ส่งคณะอนุกลั่นกรองฯ';
+                    ? 'ลงนามบรรจุวาระ (4.1)'
+                    : 'ลงนามใบบันทึก → ส่งกองบริหารคดีจ่ายงานคณะอนุกรรมการกลั่นกรองฯ (2.3)';
                 return [
                     { act: 'return', label: 'ปฏิเสธการรับให้ผู้รับผิดชอบสำนวนแก้ไข', icon: 'fa-arrow-left-long', cls: 'btn-outline-danger' },
                     { act: 'assign_screening', label: assignLabel, icon: 'fa-signature', cls: 'btn-gold' }
-                ].concat(ECMIS.isCase73(kase) ? [
+                ].concat(SHOW_UNIT_ASSIGN_73 && ECMIS.isCase73(kase) ? [
                     { act: 'assign_unit_73', label: 'มอบหมาย/สั่งการหน่วยงาน แล้วสิ้นสุดเรื่อง', icon: 'fa-share-from-square', cls: 'btn-outline-primary' }
                 ] : []);
             }
@@ -807,12 +874,12 @@
                 return [
                     { act: 'edit_sign', label: 'แก้ไข / ลงนามใหม่', icon: 'fa-pen-to-square', cls: 'btn-outline-warning' },
                     { act: 'clear_sign', label: 'ลบลายเซ็น', icon: 'fa-trash-can', cls: 'btn-outline-danger' },
-                    { act: 'save_status', label: ECMIS.isUrgentAgendaCase(kase) ? 'บันทึกและส่งบรรจุวาระด่วน' : 'บันทึกคำสั่งและส่งบรรจุวาระ', icon: 'fa-paper-plane', cls: 'btn-success' }
+                    { act: 'save_status', label: isUrgent41() ? 'บันทึกและส่งจัดวาระ (4.2)' : 'บันทึกคำสั่งและส่งบรรจุวาระ', icon: 'fa-paper-plane', cls: 'btn-success' }
                 ];
             }
             return [
                 { act: 'return', label: 'ปฏิเสธการรับให้แก้ไข', icon: 'fa-arrow-left-long', cls: 'btn-outline-danger' },
-                { act: 'sign', label: ECMIS.isUrgentAgendaCase(kase) ? 'ลงนามสั่งบรรจุวาระด่วน' : 'ลงนามดิจิทัลคำสั่ง (2-Step)', icon: 'fa-signature', cls: 'btn-gold' }
+                { act: 'sign', label: isUrgent41() ? 'ลงนามบรรจุวาระ (ใบด่วน)' : 'ลงนามดิจิทัลคำสั่ง (2-Step)', icon: 'fa-signature', cls: 'btn-gold' }
             ];
         }
 
@@ -1083,7 +1150,7 @@
                 return;
             }
             if (act === 'sign') {
-                const urgentMemo = ECMIS.isUrgentAgendaCase(kase);
+                const urgentMemo = isUrgent41();
                 const docTitle = urgentMemo ? 'บันทึกสั่งบรรจุวาระการประชุม (ด่วน)' : ECMIS.isCase72(kase) ? 'รายงานการไต่สวนเพื่อวินิจฉัยชี้มูล (ปปท. ๗-๐๒)' : 'คำสั่งแต่งตั้งคณะอนุกรรมการไต่สวน (ปปท. ๕-๐๒)';
                 ECMIS.signDialog(urgentMemo ? `${docTitle} — เรื่องที่ ${ECMIS.caseNo(kase)}` : `ลงนามคำสั่งประธานกรรมการ ป.ป.ท. — ${docTitle} (เรื่องที่ ${ECMIS.caseNo(kase)})`,
                     `${SIGNER_NAME} — ${SIGNER_TITLE}`, SIGNER_CERT)
@@ -1103,7 +1170,7 @@
                 const is72 = ECMIS.isCase72(kase);
                 const nextStatus = is72 ? 'PENDING_INVITE_72' : 'AGENDA_SET';
                 const nextTarget = ECMIS.resolvePage ? ECMIS.resolvePage('inbox.html') : 'inbox.html';
-                const docType = is72 ? 'รายงานการไต่สวนเพื่อวินิจฉัยชี้มูล (ปปท. ๗-๐๒)' : 'คำสั่งแต่งตั้งคณะอนุกรรมการไต่สวน (ปปท. ๕-๐๒)';
+                const docType = isUrgent41() ? 'บันทึกเสนอบรรจุวาระการประชุม (ใบด่วน)' : is72 ? 'รายงานการไต่สวนเพื่อวินิจฉัยชี้มูล (ปปท. ๗-๐๒)' : 'คำสั่งแต่งตั้งคณะอนุกรรมการไต่สวน (ปปท. ๕-๐๒)';
                 const fromStatus = kase.status;
 
                 kase.signedByChair = true;

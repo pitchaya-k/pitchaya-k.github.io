@@ -18,15 +18,21 @@ const ROLES = [
     name:'นางสาวจิราพร นิติกิจ', org:'คณะอนุกรรมการสนับสนุนเลขาธิการฯ', lane:'L2', flow:'S2 / G2', act:'7.1, 7.2',
     perms:['view.assigned','download','support.opinion','support.certify','request.moreinfo'], defaultGroup:'group1' },
 
-  { id:'subcommittee', login:'Sumet.N', row:3, group:'คณะอนุกรรมการกลั่นกรองฯ 1-8', title:'อนุกรรมการกลั่นกรองฯ',
+  { id:'subcommittee', login:'Sumet.N', row:3, group:'คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8', title:'อนุกรรมการกลั่นกรองฯ',
     name:'นายสุเมธ นิติธรรม', org:'คณะอนุกรรมการกลั่นกรองฯ', lane:'L4', flow:'S5 / G3', act:'7.1, 7.2',
     perms:['view.assigned','download','support.opinion','support.certify'], defaultTeam:'คณะที่ 1' },
+
+  /* 18/12/2569: กระบวนการ 3 พิจารณาบัตรสนเท่ห์ (Process Final 17/12 หน้า 03) — เลน "คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2"
+     หน้า anonymous-inbox.html (รายการบัตรสนเท่ห์จาก ศรร.) / anonymous-review.html (3.1 → รับ ? → 3.2) · id ตามค่า trop_role anon_sub (DB V1.0.11 ร่าง) */
+  { id:'anon_sub', login:'Pornthip.S', row:3, group:'คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2', title:'อนุกรรมการบัตรสนเท่ห์',
+    name:'นางพรทิพย์ สัจจธรรม', org:'คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2', lane:'L3', flow:'3.1 / 3.2', act:'3',
+    perms:['view.assigned','download','anon.review','anon.opinion'] },
 
   { id:'chairman', login:'Wichai.Y', row:3, group:'ประธานกรรมการ ป.ป.ท.', title:'ประธานกรรมการ ป.ป.ท.',
     name:'นายวิชัย ยุติธรรม', org:'คณะกรรมการ ป.ป.ท.', lane:'L5', flow:'G4 / S7', act:'7.1, 7.2, 7.3',
     perms:['view.all','download','order.agenda','sign.agenda','sign.order24p3','sign.ruling','vote','bypass.approve','return'] },
 
-  { id:'board_sec', login:'Thanakrit.B', row:4, group:'กลุ่มงานวินิจฉัยและมติคณะกรรมการ', title:'เจ้าหน้าที่กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ',
+  { id:'board_sec', login:'Thanakrit.B', row:4, group:'กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ', title:'เจ้าหน้าที่กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ',
     name:'นายธนกฤต บุญมี', org:'กองบริหารคดี', lane:'L7', flow:'S8 / S10', act:'7.1, 7.2, 7.3',
     perms:['view.all','download','create.agenda','create.invite','record.minutes','lock.pdf','compile.minutes','doc.generate','dispatch.resolution'] },
 
@@ -34,7 +40,7 @@ const ROLES = [
     name:'นายสมบูรณ์ ธรรมรัฐ', org:'คณะกรรมการ ป.ป.ท.', lane:'L8', flow:'S9 / G5', act:'7.1, 7.2, 7.3',
     perms:['view.all','download','vote','read.agenda.advance'] },
 
-  { id:'affairs', login:'Siriporn.K', row:6, group:'กลุ่มงานกิจการคณะกรรมการ', title:'เจ้าหน้าที่กลุ่มงานกิจการคณะกรรมการ',
+  { id:'affairs', login:'Siriporn.K', row:6, group:'กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)', title:'เจ้าหน้าที่กลุ่มงานกิจการคณะกรรมการ',
     name:'นางสาวศิริพร กิจการ', org:'กองบริหารคดี', lane:'L7', flow:'S7 / S11', act:'7.1, 7.2, 7.3',
     perms:['view.all','download','EDIT.MASTER','doc.generate','order24.draft','secrecy.set'] }
   ,
@@ -51,23 +57,40 @@ const ROLES = [
     perms:['view.assigned','download','urgent.endorse'] }
 ];
 
+/* 18/12/2569 (Process Final 17/12): ตัดขั้นรองเลขาธิการฯ ออกจากแถบขั้นตอน แต่เก็บโค้ดเดิมไว้
+   เปิดกลับ: เปลี่ยน SHOW_DEPUTY_STEP เป็น true (ขั้น "พิจารณา / ลงความเห็น — รองเลขาธิการฯ" จะกลับมาเป็นขั้นแรก)
+   SHOW_COMPLEX_SUPPORT_STEP: ขั้น ผอ.กบค. มอบหมายคณะอนุสนับสนุนฯ / คณะอนุสนับสนุนฯ / เลขาธิการฯ พิจารณาอีกครั้ง (อยู่กิจกรรมที่ 5) — true เพื่อแสดงกลับ
+   SHOW_URGENT_CERTIFY_STEP: ขั้น ผอ.กบค. รับรองเหตุผลเร่งด่วน / เลขาธิการฯ ยืนยันวาระด่วน (ไม่มีใน flow ใบด่วนใหม่) — true เพื่อแสดงกลับ
+   SHOW_CHAIR_ASSIGN_72: ขั้นประธานฯ ลงนามมอบหมายซ้อนหลัง 2.1 (PENDING_CHAIRMAN_72) — true เพื่อแสดงกลับ
+   เมื่อ SHOW_DEPUTY_STEP=false สำนวนที่ค้างสถานะ PENDING_DEPUTY(_72) จะแสดงเป็นรอเลขาธิการฯ (PENDING_SECGEN(_72)) ด้วย set2NormalizeCase()
+   (บทบาท/หน้า/transition ของรองเลขาธิการฯ ยังอยู่ครบ) */
+const SHOW_DEPUTY_STEP = false;
+const SHOW_COMPLEX_SUPPORT_STEP = false;
+const SHOW_URGENT_CERTIFY_STEP = false;
+const SHOW_CHAIR_ASSIGN_72 = false;
+/* 18/12/2569 (รอบ 2): ประธานฯ ลงนามรายงานวินิจฉัยชี้มูล (PENDING_SIGN_RULING_72) ไม่มีใน Process Final 17/12 หน้า 07
+   ซ่อนจากแถบขั้นตอนและคิวประธานฯ — เปิดกลับ: เปลี่ยนเป็น true */
+const SHOW_SIGN_RULING_STEP = false;
+/* 18/12/2569 (รอบ 2): ป้ายขั้นประชุม — 5.1 อยู่เลนคณะกรรมการ ป.ป.ท. ส่วน 5.2 จัดทำมติเป็นกลุ่มงานคำวินิจฉัยฯ (Process Final หน้า 05) */
+const MEETING_STEP_LABEL = '5.1 พิจารณามีมติ / 5.2 จัดทำมติ';
+const MEETING_STEP_ROLE = 'คณะกรรมการ ป.ป.ท. / กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ';
 const DOC_TYPES = {
   '213': {
-    code:'213', label:'รายงานการไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)', short:'รายงาน 213',
+    code:'213', label:'รายงานการไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)', short:'รายงานแบบ ปปท. ๒-๑๓',
     sla:{ waitSign:5, completeSign:3 }
   },
   '644': {
-    code:'644', label:'รายงานการไต่สวนข้อเท็จจริง (แบบ ปปท. ๖-๔๔)', short:'รายงาน 644',
+    code:'644', label:'รายงานการไต่สวนข้อเท็จจริง (แบบ ปปท. ๖-๔๔)', short:'รายงานแบบ ปปท. ๖-๔๔',
     sla:{ waitSign:15, completeSign:15 }
   },
 
   RULING: {
-    code:'RULING', label:'รายงานการไต่สวนวินิจฉัยชี้มูล (ม.24 วรรคท้าย)', short:'รายงานวินิจฉัยชี้มูล',
+    code:'RULING', label:'รายงานการไต่สวนเพื่อวินิจฉัยชี้มูล (ม.24 วรรคท้าย)', short:'รายงานวินิจฉัยชี้มูล',
     sla:{ waitSign:15, completeSign:15 }
   },
 
   GENERAL: {
-    code:'GENERAL', label:'บันทึกเสนอเรื่องทั่วไป / ข้อกฎหมาย / กิจการคณะกรรมการ (กิจกรรม 7.3)', short:'เรื่องทั่วไป/ข้อกฎหมาย',
+    /* 18/12/2569 (รอบ 2): ตัดรหัส '(กิจกรรม 7.3)' ออกจากชื่อเอกสาร */ code:'GENERAL', label:'บันทึกเสนอเรื่องทั่วไป / ข้อกฎหมาย / กิจการคณะกรรมการ', short:'เรื่องทั่วไป/ข้อกฎหมาย',
     sla:{ waitSign:5, completeSign:5 }
   }
 };
@@ -99,7 +122,7 @@ const PERM_DEFS = [
   { k:'secrecy.set',   cat:'การแก้ไข',  label:'กำหนดชั้นความลับของเอกสาร' },
   { k:'order24.draft', cat:'การแก้ไข',  label:'ร่างคำสั่งแต่งตั้งคณะไต่สวน ม.24' },
   { k:'doc.generate',  cat:'การแก้ไข',  label:'สร้างเอกสารจากแบบร่างอัตโนมัติ' },
-  { k:'sign.report213',cat:'การลงนาม',  label:'ลงนามดิจิทัลรายงาน 213 / 644' },
+  { k:'sign.report213',cat:'การลงนาม',  label:'ลงนามดิจิทัลรายงานแบบ ปปท. ๒-๑๓ / ๖-๔๔' },
   { k:'sign.agenda',   cat:'การลงนาม',  label:'ลงนามสั่งบรรจุวาระการประชุม' },
   { k:'sign.order24p1',cat:'การลงนาม',  label:'ลงนามคำสั่ง ม.24 วรรคหนึ่ง (องค์คณะ)' },
   { k:'sign.order24p3',cat:'การลงนาม',  label:'ลงนามคำสั่ง ม.24 วรรคสาม (คณะอนุกรรมการไต่สวน)' },
@@ -167,7 +190,7 @@ function canViewCase(kase, roleId){
 
 const STATUS = {
 
-  DRAFT:            { label:'ร่างรายงาน 213 (ในกอง/เขต)',   cls:'st-draft',    owner:'owner',        scope:'UPSTREAM' },
+  DRAFT:            { label:'ร่างรายงานแบบ ปปท. ๒-๑๓ (ในกอง/เขต)',   cls:'st-draft',    owner:'owner',        scope:'UPSTREAM' },
   RETURNED:         { label:'ส่งคืนสายงานต้นทาง — รอแก้ไข',        cls:'st-returned', owner:'owner',        scope:'UPSTREAM' },
   PENDING_SECTION:  { label:'รอหัวหน้ากลุ่มงาน (ในกอง/เขต)', cls:'st-pending',  owner:'section_head', scope:'UPSTREAM' },
   PENDING_DIRECTOR: { label:'รอ ผอ.กอง / ผอ.เขต',           cls:'st-pending',  owner:'director',     scope:'UPSTREAM' },
@@ -177,7 +200,7 @@ const STATUS = {
   PENDING_SECGEN:   { label:'รอเลขาธิการฯ ลงนาม',         cls:'st-pending',  owner:'secgen' },
   /* 2026-09-28: สำนวนซับซ้อนต้องผ่าน ผอ.กบค. ออกเลขทะเบียนคุม + มอบหมายคณะอนุสนับสนุนก่อน (เดิมเลขาฯ
      มอบหมายเอง) — ดู docs/memory/plans/2026-09-28-complex-case-dir-case-assign.md */
-  PENDING_SUPPORT_ASSIGN: { label:'รอ ผอ.กบค. ออกเลขทะเบียนคุม / มอบหมายคณะอนุสนับสนุน', cls:'st-pending', owner:'dir_case' },
+  PENDING_SUPPORT_ASSIGN: { label:'รอ ผอ.กบค. ออกเลขทะเบียนคุม / มอบหมายคณะอนุกรรมการกลั่นกรอง', cls:'st-pending', owner:'dir_case' },
   IN_SUPPORT_SUB:   { label:'ส่งให้คณะอนุสนับสนุนฯ พิจารณาแล้ว', cls:'st-review', owner:'support_sub' },
   PENDING_URGENT:   { label:'รอ ผอ.กบค. รับรองใบด่วน',     cls:'st-urgent',   owner:'dir_case' },
   PENDING_SECGEN_URGENT_CONFIRM: { label:'รอเลขาธิการฯ ยืนยันวาระด่วน (กบค. รับรองแล้ว)', cls:'st-pending', owner:'secgen' },
@@ -186,7 +209,8 @@ const STATUS = {
      PENDING_CHAIRMAN เหมือนก่อนมีงาน 2026-09-17 แล้ว PENDING_CASE_ADMIN_SCREEN/PENDING_CHAIRMAN_ASSIGN
      (ไม่มี _72) จึงถูกลบออกจากที่นี่ — ดู entry คู่ขนาน _72 ด้านล่างซึ่งยังใช้งานอยู่ */
   PENDING_CHAIRMAN: { label:'รอประธานฯ สั่งการ',           cls:'st-pending',  owner:'chairman' },
-  IN_SCREENING:     { label:'อยู่อนุกลั่นกรองฯ',           cls:'st-review',   owner:'subcommittee' },
+  /* 18/12/2569 (รอบ 2): ป้ายใช้ชื่อเลนตาม Process Final หน้า 02 — เดิม 'อยู่อนุกลั่นกรองฯ' */
+  IN_SCREENING:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8',           cls:'st-review',   owner:'subcommittee' },
   SCREENING_MORE_INFO: { label:'อนุกลั่นกรองฯ ขอข้อมูลเพิ่มเติม', cls:'st-review', owner:'subcommittee' },
   /* 7.1 หลังคณะอนุกลั่นกรองฯ พิจารณาเสร็จ ต้องให้ประธานฯ ลงนามสั่งบรรจุวาระก่อน (drawio V3.0 กล่อง p1_n6c, Task 164) */
   PENDING_SIGN_AGENDA: { label:'รอประธานฯ ลงนามสั่งบรรจุวาระ', cls:'st-pending', owner:'chairman' },
@@ -215,7 +239,7 @@ const STATUS = {
   PENDING_DEPUTY_72:   { label:'รอรองเลขาธิการฯ พิจารณา (รายงานวินิจฉัยชี้มูล)', cls:'st-pending', owner:'deputy' },
   RETURNED_72:         { label:'ปฏิเสธการรับเจ้าของสำนวน (รายงานวินิจฉัยชี้มูล)',      cls:'st-returned', owner:'owner' },
   PENDING_SECGEN_72:   { label:'รอเลขาธิการฯ พิจารณา / ลงนาม (วินิจฉัยชี้มูล)',   cls:'st-pending', owner:'secgen' },
-  PENDING_SUPPORT_ASSIGN_72: { label:'รอ ผอ.กบค. ออกเลขทะเบียนคุม / มอบหมายคณะอนุสนับสนุน (วินิจฉัยชี้มูล)', cls:'st-pending', owner:'dir_case' },
+  PENDING_SUPPORT_ASSIGN_72: { label:'รอ ผอ.กบค. ออกเลขทะเบียนคุม / มอบหมายคณะอนุกรรมการกลั่นกรอง (วินิจฉัยชี้มูล)', cls:'st-pending', owner:'dir_case' },
   IN_SUPPORT_SUB_72:   { label:'ส่งคณะอนุสนับสนุนเลขาธิการฯ พิจารณาแล้ว',        cls:'st-review',  owner:'support_sub' },
   PENDING_URGENT_72:   { label:'รอ ผอ.กบค. รับรองเหตุผลเร่งด่วน',                cls:'st-urgent',  owner:'dir_case' },
   PENDING_SECGEN_URGENT_CONFIRM_72: { label:'รอเลขาธิการฯ ยืนยันวาระด่วน (วินิจฉัยชี้มูล)', cls:'st-pending', owner:'secgen' },
@@ -227,7 +251,8 @@ const STATUS = {
   PENDING_CHAIRMAN_ASSIGN_72:   { label:'รอประธานฯ ลงนามสั่งบรรจุวาระ (ไม่ซับซ้อน — วินิจฉัยชี้มูล)', cls:'st-pending', owner:'chairman' },
   PENDING_AFFAIRS_OPINION_72:   { label:'รอกลุ่มงานกิจการฯ ทำความเห็นเสนอ (ไม่ซับซ้อน — วินิจฉัยชี้มูล)', cls:'st-pending', owner:'affairs' },
   PENDING_CHAIRMAN_72: { label:'รอประธานฯ ลงนามมอบหมาย (ส่งคณะอนุกลั่นกรองฯ)',   cls:'st-pending', owner:'chairman' },
-  IN_SCREENING_72:     { label:'อยู่คณะอนุกลั่นกรองเรื่องไต่สวนข้อเท็จจริง',      cls:'st-review',  owner:'subcommittee' },
+  /* 18/12/2569 (รอบ 2): เดิม 'อยู่คณะอนุกลั่นกรองเรื่องไต่สวนข้อเท็จจริง' */
+  IN_SCREENING_72:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8 (ไต่สวนชี้มูล)',      cls:'st-review',  owner:'subcommittee' },
   SCREENING_MORE_INFO_72: { label:'อนุกลั่นกรองฯ ขอข้อมูลเพิ่มเติม (วินิจฉัยชี้มูล)', cls:'st-review', owner:'subcommittee' },
   PENDING_SIGN_AGENDA_72: { label:'รอประธานฯ ลงนามสั่งบรรจุวาระ (วินิจฉัยชี้มูล)', cls:'st-pending', owner:'chairman' },
   PENDING_INVITE_72:   { label:'รอจัดทำหนังสือเชิญประชุม',                       cls:'st-pending', owner:'board_sec' },
@@ -279,9 +304,11 @@ const TRANSITIONS = [
   { from:'PENDING_SECGEN', to:'PENDING_SUPPORT_ASSIGN', event:'SIGN_COMPLEX', actor:'secgen',
     ref:'เสนอเลขาธิการฯ', guard:k => g1Triggers(k).required,
     note:'สำนวนซับซ้อน หรือความเห็นในสายบังคับบัญชาไม่ตรงกัน — ส่ง ผอ.กบค. พร้อมใบบันทึกซับซ้อน (2026-09-28)' },
-  { from:'PENDING_SECGEN', to:'PENDING_URGENT', event:'SIGN_URGENT', actor:'secgen',
-    ref:'เสนอขอเพิ่มวาระด่วน', guard:k => !g1Triggers(k).required && !!k.urgent,
-    note:'กรณีไม่ใช่เรื่องซับซ้อน และมีใบด่วน — รอ ผอ.กบค. รับรองเหตุผลเร่งด่วนก่อน' },
+  /* 18/12/2569 Process Final 17/12 หน้า 01: ด่วน → 1.2 ให้ความเห็นกำกับใบด่วน → ไป 4 (ประธานฯ 4.1) ไม่ผ่าน ผอ.กบค.
+     เดิม to:'PENDING_URGENT' (รอ ผอ.กบค. รับรอง) — transitions ของ ผอ.กบค. ด้านล่างเก็บไว้แต่ไม่มีทางเข้าแล้ว */
+  { from:'PENDING_SECGEN', to:'PENDING_CHAIRMAN', event:'SIGN_URGENT', actor:'secgen',
+    ref:'1.2 ให้ความเห็นกำกับใบด่วน — เสนอประธานฯ ลงนามบรรจุวาระ (4.1)', guard:k => !g1Triggers(k).required && !!k.urgent,
+    note:'เรื่องด่วน — เลขาธิการฯ ให้ความเห็นกำกับใบด่วน (1.2) แล้วเสนอประธานฯ ลงนามบรรจุวาระ (4.1)' },
   { from:'PENDING_SECGEN', to:'PENDING_CHAIRMAN', event:'SIGN_NORMAL', actor:'secgen',
     ref:'เสนอตามขั้นตอนปกติ', guard:k => !g1Triggers(k).required && !k.urgent,
     note:'กรณีไม่ใช่เรื่องซับซ้อน และไม่มีใบด่วน — เข้าคิวประธานฯ ตรงๆ (2026-09-23: ตัด gate คัดกรอง ' +
@@ -315,8 +342,8 @@ const TRANSITIONS = [
   { from:'PENDING_CHAIRMAN', to:'IN_SCREENING', event:'ORDER_SCREENING', actor:'chairman',
     ref:'ประธานฯ สั่งส่งกลั่นกรอง', note:'สั่งส่งกลั่นกรองตามปกติ' },
   { from:'PENDING_CHAIRMAN', to:'AGENDA_SET', event:'ORDER_AGENDA_URGENT', actor:'chairman',
-    ref:'ประธานฯ สั่งบรรจุวาระด่วน', guard:k => !!k.urgentCertified,
-    note:'สั่งบรรจุวาระด่วน — ต้องมีลายเซ็นรับรองของ ผอ.กบค. และการยืนยันของเลขาธิการฯ ก่อนเท่านั้น' },
+    ref:'4.1 ประธานฯ ลงนามบรรจุวาระ (ใบด่วน)', guard:k => !!k.urgent,
+    note:'18/12/2569: เรื่องด่วนที่เลขาธิการฯ ให้ความเห็นกำกับใบด่วน (1.2) แล้ว — ไม่ต้องมีการรับรองของ ผอ.กบค. (เดิม guard: urgentCertified)' },
   /* เรื่องทั่วไป/กกม. (7.3) ตามเอกสารออกแบบไม่ต้องผ่านคณะอนุกลั่นกรองฯ เลย — ตรงเข้าสู่ขั้นบรรจุวาระ
      ทันทีหลังประธานฯ ลงนามมอบหมาย แยก event ต่างหากจาก ORDER_AGENDA_URGENT (ซึ่งผูกกับ guard
      ความเร่งด่วนของสาย 7.1/7.2 คนละเหตุผลกัน) ให้ audit trail อ่านชัดเจนว่าทำไมข้ามคณะอนุกลั่นกรอง
@@ -383,7 +410,7 @@ const TRANSITIONS = [
 
   { from:'CLOSED', to:'PENDING_SECTION_72', event:'SUBMIT_RULING_REPORT', actor:'owner',
     ref:'เสนอรายงานไต่สวนชี้มูล', guard:k => k.resolution === 'ACCEPT_S24P1' || k.resolution === 'ACCEPT_S24P3',
-    note:'คณะไต่สวน/คณะพนักงานไต่สวนตาม ม.24 เสนอรายงานการไต่สวนวินิจฉัยชี้มูล' },
+    note:'คณะไต่สวน/คณะพนักงานไต่สวนตาม ม.24 เสนอรายงานการไต่สวนเพื่อวินิจฉัยชี้มูล' },
 
   { from:'PENDING_SECTION_72', to:'PENDING_DIRECTOR_72', event:'PROPOSE_72', actor:'section_head', ref:'เสนอตามลำดับชั้น' },
   { from:'PENDING_SECTION_72', to:'RETURNED_72', event:'RETURN_72', actor:'section_head', ref:'ส่งคืนเสนอตามลำดับชั้น' },
@@ -399,8 +426,9 @@ const TRANSITIONS = [
     note:'สำนวนมีประเด็นซับซ้อนยุ่งยาก — ส่ง ผอ.กบค. ออกเลขทะเบียนคุม/มอบหมายคณะอนุสนับสนุนฯ ก่อน (2026-09-28)' },
   { from:'PENDING_SUPPORT_ASSIGN_72', to:'IN_SUPPORT_SUB_72', event:'ASSIGN_SUPPORT_SUB_72', actor:'dir_case',
     ref:'ออกเลขทะเบียนคุม / มอบหมายคณะอนุสนับสนุนฯ', note:'เหมือน ASSIGN_SUPPORT_SUB ของสาย 7.1 — ไม่มีทางปฏิเสธการรับ' },
-  { from:'PENDING_SECGEN_72', to:'PENDING_URGENT_72', event:'SIGN_URGENT_72', actor:'secgen',
-    ref:'เสนอขอเพิ่มวาระด่วน', guard:k => !k.complex72 && !!k.urgent72 },
+  /* 18/12/2569: ด่วน → 1.2 → ประธานฯ 4.1 ตรง (เดิม to:'PENDING_URGENT_72' รอ ผอ.กบค. รับรอง) */
+  { from:'PENDING_SECGEN_72', to:'PENDING_CHAIRMAN_URGENT_72', event:'SIGN_URGENT_72', actor:'secgen',
+    ref:'1.2 ให้ความเห็นกำกับใบด่วน — เสนอประธานฯ ลงนามบรรจุวาระ (4.1)', guard:k => !k.complex72 && !!k.urgent72 },
   { from:'PENDING_SECGEN_72', to:'PENDING_CASE_ADMIN_SCREEN_72', event:'SIGN_NORMAL_72', actor:'secgen',
     ref:'เสนอตามขั้นตอนปกติ', guard:k => !k.complex72 && !k.urgent72,
     note:'เข้าด่านประธานฯ ลงรับและคัดกรองสำนวน (เดิมเป็น gate ของ affairs ตั้งแต่ 2026-09-17 — เปลี่ยนเป็นประธานฯ 2026-09-30)' },
@@ -436,7 +464,7 @@ const TRANSITIONS = [
     note:'สำนวนยุ่งยาก — ประธานฯ ลงนามสั่งส่งคณะอนุกลั่นกรองฯ (subCommittee=null ให้ case_admin กำหนดคณะ ๑–๘ ต่อ)' },
   { from:'PENDING_CASE_ADMIN_SCREEN_72', to:'PENDING_AFFAIRS_OPINION_72', event:'SCREEN_ASSIGN_72', actor:'chairman',
     ref:'ประธานฯ ลงนามมอบหมายกลุ่มงานกิจการฯ (ไม่ยุ่งยาก)', law:['M18_LAST','PR_SCREEN'],
-    note:'ไม่ยุ่งยาก — ประธานฯ ลงนามมอบหมาย (อิงรายงาน 644) ให้กลุ่มงานกิจการคณะกรรมการทำความเห็นเสนอ' },
+    note:'ไม่ยุ่งยาก — ประธานฯ ลงนามมอบหมาย (อิงรายงานแบบ ปปท. ๖-๔๔) ให้กลุ่มงานกิจการคณะกรรมการทำความเห็นเสนอ' },
   { from:'PENDING_AFFAIRS_OPINION_72', to:'PENDING_CHAIRMAN_ASSIGN_72', event:'AFFAIRS_OPINION_72', actor:'affairs',
     ref:'กลุ่มงานกิจการฯ ทำความเห็นเสนอ', law:['PR_OPINION'],
     note:'กลุ่มงานกิจการคณะกรรมการทำความเห็นเสนอประธานฯ (บันทึกความเห็นลง trr_resolution_data)' },
@@ -808,13 +836,15 @@ function upstreamMockTitle(rid, kase){
 /* บทบาทที่ทำแต่ละขั้นจริงในระบบ (ผู้กดเปลี่ยนสถานะตาม TRANSITIONS) — ป้ายใต้ขั้นในแถบขั้นตอน บรรทัด "ผู้รับผิดชอบ"
    และการ์ดเส้นทางใช้ชื่อบทบาทเต็มจาก ROLES ชุดนี้ (Task 212) */
 const STEP_ROLE_IDS = {
-  deputy:['deputy'], secgen:['secgen'], secgen2:['secgen'], urgentConfirm:['secgen'],
+  deputy:['deputy'], secgen:['secgen'], secgen2:['secgen'], urgentConfirm:['secgen'], urgentOpinion:['secgen'],
   assignSup:['dir_case'], urgentCertify:['dir_case'], supportSub:['support_sub'],
   chairman:['chairman'], chairUrgent:['chairman'], chairAssign:['chairman'], screen:['chairman'], signAgenda:['chairman'], signRuling:['chairman'],
   caseAdmin:['case_admin'], subcommittee:['subcommittee'],
   affairsOpinion:['affairs'], draftRuling:['affairs'], order:['affairs'], dispatch:['affairs'], close:['affairs'],
   afterScreen:['affairs', 'subcommittee'],
-  agenda:['board_sec'], invite:['board_sec'], meeting:['board_sec']
+  agenda:['board_sec'], invite:['board_sec'], meeting:['board_sec'],
+  /* 18/12/2569 (รอบ 2): 5.5 / 5.6 อยู่เลนกลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (Process Final หน้า 05) */
+  notify:['board_sec']
 };
 function stepRoleTitle(key, fallback){
   const ids = STEP_ROLE_IDS[key];
@@ -831,6 +861,7 @@ function chainStepOpinion(kase, key){
     case 'deputy': return chainOpinionText(kase.deputyOpinion);
     case 'secgen': return chainOpinionText(kase.secgenOpinion);
     case 'urgentConfirm': return chainOpinionText(kase.secgenUrgentOpinion);
+    case 'urgentOpinion': return chainOpinionText(kase.urgentOpinion || kase.secgenUrgentOpinion);
     case 'supportSub': return chainOpinionText(kase.supportOpinion72 || kase.supportOpinion);
     case 'subcommittee': return chainOpinionText(kase.subOpinion);
     case 'affairsOpinion': return chainOpinionText(kase.affairsOpinion72);
@@ -890,7 +921,6 @@ const APPROVAL_CHAIN = ['secgen'];
 const FLOW_STEPS = [
   { key:'deputy',    label:'รองเลขาธิการฯ พิจารณา',      ref:'รองเลขาธิการฯ ลงความเห็น' },
   { key:'secgen',    label:'เลขาธิการฯ พิจารณา / ลงนาม', ref:'เสนอเลขาธิการฯ' },
-  { key:'urgent',    label:'ใบด่วน / กบค.',           ref:'รับรองเหตุผลเร่งด่วน' },
   { key:'chairman',  label:'ประธานฯ สั่งการ',            ref:'ประธานฯ สั่งการ' },
   { key:'screening', label:'อนุกลั่นกรองฯ 1–8',          ref:'อนุกรรมการกลั่นกรอง' },
   { key:'agenda',    label:'บรรจุวาระ',                 ref:'บรรจุวาระการประชุม' },
@@ -929,6 +959,7 @@ function homeHref(roleId){
   if (r === 'case_admin') return resolvePage('case-admin-inbox.html');
   if (r === 'support_sub' || r === 'sup_chair' || r === 'sup_sec' || r === 'sup_asst') return resolvePage('support-subcommittee-inbox.html');
   if (r === 'subcommittee') return resolvePage('subcommittee-inbox.html');
+  if (r === 'anon_sub') return resolvePage('anonymous-inbox.html');
   if (r === 'board' || r === 'board_ex') return resolvePage('board-inbox.html');
   return resolvePage('inbox.html');
 }
@@ -962,7 +993,8 @@ const PAGE_FOR_72 = {
   PENDING_SUPPORT_ASSIGN_72:'dir-case-support-assign.html',
   IN_SUPPORT_SUB_72:'support-subcommittee.html',
   PENDING_URGENT_72:'urgent-agenda.html', PENDING_SECGEN_URGENT_CONFIRM_72:'urgent-agenda.html',
-  PENDING_CHAIRMAN_URGENT_72:'urgent-agenda.html',
+  /* 18/12/2569: ใบด่วน 7.2 ประธานฯ ลงนามบรรจุวาระ (4.1) ที่ chairman-agenda.html — เดิม 'urgent-agenda.html' */
+  PENDING_CHAIRMAN_URGENT_72:'chairman-agenda.html',
   PENDING_CHAIRMAN_72:'chairman-agenda.html',
   PENDING_SIGN_AGENDA_72:'chairman-agenda.html',
   PENDING_CASE_ADMIN_SCREEN_72:'affairs-case-detail.html',
@@ -2840,7 +2872,7 @@ const CASES = [
     id:'1155/2566',
     subject:'รายงานการไต่สวนข้อเท็จจริงเพื่อวินิจฉัยชี้มูล กรณีเจ้าหน้าที่ศูนย์พัฒนาฝีมือแรงงานทุจริตเบิกจ่ายเงินเบี้ยเลี้ยงโครงการฝึกอบรมอาชีพ',
     legalBase:'ม.24 วรรคท้าย',
-    status:'PENDING_CHAIRMAN_72',
+    status:'PENDING_CASE_ADMIN_SCREEN_72', /* 18/12/2569: เดิม PENDING_CHAIRMAN_72 (ขั้นประธานฯ ซ้อนหลัง 2.1 ไม่มีใน flow) */
     procType:'7.2',
     owner:'นางสาวปรียา ตั้งมั่น (นักสืบสวนสอบสวนชำนาญการ)',
     ownerOrg:'กองปราบปรามการทุจริตในภาครัฐ 2',
@@ -3065,6 +3097,8 @@ function supabaseRowToCase(row) {
     complex: !!cc.tcc_complex,
     accused: (cc.tbl_cmp_case_accused || [])
       .filter(a => !a.is_deleted)
+      /* 18/12/2569 (รอบ 2): ข้อมูลตัวอย่างบางเรื่องมีแถวผู้ถูกกล่าวหาซ้ำ (ลำดับ/ชื่อ/เลขบัตรเดียวกัน) — แสดงครั้งเดียว (แถวในฐานข้อมูลไม่เปลี่ยน) */
+      .filter((a, i, arr) => arr.findIndex(b => b.tcca_no === a.tcca_no && b.tcca_name === a.tcca_name && b.tcca_idcard === a.tcca_idcard) === i)
       .sort((a, b) => (a.tcca_no || 0) - (b.tcca_no || 0))
       .map(a => ({ no: a.tcca_no, name: a.tcca_name || '', pos: a.tcca_position || '', idcard: a.tcca_idcard || '', agency: a.tcca_agency || '' })),
     status: CODE_STATUS[row.trr_status] || row.trr_status,
@@ -3120,9 +3154,10 @@ function supabaseRowToCase(row) {
     else kase.procType = '7.1';
   }
   /* tbl_cmp_case_doc_type_check รับแค่ 213/644/RULING จึงเก็บ GENERAL ใน DB ไม่ได้ — เคส 7.3 ที่ไม่มี docType
-     (หรือเป็นค่าเริ่มต้น 213) ใช้เอกสารเรื่องทั่วไป ไม่ใช่รายงาน 213 (Task 160, 9413/2569) */
+     (หรือเป็นค่าเริ่มต้น 213) ใช้เอกสารเรื่องทั่วไป ไม่ใช่รายงานแบบ ปปท. ๒-๑๓ (Task 160, 9413/2569) */
   if (kase.procType === '7.3' && (!cc.tcc_doc_type || kase.docType === '213')) kase.docType = 'GENERAL';
   kase.chainOpinions = buildChainOpinions(kase);
+  try{ set2NormalizeCase(kase); }catch(e){}
   return rootLinkedCase(kase);
 }
 
@@ -3250,8 +3285,43 @@ function __hubBridgeCases() {
   }
 }
 
+/* ชุดที่ 2 ตามภาพรวม swimlane V2 (14/12/2569): ไม่มีใบด่วน/วาระด่วน และการกลั่นกรองสำนวนซับซ้อน
+   โดยคณะอนุกรรมการสนับสนุนเลขาธิการฯ อยู่ในกิจกรรมที่ 5 แล้ว — สำนวนซับซ้อนในกิจกรรมที่ 7 ไปคณะอนุกรรมการกลั่นกรองชุดที่ 1–8 */
+/* 18/12/2569 (Process Final 17/12 หน้า 01): คืนใบด่วน — เลขาธิการฯ 1.1 → ด่วน → 1.2 ให้ความเห็นกำกับใบด่วน → ประธานฯ 4.1
+   ไม่ผ่าน ผอ.กบค. และไม่ต้องยืนยันซ้ำ: สถานะด่วนเดิม (PENDING_URGENT / …_CONFIRM) แปลงไปรอประธานฯ ลงนามบรรจุวาระแทน
+   และเลิกล้าง urgent/urgentReason (ยังล้าง complex/support* เพราะคำถามซับซ้อนอยู่กิจกรรมที่ 5)
+   เดิม: PENDING_URGENT→PENDING_SECGEN, PENDING_SECGEN_URGENT_CONFIRM→PENDING_SECGEN, PENDING_URGENT_72→PENDING_SECGEN_72,
+         PENDING_SECGEN_URGENT_CONFIRM_72→PENDING_SECGEN_72, PENDING_CHAIRMAN_URGENT_72→PENDING_CHAIRMAN_72 และบังคับ urgent=false */
+const SET2_MAP={IN_SUPPORT_SUB:'IN_SCREENING',PENDING_URGENT:'PENDING_CHAIRMAN',PENDING_SECGEN_URGENT_CONFIRM:'PENDING_CHAIRMAN',IN_SUPPORT_SUB_72:'IN_SCREENING_72',PENDING_URGENT_72:'PENDING_CHAIRMAN_URGENT_72',PENDING_SECGEN_URGENT_CONFIRM_72:'PENDING_CHAIRMAN_URGENT_72'};
+function set2NormalizeCase(c){
+  if(!c) return c;
+  c.urgentCertified=false; c.complex=false; c.complex72=false;
+  Object.keys(c).forEach(k=>{ if(/^support/.test(k)) delete c[k]; });
+  if(!SHOW_DEPUTY_STEP && (c.status==='PENDING_DEPUTY' || c.status==='PENDING_DEPUTY_72')) c.status = c.status==='PENDING_DEPUTY' ? 'PENDING_SECGEN' : 'PENDING_SECGEN_72';
+  /* 18/12/2569: ไต่สวนเบื้องต้น สำนวนเขตพื้นที่ (ไม่ด่วน) ไม่ผ่านประธานฯ — ไป 2.3 ตรง (Process Final 17/12 หน้า 01–02)
+     ข้อมูลตัวอย่างเดิมที่ค้าง PENDING_CHAIRMAN จึงแสดงเป็น IN_SCREENING (รอกองบริหารคดีจ่ายงาน) */
+  if(c.status==='PENDING_CHAIRMAN' && !c.urgent && !isCase72(c) && !isCase73(c) && String(c.ownerOrg||'').includes('เขต')) c.status='IN_SCREENING';
+  /* 18/12/2569 (รอบ 2): ขั้นประธานฯ ลงนามมอบหมาย (PENDING_CHAIRMAN_72) ไม่มีใน Process Final 17/12 หน้า 02 (2.1 ยุ่งยาก → 2.3)
+     เมื่อปิดด้วย SHOW_CHAIR_ASSIGN_72=false ให้แสดงเป็นรอกองบริหารคดีจ่ายงาน (2.3) แบบเดียวกับแถบขั้นตอน */
+  if(!SHOW_CHAIR_ASSIGN_72 && c.status==='PENDING_CHAIRMAN_72') c.status='IN_SCREENING_72';
+  if(SET2_MAP[c.status]){
+    if(/URGENT/.test(c.status)){ if(/_72$/.test(c.status)) c.urgent72=true; else c.urgent=true; }
+    c.status=SET2_MAP[c.status];
+  }
+  return c;
+}
+function set2Normalize(){
+  const MAP=SET2_MAP;
+  CASES.forEach(c=>{
+    set2NormalizeCase(c);
+    if(typeof c.allegation==='string') c.allegation=c.allegation.replace('จึงเสนอคณะอนุกรรมการสนับสนุนเลขาธิการฯ พิจารณา','จึงเสนอคณะอนุกรรมการกลั่นกรองพิจารณา');
+  });
+  Object.keys(MAP).forEach(k=>{ if(STATUS[k] && STATUS[MAP[k]]) STATUS[k].label=STATUS[MAP[k]].label; });
+}
+set2Normalize();
+
 /* Task 242: 0005/2569 เป็นสาย 7.2 แบบ 644 ตาม DB (ข้อมูลตั้งต้นเดิม 213/7.1 ทับค่า DB ทำให้เอกสารขึ้น ปปท. ๒-๑๓) */
-const CASES_VERSION = '2026-10-05-0005-is-644';
+const CASES_VERSION = '2026-12-18-pf17'; /* เดิม '2026-12-14-set2' — เปลี่ยนเพื่อล้างข้อมูลเก่าใน sessionStorage หลังคืนใบด่วน */
 if (typeof sessionStorage !== 'undefined') {
   const savedVersion = sessionStorage.getItem('ecmis_cases_version');
   const savedCases = sessionStorage.getItem('ecmis_cases');
@@ -3584,7 +3654,7 @@ const RETURN_SCOPES = [
   { code:'TO_DIRECTOR', label:'ส่งคืน ผอ.กอง / ผอ.สำนักงานคณะกรรมการป้องกันและปราบปรามการทุจริตในภาครัฐ เขต',
     note:'ใช้กรณีข้อบกพร่องอยู่ที่การกลั่นกรองของหน่วยงาน เช่น ความเห็นตามลำดับชั้นไม่ครบ' },
   { code:'TO_OWNER', label:'ส่งคืนเจ้าของสำนวนโดยตรง',
-    note:'ใช้กรณีข้อบกพร่องอยู่ที่ตัวรายงาน 213 หรือพยานหลักฐานต้นทาง' }
+    note:'ใช้กรณีข้อบกพร่องอยู่ที่ตัวรายงานแบบ ปปท. ๒-๑๓ หรือพยานหลักฐานต้นทาง' }
 ];
 
 const MATERIAL_FIELDS = [
@@ -3740,6 +3810,10 @@ function urgentAgendaMemoHtml(kase, o){
   const M = mergeField;
   const opt = o || {};
   const reason = String(kase.urgentReason || (kase.resolutionData && kase.resolutionData.urgentReason) || '').trim();
+  /* 18/12/2569: ใบด่วนตาม Process Final 17/12 — ความเห็นกำกับใบด่วนของเลขาธิการฯ (1.2) แทนการรับรองของ ผอ.กบค.
+     opt.normal=true ใช้เป็นบันทึกเสนอบรรจุวาระทั่วไป (4.1 เรื่องอื่น ๆ) */
+  const normal = !!opt.normal;
+  const opinion = String(kase.urgentOpinion || (kase.resolutionData && kase.resolutionData.urgentOpinion) || kase.secgenUrgentOpinion || '').trim();
   const sig = opt.signed && opt.sigImg ? `<img class="doc-sig-img" src="${opt.sigImg}" alt="ลายมือชื่อ" style="max-height:56px;margin:0 auto 4px;"><br>` : '';
   return `
     <div class="doc-paper a4-paper active-page" id="docPaperPage">
@@ -3752,18 +3826,19 @@ function urgentAgendaMemoHtml(kase, o){
           <div><strong>ที่</strong>&nbsp; ปปท ๐๐๐๔/${M('')}</div>
           <div><strong>วันที่</strong>&nbsp; ${M(thaiDate(new Date().toISOString()))}</div>
         </div>
-        <div><strong>เรื่อง</strong>&nbsp; ขอบรรจุเรื่องเข้าระเบียบวาระการประชุมคณะกรรมการ ป.ป.ท. เป็นวาระด่วน</div>
+        <div><strong>เรื่อง</strong>&nbsp; ขอบรรจุเรื่องเข้าระเบียบวาระการประชุมคณะกรรมการ ป.ป.ท.${normal ? '' : ' เป็นวาระด่วน'}</div>
       </div>
       <div style="margin-top:12px;font-size:16pt;">เรียน&nbsp; ประธานกรรมการ ป.ป.ท.</div>
       <div class="doc-indent" style="margin-top:12px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
-        ตามที่ ${M(kase.ownerOrg || '')} ได้เสนอสำนวนเรื่องที่ <strong>${M(caseNo(kase))}</strong> เรื่อง ${M(kase.subject || '')}
-        พร้อมเหตุผลความเร่งด่วนว่า ${M(reason || '—')}
+        ตามที่ ${M(kase.ownerOrg || '')} ได้เสนอสำนวนเรื่องที่ <strong>${M(caseNo(kase))}</strong> เรื่อง ${M(kase.subject || '')}${normal ? ' นั้น' : `
+        พร้อมเหตุผลความเร่งด่วนว่า ${M(reason || '—')}`}
       </div>
       <div class="doc-indent" style="margin-top:10px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
-        ผู้อำนวยการกองบริหารคดีได้รับรองเหตุผลความเร่งด่วน และเลขาธิการคณะกรรมการ ป.ป.ท. ได้ยืนยันเสนอเป็นวาระด่วนแล้ว
+        ${normal ? 'เลขาธิการคณะกรรมการ ป.ป.ท. ได้พิจารณาให้ความเห็นและลงนามแล้ว (1.1)'
+          : `เลขาธิการคณะกรรมการ ป.ป.ท. ได้ให้ความเห็นกำกับใบด่วน (1.2) ว่า ${M(opinion || '—')}`}
       </div>
       <div class="doc-indent" style="margin-top:10px;font-size:16pt;line-height:1.4;text-indent:2.5em;">
-        จึงเรียนมาเพื่อโปรดพิจารณาลงนามสั่งบรรจุเรื่องดังกล่าวเข้าระเบียบวาระการประชุมคณะกรรมการ ป.ป.ท. เป็นวาระด่วนต่อไป
+        จึงเรียนมาเพื่อโปรดพิจารณาลงนามสั่งบรรจุเรื่องดังกล่าวเข้าระเบียบวาระการประชุมคณะกรรมการ ป.ป.ท.${normal ? '' : ' เป็นวาระด่วน'}ต่อไป
       </div>
       <div style="margin-top:28px; width:60%; margin-left:auto; text-align:center; font-size:16pt; line-height:1.4;">
         ${sig}<div>(ลงชื่อ)...................................................................</div>
@@ -3851,7 +3926,9 @@ function rootLinkedCase(kase) {
 }
 function cacheLiveCases(list) {
   if (!Array.isArray(list) || !list.length) return;
-  list = list.map(rootLinkedCase);
+  /* 18/12/2569 (รอบ 2): เรื่องที่โหลดจากฐานข้อมูลต้องผ่าน set2NormalizeCase() ด้วย ไม่งั้นสถานะเก่า (ยืนยันวาระด่วน / เขตรอประธานฯ)
+     ทับค่าที่ปรับตาม Process Final แล้ว — เดิม: list = list.map(rootLinkedCase); */
+  list = list.map(rootLinkedCase).map(c => { try { set2NormalizeCase(c); } catch (e) {} return c; });
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem('ecmis_live_cases', JSON.stringify(list));
@@ -3935,17 +4012,20 @@ function getRole(id){
 }
 
 // ผู้ใช้งานที่ได้รับอนุญาตให้เข้าสู่ระบบ (Cleansed 6 Users)
+/* 18/12/2569 (Process Final 17/12): ซ่อน deputy และ dir_case จากตัวสลับบทบาท/การเข้าสู่ระบบ (ไม่มีในเลน flow) · เพิ่ม anon_sub (กระบวนการ 3)
+   เปิดกลับ: เติม 'deputy' และ 'dir_case' กลับเข้ารายการ (และตั้ง SHOW_DEPUTY_STEP=true) */
 const LOGIN_ALLOWED_ROLE_IDS = [
-  'deputy',
+  ...(SHOW_DEPUTY_STEP ? ['deputy'] : []),
   'secgen',
-  'support_sub',
+  /* ชุดที่ 2: ซ่อน support_sub (คณะอนุสนับสนุนฯ ย้ายไปกิจกรรมที่ 5) */
   'subcommittee',
+  'anon_sub',
   'chairman',
   'board_sec',
   'board',
   'affairs',
-  'case_admin',
-  'dir_case'
+  'case_admin'
+  /* , 'dir_case' */
 ];
 
 function roleIdForLogin(username){
@@ -3967,7 +4047,8 @@ const PAGE_PERMISSIONS = {
   'dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin'],
   'followup-dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin'],
   'case-register.html': null, // public/all roles
-  'number-registry.html': ['affairs', 'board_sec', 'case_admin', 'dir_case'],  // ทะเบียนคุมเลขสารบรรณ
+  'number-registry.html': ['affairs', 'board_sec', 'case_admin', 'dir_case'],
+  'resolution-dispatch.html': ['affairs', 'board_sec', 'case_admin', 'dir_case', 'secgen'],  // ชุดที่ 2: 5.5/5.6  // ทะเบียนคุมเลขสารบรรณ
   'additional-inquiry.html': ['affairs', 'board_sec', 'case_admin'],          // 6.4 รายงานการไต่สวนเพิ่มเติม (Option B)
   'm38-inbox.html': ['deputy', 'secgen'],   // Task 240 รายงานผล ม.38
   'm38-review.html': ['deputy', 'secgen'],
@@ -3980,7 +4061,10 @@ const PAGE_PERMISSIONS = {
   'affairs-opinion.html': ['affairs'],  // 2026-09-30: กลุ่มงานกิจการฯ ทำความเห็นเสนอ (ทางไม่ยุ่งยาก 7.2)
 
   // Registry Screens (Strictly removed for chairman & affairs per rules — case_admin ก็ไม่ให้ เพื่อความปลอดภัย มี home ของตัวเองแล้ว)
-  'agenda-registry.html': ['board_sec', 'board', 'board_ex', 'support_sub'],
+  'agenda-registry.html': ['board_sec', 'board', 'board_ex', 'support_sub', 'anon_sub'],
+  /* 18/12/2569: กระบวนการ 3 บัตรสนเท่ห์ */
+  'anonymous-inbox.html': ['anon_sub', 'chairman', 'secgen'],
+  'anonymous-review.html': ['anon_sub', 'chairman', 'secgen'],
   'agenda-registry-detail.html': ['board_sec', 'board', 'board_ex', 'support_sub'],
   'agenda-detail.html': ['board_sec', 'board', 'board_ex', 'support_sub'],
 
@@ -4287,8 +4371,8 @@ function resetTargetStatus(kase) {
 const SWITCH_LINE_DOC = { '7.1': '213', '7.2': '644', '7.3': 'GENERAL' };
 const SWITCH_LINE_DEFAULT_GENERAL = 'SPECIAL_TASK_73';
 const SWITCH_LINE_NAME = {
-  '7.1': '7.1 ไต่สวนเบื้องต้น (รายงาน 213)',
-  '7.2': '7.2 ไต่สวนวินิจฉัยชี้มูล (รายงาน 644)',
+  '7.1': '7.1 ไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)',
+  '7.2': '7.2 ไต่สวนเพื่อวินิจฉัยชี้มูล (รายงานแบบ ปปท. ๖-๔๔)',
   '7.3': '7.3 เรื่องทั่วไป (บันทึกเสนอเรื่อง)'
 };
 function caseLineOf(kase) { return isCase73(kase) ? '7.3' : (isCase72(kase) ? '7.2' : '7.1'); }
@@ -4800,6 +4884,7 @@ const NAV = [
       if (role.id === 'case_admin') return 'รายการคดี (กองบริหารคดี)';
       if (role.id === 'support_sub' || role.id === 'sup_chair') return 'รายการสำนวนรอกลั่นกรอง';
       if (role.id === 'subcommittee') return 'รายการสำนวนรอกลั่นกรอง (คณะของฉัน)';
+      if (role.id === 'anon_sub') return 'รายการบัตรสนเท่ห์ (จาก ศรร.)';
       if (isUpstreamRole(role.id)) return 'รายการติดตามสถานะสำนวน';
       return 'รายการพิจารณา/ลงนาม';
     },
@@ -4812,13 +4897,16 @@ const NAV = [
     visible: role => !!role && ['affairs','board_sec','case_admin','dir_case'].includes(role.id) },
   /* ขั้น 6.4 จัดทำรายงานการไต่สวนเพิ่มเติม (มติเรื่องทั่วไป) */
   /* ผอ.กบค. พิจารณาเห็นชอบเอกสารก่อนเสนอผู้ลงนาม (ผัง 6-1, 6-2, 7-2) — ไม่เปลี่ยนสถานะสำนวน */
+  /* 18/12/2569: ซ่อนหน้าที่ไม่อยู่ใน Process Final 17/12 จากเมนู (คงไฟล์ไว้ เปิดตรงด้วย URL ได้)
+     เดิม visible: role => !!role && role.id === 'dir_case' / ['affairs','board_sec','case_admin'].includes(role.id) */
   { href:'dir-case-approve.html',       icon:'fa-file-circle-check', label:'พิจารณาเห็นชอบเอกสาร',
-    visible: role => !!role && role.id === 'dir_case' },
+    visible: () => false },
   { href:'additional-inquiry.html',    icon:'fa-file-circle-plus', label:'รายงานการไต่สวนเพิ่มเติม',
-    visible: role => !!role && ['affairs','board_sec','case_admin'].includes(role.id) },
+    visible: () => false },
   /* Task 240: รายงานผล ม.38 จาก กจ.8 — รองเลขาธิการฯ อนุมัติ → เลขาธิการฯ อนุมัติ → ส่งผลกลับ กจ.8 */
+  /* 18/12/2569: ซ่อนจากเมนู (ไม่อยู่ใน Process Final 17/12) — เดิม visible: role => !!role && (role.id === 'deputy' || role.id === 'secgen') */
   { href:'m38-inbox.html',             icon:'fa-file-circle-check', label:'รายงานผล ม.38',
-    visible: role => !!role && (role.id === 'deputy' || role.id === 'secgen'), badgeCount: role => m38PendingCount(role && role.id) },
+    visible: () => false, badgeCount: role => m38PendingCount(role && role.id) },
 
   { section:'การประชุมคณะกรรมการ ป.ป.ท.' },
   { href:'resolution-inbox.html',      icon:'fa-scale-balanced',   label:'รายการรอจัดทำมติ',
@@ -4830,18 +4918,24 @@ const NAV = [
     visible: role => !!role && can('compile.minutes', role.id) },
   { href:'agenda-registry.html',       icon:'fa-table-list',       label:'ทะเบียนวาระการประชุม',
     /* board_sec/secgen/chairman/affairs ซ่อนลิงก์นี้ไว้ — ประธานฯ, เลขาธิการฯ และกลุ่มงานกิจการฯ ไม่มีกระบวนงานในหน้านี้ */
-    visible: role => !!role && role.id !== 'secgen' && role.id !== 'board_sec' && role.id !== 'chairman' && role.id !== 'affairs' && role.id !== 'case_admin' },
+    /* 18/12/2569 (รอบ 2): ซ่อนจาก anon_sub ด้วย — เลนคณะอนุกรรมการบัตรสนเท่ห์ (Process Final หน้า 03) มีเพียง 3.1 / 3.2 */
+    visible: role => !!role && role.id !== 'secgen' && role.id !== 'board_sec' && role.id !== 'chairman' && role.id !== 'affairs' && role.id !== 'case_admin' && role.id !== 'anon_sub' },
+  /* 18/12/2569 (รอบ 2): 5.5 / 5.6 อยู่เลนกลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (Process Final หน้า 05) — เดิม role.id === 'affairs' */
+  { href:'resolution-dispatch.html',      icon:'fa-file-circle-check', label:'ส่งบันทึกข้อความแจ้งมติ / แจ้งผลมติ',
+    visible: role => !!role && role.id === 'board_sec' },
   { href:'followup-dashboard.html',       icon:'fa-diagram-project',  label:'ติดตามผลมติ',
     /* บอร์ด/ประธานฯ ต้องเห็นหน้านี้ด้วย — ตาม design doc (สรุปการเชื่อมโยงกิจกรรมกับกิจกรรมที่7)
        กจ.8 ป้อน feedback loop กลับเข้า Dashboard เสนอบอร์ด กจ.7 พร้อมแจ้งเตือนคดีล่าช้าให้บอร์ดเร่งรัด
        ไม่ใช่แค่ฝ่ายปฏิบัติการ (affairs/board_sec) เท่านั้นที่ควรเห็น */
-    visible: role => !!role && ['affairs','board_sec','chairman','board','case_admin'].includes(role.id) },
+    /* 18/12/2569: ซ่อนจากเมนู (ไม่อยู่ใน Process Final 17/12) — เดิม visible: role => !!role && ['affairs','board_sec','chairman','board','case_admin'].includes(role.id) */
+    visible: () => false },
   { href:'dashboard.html',                icon:'fa-chart-pie',        label:'Dashboard สถิติมติ',
     visible: role => !!role && ['affairs','board_sec','chairman','board','secgen','case_admin'].includes(role.id) },
   /* คู่มือต้นแบบ (Demo Mode เท่านั้น) — ผังกระบวนงานเชื่อมหน้าจอ และคู่มือเดิน Flow ตาม User Flow V1.0.14 */
-  { section:'คู่มือต้นแบบ' },
-  { href:'flow-to-page.html',             icon:'fa-sitemap',          label:'ผังกระบวนงานและหน้าจอ',  visible: role => !!role },
-  { href:'flow-guide.html',               icon:'fa-route',            label:'คู่มือเดิน Flow (สาธิต)', visible: role => !!role }
+  /* ชุดที่ 2 (15/12/2569): ซ่อนเมนูคู่มือต้นแบบ (สาธิต) ไม่ให้ปรากฏในภาพหน้าจอฉบับส่ง — เปิดตรงด้วย URL ได้ */
+  { section:'คู่มือต้นแบบ', visible: () => false },
+  { href:'flow-to-page.html',             icon:'fa-sitemap',          label:'ผังกระบวนงานและหน้าจอ',  visible: () => false },
+  { href:'flow-guide.html',               icon:'fa-route',            label:'คู่มือเดิน Flow (สาธิต)', visible: () => false }
 ];
 
 /* ไอคอนเมนู sidebar แบบเส้น (stroke) ตามต้นแบบ ก4/ก5 (ecmis-sidebar.js ICONS) — Task 180
@@ -5420,16 +5514,15 @@ function caseFlowSteps(kase){
   const hasSupport = !!(kase.supportOpinion || kase.supportOpinion72 || kase.supportDecision);
   const complexSup = hasSupport || ['PENDING_SUPPORT_ASSIGN' + X, 'IN_SUPPORT_SUB' + X].includes(s);
   const urgentSt = ['PENDING_URGENT' + X, 'PENDING_SECGEN_URGENT_CONFIRM' + X, 'PENDING_CHAIRMAN_URGENT_72'];
-  const urgent = !!(kase.urgent || kase.urgentCertified) || urgentSt.includes(s);
+  const urgent = !!(kase.urgent || kase.urgent72 || kase.urgentCertified) || urgentSt.includes(s);
   /* การเสนอตามลำดับชั้นในกอง/เขตเป็นงานของกิจกรรมที่ 5 — แถบของ กจ.7 เริ่มที่เลขาธิการฯ (Task 162)
      เคสที่ยังอยู่ในสถานะ UPSTREAM_STEPPER_ST ไม่แสดงแถบเลย (ดู caseStepperHtml) */
-  const steps = [
-    step('deputy', 'พิจารณา / ลงความเห็น', 'รองเลขาธิการฯ', ['PENDING_DEPUTY' + X]),
-    step('secgen', is72 ? 'พิจารณา / ลงนาม' : 'พิจารณา / ลงนาม', 'เลขาธิการฯ', ['PENDING_SECGEN' + X], {
-      match: st => st === 'PENDING_SECGEN' + X && !(complexSup && hasSupport)
-    })
-  ];
-  if (complexSup) {
+  const steps = [];
+  if (SHOW_DEPUTY_STEP) steps.push(step('deputy', 'พิจารณา / ลงความเห็น', 'รองเลขาธิการฯ', ['PENDING_DEPUTY' + X]));
+  steps.push(step('secgen', '1.1 ให้ความเห็นและลงนามรายงานการไต่สวน', 'เลขาธิการฯ', ['PENDING_SECGEN' + X], {
+    match: st => st === 'PENDING_SECGEN' + X && !(SHOW_COMPLEX_SUPPORT_STEP && complexSup && hasSupport)
+  }));
+  if (SHOW_COMPLEX_SUPPORT_STEP && complexSup) {
     steps.push(
       step('assignSup', 'มอบหมายคณะอนุสนับสนุนฯ', 'ผอ.กบค.', ['PENDING_SUPPORT_ASSIGN' + X]),
       step('supportSub', 'กลั่นกรองสำนวนซับซ้อน', 'คณะอนุสนับสนุนฯ', ['IN_SUPPORT_SUB' + X]),
@@ -5439,43 +5532,55 @@ function caseFlowSteps(kase){
     );
   }
   if (urgent) {
-    steps.push(
-      step('urgentCertify', 'รับรองเหตุผลเร่งด่วน', 'ผอ.กบค.', ['PENDING_URGENT' + X]),
-      step('urgentConfirm', 'ยืนยันวาระด่วน', 'เลขาธิการฯ', ['PENDING_SECGEN_URGENT_CONFIRM' + X])
-    );
+    /* 1.2 ทำในหน้าเดียวกับ 1.1 (ไม่มีสถานะแยก) — แสดงเป็นขั้นผ่านเมื่อเลขาธิการฯ ลงนามแล้ว */
+    steps.push(step('urgentOpinion', '1.2 ให้ความเห็นกำกับใบด่วน', 'เลขาธิการฯ', []));
+    if (SHOW_URGENT_CERTIFY_STEP) {
+      steps.push(
+        step('urgentCertify', 'รับรองเหตุผลเร่งด่วน', 'ผอ.กบค.', ['PENDING_URGENT' + X]),
+        step('urgentConfirm', 'ยืนยันวาระด่วน', 'เลขาธิการฯ', ['PENDING_SECGEN_URGENT_CONFIRM' + X])
+      );
+    }
   }
+  const agendaLabel = '4.2–4.4 จัดวาระ / ปกวาระ / หนังสือเชิญประชุม';
 
   if (is73) {
     steps.push(
-      step('chairman', 'สั่งบรรจุวาระ', 'ประธานฯ', ['PENDING_CHAIRMAN']),
-      step('meeting', 'บรรจุวาระ / บอร์ดลงมติ', 'ฝ่ายเลขานุการฯ / คณะกรรมการ', ['AGENDA_SET', 'IN_MEETING', 'DEFERRED', 'RESOLVED_PENDING'], {
+      step('chairman', urgent ? '4.1 ลงนามบรรจุวาระ (ใบด่วน)' : '4.1 ลงนามบรรจุวาระ', 'ประธานฯ', ['PENDING_CHAIRMAN']),
+      step('agenda', agendaLabel, 'ฝ่ายเลขานุการฯ', ['AGENDA_SET', 'DEFERRED'], {
         warn: st => st === 'DEFERRED' ? 'เลื่อน/ถอนวาระ' : null
       }),
-      step('close', 'แจ้งมติ / ปิดเรื่อง', 'ฝ่ายเลขานุการฯ', ['RESOLVED', 'DISPATCHING', 'CLOSED'])
+      step('meeting', MEETING_STEP_LABEL, 'คณะกรรมการ ป.ป.ท.', ['IN_MEETING', 'RESOLVED_PENDING'], { role: MEETING_STEP_ROLE }),
+      /* 18/12/2569 (รอบ 2): มติอื่น ๆ → 5.5 ส่งบันทึกข้อความแจ้งมติ (กลุ่มงานคำวินิจฉัยฯ) — เดิม step('close', ...) ผู้รับผิดชอบกลุ่มงานกิจการฯ */
+      step('notify', '5.2–5.5 จัดทำมติ / ส่งบันทึกข้อความแจ้งมติ', 'กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ', ['RESOLVED', 'DISPATCHING', 'CLOSED'])
     );
     return steps;
   }
 
   if (!is72) {
-    /* สำนวน 7.1 ของสำนักงานเขต (ownerOrg มีคำว่า "เขต") ที่ไม่ด่วน เลขาฯ ส่งตรงกองบริหารคดี ไม่ผ่านประธานฯ
-       — เงื่อนไขเดียวกับ isRegionalCase() ใน approval-review.html (Task 197) */
+    /* สำนวน 7.1 ของสำนักงานเขต (ownerOrg มีคำว่า "เขต") ที่ไม่ด่วน เลขาฯ ส่งตรงกองบริหารคดี (2.3) ไม่ผ่านประธานฯ
+       — เงื่อนไขเดียวกับ isRegionalCase() ใน approval-review.html (Task 197) · กองปราบ → 2.2 ประธานฯ ลงนามใบบันทึก */
     const regional = !!(kase.ownerOrg && String(kase.ownerOrg).includes('เขต'));
-    if (urgent || !regional) steps.push(step('chairman', 'สั่งการ', 'ประธานฯ', ['PENDING_CHAIRMAN']));
+    if (urgent) steps.push(step('chairman', '4.1 ลงนามบรรจุวาระ (ใบด่วน)', 'ประธานฯ', ['PENDING_CHAIRMAN']));
+    else if (!regional) steps.push(step('chairman', '2.2 ลงนามใบบันทึกที่กองปราบเสนอ', 'ประธานฯ', ['PENDING_CHAIRMAN']));
     if (!urgent) {
       steps.push(
-        step('caseAdmin', 'ส่งเข้าคณะอนุกลั่นกรองฯ', 'กบค.', ['IN_SCREENING'], { match: st => st === 'IN_SCREENING' && !kase.subCommittee }),
-        step('subcommittee', 'กลั่นกรองสำนวน', 'คณะอนุกลั่นกรองฯ', ['IN_SCREENING', 'SCREENING_MORE_INFO'], {
+        step('caseAdmin', '2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ', 'กบค.', ['IN_SCREENING'], { match: st => st === 'IN_SCREENING' && !kase.subCommittee }),
+        step('subcommittee', '2.4 กลั่นกรองและเสนอมติของคณะอนุกรรมการ', 'คณะอนุกลั่นกรองฯ', ['IN_SCREENING', 'SCREENING_MORE_INFO'], {
           match: st => st === 'SCREENING_MORE_INFO' || (st === 'IN_SCREENING' && !!kase.subCommittee),
           warn: st => st === 'SCREENING_MORE_INFO' ? 'ขอข้อมูลเพิ่มเติม' : null
         }),
-        step('signAgenda', 'ลงนามสั่งบรรจุวาระ', 'ประธานฯ', ['PENDING_SIGN_AGENDA'])
+        step('signAgenda', '4.1 ลงนามบรรจุวาระ', 'ประธานฯ', ['PENDING_SIGN_AGENDA'])
       );
     }
+    const ol = orderStepLabel71(kase);
     steps.push(
-      step('agenda', 'บรรจุวาระ', 'ฝ่ายเลขานุการฯ', ['AGENDA_SET', 'DEFERRED'], { warn: st => st === 'DEFERRED' ? 'เลื่อน/ถอนวาระ' : null }),
-      step('meeting', 'ประชุม / ลงมติ', 'คณะกรรมการ ป.ป.ท.', ['IN_MEETING', 'RESOLVED_PENDING']),
-      step('order', orderStepLabel71(kase), 'ฝ่ายเลขานุการฯ / ประธานฯ', ['RESOLVED', 'PENDING_SIGN_ORDER_SECGEN', 'PENDING_SIGN_ORDER_CHAIRMAN', 'DISPATCHING']),
-      step('close', 'ปิดเรื่อง', 'เจ้าของสำนวน', ['UNDER_INVESTIGATION', 'CLOSED'])
+      step('agenda', agendaLabel, 'ฝ่ายเลขานุการฯ', ['AGENDA_SET', 'DEFERRED'], { warn: st => st === 'DEFERRED' ? 'เลื่อน/ถอนวาระ' : null }),
+      step('meeting', MEETING_STEP_LABEL, 'คณะกรรมการ ป.ป.ท.', ['IN_MEETING', 'RESOLVED_PENDING'], { role: MEETING_STEP_ROLE }),
+      /* 18/12/2569 (รอบ 2): หลังมติแยกตาม 5.4 — รับไว้ไต่สวน → 6 (กลุ่มงานกิจการฯ) · กรณีอื่น → 5.6 (กลุ่มงานคำวินิจฉัยฯ)
+         เดิม label '6 ' / '5.2–5.6 ' / '5.2–6 ' + ol และผู้รับผิดชอบกลุ่มงานกิจการฯ ทุกกรณี */
+      step(ol === 'แจ้งมติ' ? 'notify' : 'order', ol === 'ออกคำสั่ง ม.24' ? '6 ดำเนินการจัดทำคำสั่ง' : ol === 'แจ้งมติ' ? '5.2–5.6 จัดทำมติ / แจ้งผลมติ' : '5.2–6 จัดทำมติ / จัดทำคำสั่ง', 'ฝ่ายเลขานุการฯ / ประธานฯ', ['RESOLVED', 'PENDING_SIGN_ORDER_SECGEN', 'PENDING_SIGN_ORDER_CHAIRMAN', 'DISPATCHING']),
+      /* 18/12/2569 (รอบ 2): flow จบที่ "ส่งคำสั่งแล้ว หน่วยงานต้นสังกัดดำเนินการต่อ" — เดิม 'ปิดเรื่อง' / เจ้าของสำนวน */
+      step('close', 'สิ้นสุด', 'หน่วยงานต้นสังกัด / ผู้รับผิดชอบสำนวน', ['UNDER_INVESTIGATION', 'CLOSED'], { role: 'หน่วยงานต้นสังกัด / ผู้รับผิดชอบสำนวน' })
     );
     return steps;
   }
@@ -5483,50 +5588,53 @@ function caseFlowSteps(kase){
   /* 7.2 */
   const screenSt = ['IN_SCREENING_72', 'SCREENING_MORE_INFO_72', 'PENDING_SIGN_AGENDA_72', 'PENDING_CHAIRMAN_72'];
   if (urgent && !screenSt.includes(s)) {
-    steps.push(step('chairUrgent', 'สั่งบรรจุวาระด่วน', 'ประธานฯ', ['PENDING_CHAIRMAN_URGENT_72']));
+    steps.push(step('chairUrgent', '4.1 ลงนามบรรจุวาระ (ใบด่วน)', 'ประธานฯ', ['PENDING_CHAIRMAN_URGENT_72']));
   } else {
-    steps.push(step('screen', 'ลงรับ / คัดกรองสำนวน', 'ประธานฯ', ['PENDING_CASE_ADMIN_SCREEN_72']));
+    steps.push(step('screen', '2.1 ลงรับและคัดกรองสำนวน', 'ประธานฯ', ['PENDING_CASE_ADMIN_SCREEN_72']));
     const scr = kase.screen72 || {};
     const decided = screenSt.includes(s) || !!kase.subCommittee || !!kase.subOutcome || scr.complex === true ? 'complex'
       : (['PENDING_AFFAIRS_OPINION_72', 'PENDING_CHAIRMAN_ASSIGN_72'].includes(s) || scr.complex === false || !!kase.affairsOpinion72 ? 'simple' : null);
     if (decided === 'simple') {
       steps.push(
         step('affairsOpinion', 'ทำความเห็นเสนอ', 'กลุ่มงานกิจการฯ', ['PENDING_AFFAIRS_OPINION_72']),
-        step('signAgenda', 'ลงนามสั่งบรรจุวาระ', 'ประธานฯ', ['PENDING_CHAIRMAN_ASSIGN_72'])
+        step('signAgenda', '4.1 ลงนามบรรจุวาระ', 'ประธานฯ', ['PENDING_CHAIRMAN_ASSIGN_72'])
       );
     } else if (decided === 'complex') {
+      /* Task 242: "รอประธานฯ ลงนามมอบหมาย" (PENDING_CHAIRMAN_72) — ไม่มีใน Process Final 17/12 ซ่อนด้วย SHOW_CHAIR_ASSIGN_72 */
+      if (SHOW_CHAIR_ASSIGN_72) steps.push(step('chairAssign', 'ลงนามมอบหมาย ส่งคณะอนุกลั่นกรองฯ', 'ประธานฯ', ['PENDING_CHAIRMAN_72']));
       steps.push(
-        /* Task 242: "รอประธานฯ ลงนามมอบหมาย" เป็นขั้นของประธานฯ ตาม TRANSITIONS (ORDER_SCREENING_72 / CHAIRMAN_RETURN_72)
-           เดิมรวมอยู่ในขั้น กบค. ทำให้ตัวล็อกดูอย่างเดียวล็อกประธานฯ ที่ขั้นของตัวเอง */
-        step('chairAssign', 'ลงนามมอบหมาย ส่งคณะอนุกลั่นกรองฯ', 'ประธานฯ', ['PENDING_CHAIRMAN_72']),
-        step('caseAdmin', 'ส่งเข้าคณะอนุกลั่นกรองฯ', 'กบค.', ['IN_SCREENING_72'], {
-          match: st => st === 'IN_SCREENING_72' && !kase.subCommittee
+        step('caseAdmin', '2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ', 'กบค.', SHOW_CHAIR_ASSIGN_72 ? ['IN_SCREENING_72'] : ['IN_SCREENING_72', 'PENDING_CHAIRMAN_72'], {
+          match: st => (st === 'IN_SCREENING_72' && !kase.subCommittee) || (!SHOW_CHAIR_ASSIGN_72 && st === 'PENDING_CHAIRMAN_72')
         }),
-        step('subcommittee', 'กลั่นกรองสำนวน', 'คณะอนุกลั่นกรองฯ', ['IN_SCREENING_72', 'SCREENING_MORE_INFO_72'], {
+        step('subcommittee', '2.4 กลั่นกรองและเสนอมติของคณะอนุกรรมการ', 'คณะอนุกลั่นกรองฯ', ['IN_SCREENING_72', 'SCREENING_MORE_INFO_72'], {
           match: st => st === 'SCREENING_MORE_INFO_72' || (st === 'IN_SCREENING_72' && !!kase.subCommittee),
           warn: st => st === 'SCREENING_MORE_INFO_72' ? 'ขอข้อมูลเพิ่มเติม' : null
         }),
-        step('signAgenda', 'ลงนามสั่งบรรจุวาระ', 'ประธานฯ', ['PENDING_SIGN_AGENDA_72'])
+        step('signAgenda', '4.1 ลงนามบรรจุวาระ', 'ประธานฯ', ['PENDING_SIGN_AGENDA_72'])
       );
     } else {
       /* ยังไม่ทราบทาง: ก่อนคัดกรองเสร็จ → แสดงขั้นกลางเป็นตัวแทนไว้ก่อน; เคสเก่าที่เลยขั้นคัดกรองไปแล้วแต่ไม่มีข้อมูลทาง
          (เช่น mock 1855/2568) → ตัดขั้นกลางออก เหลือขั้น "ลงนามสั่งบรรจุวาระ" ที่ทั้งสองทางใช้ร่วมกัน (2026-10-01 Task 159) */
       const pastScreening = ['PENDING_INVITE_72', 'IN_MEETING_72', 'RESOLVED_PENDING_72', 'PENDING_SIGN_RULING_72',
         'PENDING_AREA_NOTICE_72', 'DISPATCHING_NACC_72', 'PENDING_DISPATCH_GUILTY_72', 'CLOSED_72'].includes(s);
-      if (!pastScreening) steps.push(step('afterScreen', 'ดำเนินการตามผลคัดกรอง', 'กลุ่มงานกิจการฯ / คณะอนุกลั่นกรองฯ', []));
-      steps.push(step('signAgenda', 'ลงนามสั่งบรรจุวาระ', 'ประธานฯ', []));
+      if (!pastScreening) steps.push(step('afterScreen', '2.3–2.4 / ทำความเห็นเสนอ (ตามผลคัดกรอง)', 'กลุ่มงานกิจการฯ / คณะอนุกลั่นกรองฯ', []));
+      steps.push(step('signAgenda', '4.1 ลงนามบรรจุวาระ', 'ประธานฯ', []));
     }
   }
+  const guilty = kase.resolution72 === 'GUILTY_72';
   steps.push(
-    step('invite', 'บรรจุวาระ / เชิญประชุม', 'ฝ่ายเลขานุการฯ', ['PENDING_INVITE_72']),
-    step('meeting', 'ประชุม / ลงมติ', 'คณะกรรมการ ป.ป.ท.', ['IN_MEETING_72']),
-    step('draftRuling', rulingStepLabel72(kase, 'draft'), 'กลุ่มงานกิจการฯ', ['RESOLVED_PENDING_72']),
-    step('signRuling', rulingStepLabel72(kase, 'sign'), 'ประธานฯ', ['PENDING_SIGN_RULING_72']),
-    step('dispatch', 'แจ้งผล / ส่งดำเนินการ', 'เจ้าของสำนวน / กลุ่มงานกิจการฯ', ['PENDING_AREA_NOTICE_72', 'DISPATCHING_NACC_72', 'PENDING_DISPATCH_GUILTY_72'], {
+    step('invite', agendaLabel, 'ฝ่ายเลขานุการฯ', ['PENDING_INVITE_72']),
+    step('meeting', MEETING_STEP_LABEL, 'คณะกรรมการ ป.ป.ท.', ['IN_MEETING_72'], { role: MEETING_STEP_ROLE }),
+    step('draftRuling', (guilty ? '7 ' : '5.2 ') + rulingStepLabel72(kase, 'draft'), 'กลุ่มงานกิจการฯ', ['RESOLVED_PENDING_72'])
+  );
+  /* 18/12/2569 (รอบ 2): ประธานฯ ลงนามรายงานชี้มูลไม่มีใน Process Final หน้า 07 — ซ่อนด้วย SHOW_SIGN_RULING_STEP (โค้ดเดิมคงไว้) */
+  if (SHOW_SIGN_RULING_STEP) steps.push(step('signRuling', (guilty ? '7 ' : '5.2 ') + rulingStepLabel72(kase, 'sign'), 'ประธานฯ', ['PENDING_SIGN_RULING_72']));
+  steps.push(
+    step('dispatch', guilty ? '7 ส่งผู้รับผิดชอบสำนวน / กลุ่มงานบริหารติดตามคดี' : '5.6 แจ้งผลมติ / ส่งดำเนินการ', 'เจ้าของสำนวน / กลุ่มงานกิจการฯ', ['PENDING_AREA_NOTICE_72', 'DISPATCHING_NACC_72', 'PENDING_DISPATCH_GUILTY_72'], {
       warn: st => st === 'PENDING_AREA_NOTICE_72' ? 'แจ้งผลพื้นที่ (ไม่ชี้มูล)' : st === 'DISPATCHING_NACC_72' ? 'ส่ง ป.ป.ช.' : st === 'PENDING_DISPATCH_GUILTY_72' ? 'ส่งดำเนินคดี' : null,
       warnTone: 'info'
     }),
-    step('close', 'ปิดเรื่อง', '—', ['CLOSED_72'])
+    step('close', 'สิ้นสุด', '—', ['CLOSED_72'], { role: 'ผู้รับผิดชอบสำนวน' }) // 18/12/2569 (รอบ 2): เดิม 'ปิดเรื่อง'
   );
   return steps;
 }
@@ -5569,9 +5677,33 @@ if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
 
 const UPSTREAM_STEPPER_ST = ['DRAFT', 'PENDING_SECTION', 'PENDING_DIRECTOR', 'RETURNED',
   'PENDING_SECTION_72', 'PENDING_DIRECTOR_72', 'RETURNED_72']; // PENDING_DEPUTY(_72) เป็นขั้นแรกของ กจ.7 แล้ว (Task 190)
+/* 22/12/2569 (feedback IT 18/12 ใบบันทึก 07-26121801 ข้อ 1): แถบสถานะแสดง 8 กระบวนการหลักของระบบ ชื่อสั้นบรรทัดเดียว
+   ขั้นย่อย (1.1, 2.3 …) ยังแสดงในกล่อง "ขั้นตอนปัจจุบัน / ขั้นตอนถัดไป" · ไม่เปลี่ยนสถานะหรือลำดับขั้นของเคส */
+const MAIN_PROCESSES = [
+  { no: 1, label: 'รับและตรวจสอบรายงาน' }, { no: 2, label: 'กลั่นกรองสำนวน' }, { no: 3, label: 'พิจารณาบัตรสนเท่ห์' },
+  { no: 4, label: 'บรรจุวาระการประชุม' }, { no: 5, label: 'พิจารณาและจัดทำมติ' }, { no: 6, label: 'จัดทำคำสั่ง' },
+  { no: 7, label: 'จัดทำรายงานชี้มูล' }, { no: 8, label: 'ค้นหาและรายงาน' }
+];
+/* เลขกระบวนการหลักของขั้นย่อย: อ่านจากเลขหน้าชื่อขั้น ("2.3 …" → 2) · ขั้นที่ไม่มีเลขใช้ค่าตาม key */
+function mainProcessNo(st){
+  const m = /^\s*([1-8])(?:[.\s–-]|$)/.exec(String(st.label || ''));
+  if (m) return Number(m[1]);
+  return { secgen2: 1, urgentCertify: 1, urgentConfirm: 1, deputy: 1, affairsOpinion: 2, chairAssign: 2, assignSup: 1, supportSub: 1 }[st.key] || null;
+}
+function mainProcessBarHtml(path, current, closed, warnText){
+  const at = path.indexOf(current);
+  return `<div class="flow-stepper flow-stepper-main" role="list" aria-label="กระบวนการหลัก 8 กระบวนการ">` + MAIN_PROCESSES.map(p => {
+    const i = path.indexOf(p.no);
+    const active = !closed && p.no === current;
+    const cls = p.no === 8 ? 'support' : i < 0 ? 'na' : active ? 'active' + (warnText ? ' warn' : '') : (closed || i < at) ? 'done' : '';
+    const tip = p.no === 8 ? 'ใช้งานได้ทุกช่วงของกระบวนการ' : i < 0 ? 'เรื่องนี้ไม่ผ่านกระบวนการนี้' : active ? 'กำลังดำเนินการ' : (closed || i < at) ? 'ผ่านแล้ว' : 'รอดำเนินการ';
+    return `<div class="fstep ${cls}" role="listitem" title="${tip}"${active ? ' aria-current="step"' : ''}><div class="dot">${p.no}</div><div class="lbl">${p.label}</div></div>`;
+  }).join('') + `</div>`;
+}
+
 /* แถบสรุป "ขั้นตอนปัจจุบัน / ขั้นตอนถัดไป / ขั้นตอน n/N" เหนือ track ตามต้นแบบ ws-stagebar ของ ก4/ก5 — Task 180
    ข้อมูลมาจากชุดขั้นตอนเดิมของ stepper (ไม่เปลี่ยนลำดับขั้นหรือสถานะ) */
-function stageSummaryHtml(steps, idx, closedAll, warn){
+function stageSummaryHtml(steps, idx, closedAll, warn, mainNo){
   if (idx < 0 || !steps.length) return '';
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const cur = steps[idx], next = closedAll ? null : steps[idx + 1];
@@ -5579,9 +5711,9 @@ function stageSummaryHtml(steps, idx, closedAll, warn){
   return `<div class="a7-stage-summary">
     <div><small>ขั้นตอนปัจจุบัน</small><strong>${esc(closedAll ? 'ดำเนินการเสร็จสิ้น' : cur.label)}</strong>${warn ? `<small class="a7-stage-warn">${esc(warn)}</small>` : (cur.role ? `<small>ผู้รับผิดชอบ: ${esc(cur.role)}</small>` : '')}</div>
     <div class="a7-stage-next"><small>ขั้นตอนถัดไป</small><strong>${esc(next ? next.label : 'ไม่มีขั้นตอนถัดไป')}</strong></div>
-    <b>ขั้นตอน ${closedAll ? steps.length : idx + 1} / ${steps.length}</b>
+    <b>${mainNo ? `กระบวนการที่ ${mainNo} / ${MAIN_PROCESSES.length}` : `ขั้นตอน ${closedAll ? steps.length : idx + 1} / ${steps.length}`}</b>
   </div>
-  <div class="a7-stage-caption">แสดงลำดับการดำเนินงานของเรื่องนี้ <strong>ผ่านแล้ว ${done} ขั้น · รออีก ${steps.length - done} ขั้น</strong></div>`;
+  <div class="a7-stage-caption">${mainNo ? '<strong>8 กระบวนการหลัก</strong> · กระบวนการที่เรื่องนี้ไม่ผ่านแสดงเป็นสีจาง' : `แสดงลำดับการดำเนินงานของเรื่องนี้ <strong>ผ่านแล้ว ${done} ขั้น · รออีก ${steps.length - done} ขั้น</strong>`}</div>`;
 }
 
 function caseStepperHtml(kase){
@@ -5592,25 +5724,22 @@ function caseStepperHtml(kase){
   const hit = st => (st.match ? st.match(s) : st.st.includes(s));
   let idx = steps.findIndex(hit);
   if (idx < 0 && /^CLOSED/.test(String(s))) idx = steps.length - 1;
-  const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const closedAll = idx >= 0 && /^CLOSED/.test(String(s));
-  const html = stageSummaryHtml(steps.map(st => ({ label: st.label, role: st.role })), idx, closedAll,
-      idx >= 0 && steps[idx].warn ? steps[idx].warn(s) : null)
-    + `<div class="flow-stepper flow-stepper-case"${kase.trr_id ? ` data-trr="${esc(kase.trr_id)}"` : ''}>` + steps.map((st, i) => {
-    const warn = i === idx && st.warn ? st.warn(s) : null;
-    const closedNow = i === idx && /^CLOSED/.test(String(s));
-    const cls = (i < idx || closedNow) ? 'done' : (i === idx ? 'active' + (warn ? (st.warnTone === 'info' ? ' info' : ' warn') : '') : '');
-    const mark = (warn && st.warnTone !== 'info' && !closedNow && i === idx) ? '<i class="fa-solid fa-rotate-left"></i>' : (i + 1); // เลขขั้นทุกวง (ไม่ใช้เครื่องหมายถูก) ตาม ws-stage-node ของ ก4/ก5
-    const codes = st.st.map(k => STATUS_CODE[k]).filter(Boolean).join(',');
-    const now = i === idx && !closedNow ? `<div class="fnow">${warn ? esc(warn) : 'กำลังดำเนินการ'}</div>` : '';
-    return `<div class="fstep ${cls}" data-codes="${codes}">
-      <div class="dot">${mark}</div>
-      <div class="lbl">${esc(st.label)}</div>
-      <div class="frole">${esc(st.role)}</div>${now}
-    </div>`;
-  }).join('') + `</div>`;
-  if (typeof setTimeout !== 'undefined') setTimeout(annotateStepperDates, 0);
-  return html;
+  const warnText = idx >= 0 && steps[idx].warn ? steps[idx].warn(s) : null;
+  const ended0 = /^CLOSED/.test(String(s)) || s === 'UNDER_INVESTIGATION';
+  const path = [];
+  steps.forEach(st => { const n = mainProcessNo(st); if (n && !path.includes(n)) path.push(n); });
+  /* ยังไม่มีมติ → กระบวนการ 6 (ไต่สวนเบื้องต้น) หรือ 7 (ไต่สวนชี้มูล) ยังเป็นไปได้ จึงไม่แสดงเป็นสีจาง */
+  if (!isCase73(kase) && !ended0) {
+    if (isCase72(kase)) { if (!kase.resolution72 && !path.includes(7)) path.push(7); }
+    else if (orderStepLabel71(kase).includes('/') && !path.includes(6)) path.push(6);
+  }
+  path.sort((a, b) => a - b);
+  /* ขั้น "สิ้นสุด" ไม่มีเลขกระบวนการ → ถือว่าผ่านครบทุกกระบวนการในเส้นทาง */
+  const curNo = idx >= 0 ? mainProcessNo(steps[idx]) : null;
+  const ended = closedAll || (idx >= 0 && curNo === null);
+  return stageSummaryHtml(steps.map(st => ({ label: st.label, role: st.role })), idx, closedAll, warnText, curNo || path[path.length - 1])
+    + mainProcessBarHtml(path, curNo, ended, warnText && steps[idx].warnTone !== 'info' ? warnText : null);
 }
 
 /* รับได้ทั้ง object เคส (แถบตามเส้นทางจริง — ใช้ทุกหน้าตั้งแต่ 2026-10-01) และ status string (ชุดขั้นตายตัวแบบเดิม) */
@@ -5620,6 +5749,14 @@ function stepperHtml(statusKey, stepsArr, stepMap){
   stepMap = stepMap || STATUS_STEP;
   const cur = stepMap[statusKey] || 'report';
   const idx = stepsArr.findIndex(s => s.key === cur);
+  /* ขั้นที่มีเลขขั้นย่อยครบ (เช่น บัตรสนเท่ห์ 3.1 → 3.2 → 4.1) แสดงเป็น 8 กระบวนการหลักเหมือนหน้าสำนวน */
+  if (idx >= 0 && stepsArr.every(st => /^\d\.\d/.test(st.label) || st.key === 'end')) {
+    const path = [];
+    stepsArr.forEach(st => { const n = mainProcessNo(st); if (n && !path.includes(n)) path.push(n); });
+    const curNo = mainProcessNo(stepsArr[idx]);
+    return stageSummaryHtml(stepsArr.map(st => ({ label: st.label, role: st.ref || '' })), idx, curNo === null, null, curNo || path[path.length - 1])
+      + mainProcessBarHtml(path, curNo, curNo === null, null);
+  }
   return stageSummaryHtml(stepsArr.map(st => ({ label: st.label, role: st.ref || '' })), idx, false, null)
     + `<div class="flow-stepper">` + stepsArr.map((s,i) => {
     const cls = i < idx ? 'done' : (i === idx ? 'active' : '');
@@ -5634,11 +5771,13 @@ function stepperHtml(statusKey, stepsArr, stepMap){
 function typeBadge(c, force72){
   const is72 = force72 !== undefined ? force72 : isCase72(c);
   const is73 = isCase73(c);
+  /* 18/12/2569 (รอบ 2): ข้อความป้ายตามทางแยก "ประเภทเรื่อง ?" ใน Process Final หน้า 01 (ไต่สวนชี้มูล / ไต่สวนเบื้องต้น / อื่น ๆ)
+     เดิม 'เรื่องทั่วไป' / 'วินิจฉัยชี้มูล' — คลาสและค่าไม่เปลี่ยน */
   if (is73) {
-    return '<span class="meet-badge meet-type-general"><i class="fa-solid fa-scale-balanced me-1"></i>เรื่องทั่วไป</span>';
+    return '<span class="meet-badge meet-type-general"><i class="fa-solid fa-scale-balanced me-1"></i>เรื่องอื่น ๆ</span>';
   }
   if (is72) {
-    return '<span class="meet-badge meet-type-ruling"><i class="fa-solid fa-gavel me-1"></i>วินิจฉัยชี้มูล</span>';
+    return '<span class="meet-badge meet-type-ruling"><i class="fa-solid fa-gavel me-1"></i>ไต่สวนชี้มูล</span>';
   }
   return '<span class="meet-badge meet-type-inquiry"><i class="fa-solid fa-file-lines me-1"></i>ไต่สวนเบื้องต้น</span>';
 }
@@ -9747,9 +9886,9 @@ if (typeof localStorage !== 'undefined') {
   }
 
   global.ECMIS = {
-  caseFlowSteps, kpiCardHtml, setActiveKpi, resetCaseFlow, openResetCaseDialog, openSwitchLineDialog, isStaleAgendaLink,
+  caseFlowSteps, SHOW_DEPUTY_STEP, SHOW_SIGN_RULING_STEP, kpiCardHtml, setActiveKpi, resetCaseFlow, openResetCaseDialog, openSwitchLineDialog, isStaleAgendaLink,
   initAttachmentCard, refreshAttachmentCard,
-  ROLES, STATUS, STATUS_CODE, CODE_STATUS, STATUS_STEP, FLOW_STEPS, APPROVAL_CHAIN,
+  ROLES, STATUS, STATUS_CODE, CODE_STATUS, STATUS_STEP, FLOW_STEPS, MAIN_PROCESSES, mainProcessBarHtml, stageSummaryHtml, APPROVAL_CHAIN,
   buildChainOpinions, supabaseRowToCase, toBuddhistFakeIso, addDaysToDateStr, addYearsToDateStr,
   upcomingDeadlines, pageForCase,
   CASES, RETURN_REASONS, RESOLUTIONS, resolutionOf, isUrgentAgendaCase, urgentAgendaMemoHtml, caseNoListHtml, caseRefText, applyLiveCase, toBuddhistIsoDate, initMeetingDateInput, hasNoCaseNumber, noteCaseRefSource, caseByRef, M38_STATUS, m38Reports, m38Get, m38VisibleFor, m38PendingCount, m38Act, m38FeedbackText, m38Reset, trackSave, goAfterSaves, fetchCasesByNos, isBoardResolvedCase, caseSearchText, isCaseReadOnlyFor, enforceCaseReadOnly,
@@ -9799,3 +9938,5 @@ if (typeof localStorage !== 'undefined') {
 };
 
 })(window);
+/* ชุดที่ 2: ทำซ้ำหลังโหลดข้อมูลครบทุกแหล่ง */
+try{ set2Normalize(); }catch(e){}

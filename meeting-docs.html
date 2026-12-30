@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>จัดทำเอกสารการประชุม | E-CMIS</title>
+  <title>4.4 จัดทำหนังสือเชิญประชุม | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
   <style>
     .meet-confirmed{display:inline-flex;align-items:center;gap:.25rem;padding:.15rem .5rem;border-radius:999px;font-size:.68rem;font-weight:600;color:#1e6141;background:#dff0e7}
@@ -32,7 +32,7 @@
   <main class="app-main">
     <div class="page-head">
       <div>
-        <h1><i class="fa-solid fa-file-signature me-2"></i><span id="pageTitle">จัดทำเอกสารการประชุม</span></h1>
+        <h1><i class="fa-solid fa-file-signature me-2"></i><span id="pageTitle">4.4 จัดทำหนังสือเชิญประชุม</span></h1>
       </div>
       <div class="ms-auto text-end">
         <span class="flow-ref" id="itemCountLine"></span>
@@ -70,6 +70,20 @@
                 <input class="form-control" id="contactTel" placeholder="เช่น 0 2502 6670 ต่อ 4313"></div>
               <div class="col-md-6 d-none" id="deptRecipientCol"><label class="form-label">หน่วยงานที่เชิญชี้แจง (กอง/เขต)</label>
                 <input class="form-control" id="deptRecipient" placeholder="เช่น กองปราบปรามการทุจริตในภาครัฐ 1"></div>
+            </div>
+            <!-- 18/12/2569: ทางแยก "แจ้งผู้รับผิดชอบเพื่อชี้แจงคณะกรรมการ ?" ใช่ → 4.4.3 จัดทำหนังสือเวียน (ว) / ไม่ → ไป 5 (Process Final 17/12 หน้า 04) -->
+            <div class="border rounded-3 p-3 mb-3" style="background:#f8fafc">
+              <label class="form-label field-req fw-semibold mb-2">แจ้งผู้รับผิดชอบเพื่อชี้แจงคณะกรรมการ ?</label>
+              <div class="d-flex gap-4">
+                <div class="form-check mb-0"><input class="form-check-input" type="radio" name="explainToggle" id="explainNo" value="no" checked><label class="form-check-label" for="explainNo">ไม่ — ไป 5 พิจารณาและจัดทำมติ</label></div>
+                <div class="form-check mb-0"><input class="form-check-input" type="radio" name="explainToggle" id="explainYes" value="yes"><label class="form-check-label" for="explainYes">ใช่ — 4.4.3 จัดทำหนังสือเวียน (ว)</label></div>
+              </div>
+              <div id="explainBox" class="row g-2 mt-2 d-none">
+                <div class="col-md-6"><label class="form-label">เลขที่หนังสือเวียน (ว)</label>
+                  <input class="form-control" id="circularNo" placeholder="เช่น ปป 0004/ว 123"></div>
+                <div class="col-md-6"><label class="form-label">ผู้รับผิดชอบที่ชี้แจง (กอง/เขต)</label>
+                  <input class="form-control" id="explainRecipient" placeholder="เช่น กองปราบปรามการทุจริตในภาครัฐ 1"></div>
+              </div>
             </div>
             <div class="mb-3">
               <label class="form-label field-req">ชั้นความลับของหนังสือเชิญประชุม</label>
@@ -128,6 +142,7 @@
                 <button class="ws-doc-tab flex-shrink-0" data-doc="invite-board"><i class="fa-solid fa-users me-1"></i>เชิญประธาน/กรรมการ</button>
                 <button class="ws-doc-tab flex-shrink-0" data-doc="invite-pacc"><i class="fa-solid fa-building-columns me-1"></i>เชิญเลขาธิการ ป.ป.ช.</button>
                 <button class="ws-doc-tab flex-shrink-0" data-doc="invite-dept"><i class="fa-solid fa-user-tie me-1"></i>เชิญ ผอ.กอง/สำนัก</button>
+                <button class="ws-doc-tab flex-shrink-0 d-none" data-doc="circular" id="tabCircular"><i class="fa-solid fa-envelopes-bulk me-1"></i>4.4.3 หนังสือเวียน (ว)</button>
                 <button class="ws-doc-tab flex-shrink-0" data-doc="it-meeting"><i class="fa-solid fa-video me-1"></i>แจ้ง IT e-Meeting</button>
               </div>
 
@@ -204,7 +219,8 @@
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
@@ -262,7 +278,7 @@
       document.getElementById('docWorkspace').classList.add('d-none');
       document.getElementById('pageTitle').textContent = 'ไม่พบครั้งที่ประชุม';
     } else {
-      document.getElementById('pageTitle').textContent = `จัดทำเอกสารการประชุม — ครั้งที่ ${meeting.trc_name}`;
+      document.getElementById('pageTitle').textContent = `4.4 จัดทำหนังสือเชิญประชุม — ครั้งที่ ${meeting.trc_name}`;
       const items = AR.itemsOf(meeting.trc_id);
       document.getElementById('itemCountLine').textContent = `วันที่ ${ECMIS.thaiDate(meeting.trc_date)} · รวม ${items.length} วาระ`;
       document.getElementById('confirmedBadgeWrap').innerHTML = meeting.trc_confirmed
@@ -387,7 +403,8 @@
           .map(ref => (ECMIS.CASES || []).find(c => c.id === ref)).filter(Boolean);
         ECMIS.mountSarabanDocs({ host: document.getElementById('sarabanDocsHost'), kases: meetCases, sb: ECMIS.getSupabaseClient(),
           group: `meeting:${meeting.trc_name}`, readonly: !mayEdit, codes: ['4.4.1', '4.4.3'],
-          inputs: { inviteCircular: document.getElementById('inviteNo') } });
+          /* 18/12/2569: เลขหนังสือเวียน (ว) ลงช่องของตัวเอง (เดิมใส่ช่องเลขที่หนังสือเชิญประชุม inviteNo) */
+          inputs: { inviteCircular: document.getElementById('circularNo') } });
       }
       document.getElementById('inviteDate').value = meeting.trc_invite_date || '';
       document.getElementById('meetTime').value = meeting.trc_time || '';
@@ -416,6 +433,7 @@
         'invite-board': SEC_TITLE,
         'invite-pacc': 'กบค.กลุ่มงานบริหารคดีและบริหารทั่วไป ปฏิบัติราชการแทน เลขาธิการคณะกรรมการป้องกันและปราบปรามการทุจริตในภาครัฐ',
         'invite-dept': SEC_TITLE,
+        circular: SEC_TITLE,
         'it-meeting': SEC_TITLE
       };
       document.getElementById('signerName').value = meeting.trc_signer_name || SEC.name;
@@ -598,12 +616,18 @@
       <div class="doc-row" style="font-size:.85rem">โทร. ${M(contactTel, '0 2502 6670 ต่อ 4313', 'contactTel')}</div>`;
           ECMIS.paginateDoc(docPaperEl, { introBlock, flowBlocks, signBlock, runningHeaderHtml: runningHeader(subject) });
 
-        } else if (docTab === 'invite-dept') {
-          /* ปปท. แบบที่ 4 — บันทึกขอเรียนเชิญประชุม ผอ.กอง/สำนัก (ผู้ชี้แจงวาระในความรับผิดชอบ) */
-          const subject = `ขอเรียนเชิญประชุมคณะกรรมการ ป.ป.ท. ครั้งที่ ${M(meeting.trc_name)}`;
+        } else if (docTab === 'invite-dept' || docTab === 'circular') {
+          /* ปปท. แบบที่ 4 — บันทึกขอเรียนเชิญประชุม ผอ.กอง/สำนัก (ผู้ชี้แจงวาระในความรับผิดชอบ)
+             18/12/2569: แท็บ 4.4.3 หนังสือเวียน (ว) ใช้เอกสารแบบนี้เป็นฐาน เมื่อ "แจ้งผู้รับผิดชอบเพื่อชี้แจงคณะกรรมการ ? = ใช่" */
+          const isCircular = docTab === 'circular';
+          const circularNo = (document.getElementById('circularNo') || {}).value || '';
+          const explainTo = ((document.getElementById('explainRecipient') || {}).value || '').trim() || deptRecipient;
+          const subject = isCircular
+            ? `แจ้งผู้รับผิดชอบเพื่อชี้แจงคณะกรรมการ ป.ป.ท. ครั้งที่ ${M(meeting.trc_name)} (หนังสือเวียน ${M(circularNo, 'ว ......', 'circularNo')})`
+            : `ขอเรียนเชิญประชุมคณะกรรมการ ป.ป.ท. ครั้งที่ ${M(meeting.trc_name)}`;
           const introBlock = `
       ${memoHead('กองบริหารคดี กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ', subject)}
-      <div class="doc-memo-hdr" style="margin-top:6px"><span class="doc-memo-lbl">เรียน</span> ผู้อำนวยการกอง/เขต ${M(deptRecipient, '............................', 'deptRecipient')}</div>`;
+      <div class="doc-memo-hdr" style="margin-top:6px"><span class="doc-memo-lbl">เรียน</span> ผู้อำนวยการกอง/เขต ${M(isCircular ? explainTo : deptRecipient, '............................', isCircular ? 'explainRecipient' : 'deptRecipient')}</div>`;
           const flowBlocks = [
             `<div class="doc-indent" style="margin-top:10px">${openLine}</div>`,
             `<div class="doc-indent" style="margin-top:8px">
@@ -648,6 +672,17 @@
       }
 
       document.getElementById('deptRecipientCol').classList.toggle('d-none', docTab !== 'invite-dept');
+      /* 18/12/2569: ทางแยกแจ้งผู้รับผิดชอบชี้แจง — ใช่ แสดงช่องหนังสือเวียน (ว) และแท็บ 4.4.3 */
+      function explainYes() { return !!document.getElementById('explainYes')?.checked; }
+      function applyExplain() {
+        document.getElementById('explainBox').classList.toggle('d-none', !explainYes());
+        document.getElementById('tabCircular').classList.toggle('d-none', !explainYes());
+        if (!explainYes() && docTab === 'circular') document.querySelector('#docTabs [data-doc="agenda"]').click();
+      }
+      document.querySelectorAll('[name="explainToggle"]').forEach(r => r.addEventListener('change', () => { applyExplain(); renderDoc(); }));
+      ['circularNo', 'explainRecipient'].forEach(id => document.getElementById(id)?.addEventListener('input', renderDoc));
+      if (document.getElementById('circularNo').value) { document.getElementById('explainYes').checked = true; }
+      applyExplain();
       document.querySelectorAll('#docTabs [data-doc]').forEach(b => b.addEventListener('click', () => {
         document.querySelectorAll('#docTabs .ws-doc-tab').forEach(x => x.classList.remove('active'));
         b.classList.add('active'); docTab = b.dataset.doc;

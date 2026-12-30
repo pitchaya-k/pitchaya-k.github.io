@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ฟอร์มคัดกรองสำนวน | E-CMIS</title>
+  <title>2.1 ลงรับและคัดกรองสำนวน | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -14,7 +14,7 @@
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
   <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <link href="assets/ecmis-livedoc.css?v=20261122-livedoc2" rel="stylesheet">
   <style>
     .kv .k { color: var(--ecmis-muted); font-weight: 600; }
@@ -29,10 +29,10 @@
     <div class="page-head">
       <div>
         <div class="mb-1"></div>
-        <h1><i class="fa-solid fa-scale-unbalanced me-2" style="color:#0F2A62"></i>ฟอร์มคัดกรองสำนวน</h1>
+        <h1><i class="fa-solid fa-scale-unbalanced me-2" style="color:#0F2A62"></i>2.1 ลงรับและคัดกรองสำนวน</h1>
       </div>
       <div class="ms-auto text-end">
-        <span class="flow-ref"><strong>ด่านประธานฯ ลงรับและคัดกรองสำนวน (7.2)</strong></span>
+        <span class="flow-ref"><strong>2 กลั่นกรองสำนวนซับซ้อนยุ่งยาก — ประธานกรรมการ ป.ป.ท.</strong></span>
         <div class="mt-1" id="stBadge"></div>
       </div>
     </div>
@@ -73,15 +73,15 @@
           <div class="ws-card mb-3" id="formCard">
             <div class="card-header"><i class="fa-solid fa-pen-nib"></i> ความเห็นของผู้พิจารณาชั้นนี้ (ประธานกรรมการ ป.ป.ท.)</div>
             <div class="card-body">
-              <label class="form-label field-req">สำนวนนี้เป็นเรื่องยุ่งยากซับซ้อนหรือไม่? <small class="text-muted fw-normal">(ดุลพินิจประธานฯ)</small></label>
+              <label class="form-label field-req">ซับซ้อนยุ่งยาก ? <small class="text-muted fw-normal">(ดุลพินิจประธานฯ)</small></label>
               <div class="d-flex gap-3 flex-wrap mb-2">
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="g1" id="g1no" value="no" checked>
-                  <label class="form-check-label" for="g1no">ไม่ซับซ้อน — ลงนามมอบหมายกลุ่มงานกิจการฯ ทำความเห็นเสนอ</label>
+                  <label class="form-check-label" for="g1no">ไม่ยุ่งยาก — ส่งกองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ) ทำความเห็นเสนอ</label>
                 </div>
                 <div class="form-check">
                   <input class="form-check-input" type="radio" name="g1" id="g1yes" value="yes">
-                  <label class="form-check-label" for="g1yes">ซับซ้อน — ลงนามสั่งส่งคณะอนุกรรมการกลั่นกรองฯ</label>
+                  <label class="form-check-label" for="g1yes">ยุ่งยาก — ส่ง 2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8</label>
                 </div>
               </div>
               <div class="small text-muted mb-2" style="font-size:.76rem">
@@ -181,7 +181,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="../shared-assets/handoff.js"></script>
   <script src="../shared-assets/junctions.js"></script>
@@ -275,7 +276,7 @@
           <div class="doc-indent" style="${DOC_P}">${intro}</div>
           <div class="doc-indent" style="${DOC_P}">ประธานกรรมการ ป.ป.ท. ได้คัดกรองสำนวนแล้ว เห็นว่าเป็นเรื่องสำคัญหรือมีความซับซ้อน
             ${M(f.reason, '……………………………………', 'complexReason')} ${f.opinion ? ' ทั้งนี้ ' + M(f.opinion, '', 'caOpinion') : ''}</div>
-          <div class="doc-indent" style="${DOC_P}">จึงมอบหมายให้กองบริหารคดีส่งสำนวนดังกล่าวเข้าสู่การพิจารณาของคณะอนุกรรมการกลั่นกรองเรื่องไต่สวนข้อเท็จจริง คณะที่ ๑ – ๘
+          <div class="doc-indent" style="${DOC_P}">จึงมอบหมายให้กองบริหารคดีส่งสำนวนดังกล่าวเข้าสู่การพิจารณาของคณะอนุกรรมการกลั่นกรองฯ ชุดที่ ๑ – ๘
             ตามหลักเกณฑ์การกระจายสำนวน เพื่อกลั่นกรองและเสนอความเห็นต่อคณะกรรมการ ป.ป.ท. ต่อไป (มาตรา ๒๔ วรรคสาม)</div>
           ${sign}`;
       }

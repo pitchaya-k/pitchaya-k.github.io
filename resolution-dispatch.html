@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ส่งบันทึกข้อความแจ้งมติ / แจ้งผลมติ | E-CMIS</title>
+  <link rel="icon" type="image/png" href="assets/pacc_logo.png">
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/ecmis-app.css" rel="stylesheet">
+  <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
+  <style>
+    /* ชุดที่ 2 (14/12/2569): หน้าจอใหม่สำหรับขั้น 5.5 ส่งบันทึกข้อความแจ้งมติ และ 5.6 แจ้งผลมติ */
+    .rd-kpi { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+    .rd-kpi button { text-align: left; border: 1px solid var(--ws-border, #dfe4ea); border-radius: .6rem; background: #fff; padding: .7rem .9rem; }
+    .rd-kpi button.is-on { background: #0a2647; color: #fff; border-color: #0a2647; }
+    .rd-kpi button.is-on .l { color: #dbe4f0; }
+    .rd-kpi .n { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+    .rd-kpi .l { font-size: .82rem; color: #5b6470; }
+    .rd-tabs .nav-link { font-weight: 600; color: #687789; }
+    .rd-tabs .nav-link.active { color: #082b50; }
+    .rd-table td { vertical-align: middle; }
+    .rd-table .btn, .rd-pill { white-space: nowrap; }
+    .rd-table tr.is-sel td { background: #eef4fb; }
+    .rd-no { font-family: ui-monospace, Consolas, monospace; font-weight: 700; white-space: nowrap; }
+    .rd-pill { display: inline-block; border-radius: 999px; padding: .1rem .6rem; font-size: .78rem; font-weight: 600; }
+    .rd-pill.wait { background: #fff4d6; color: #8a5a00; }
+    .rd-pill.no { background: #e6f0ff; color: #1d4ed8; }
+    .rd-pill.sent { background: #dcfce7; color: #166534; }
+    .rd-pill.type { background: #f1f5f9; color: #334155; }
+    .rd-doc { background: #fff; border: 1px solid #dfe4ea; box-shadow: 0 2px 8px rgba(15, 42, 98, .08); padding: 28px 34px; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 15px; line-height: 1.55; min-height: 520px; }
+    .rd-doc .sec { color: #c00; text-align: center; font-weight: 700; }
+    .rd-doc h6 { text-align: center; font-weight: 700; font-size: 18px; margin: 6px 0 12px; }
+    .rd-doc .ln { border-bottom: 1px dotted #9aa5b1; padding: 2px 0; }
+    .rd-doc .hl { background: #e9f7ec; padding: 0 3px; }
+    .rd-steps { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .rd-steps .s { flex: 1; min-width: 150px; border: 1px solid #dfe4ea; border-radius: .5rem; padding: .45rem .6rem; font-size: .8rem; background: #fff; }
+    .rd-steps .s.done { border-color: #16a34a; background: #f0fdf4; }
+    .rd-steps .s.now { border-color: #d0a830; background: #fffbeb; }
+    .rd-steps .s b { display: block; font-size: .85rem; }
+  </style>
+</head>
+
+<body class="ws-std">
+
+  <main class="app-main">
+
+    <div class="page-head d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+      <div>
+        <div class="small text-muted">พิจารณาและจัดทำมติคณะกรรมการ ป.ป.ท. / กระบวนการที่ 5 ขั้น 5.5–5.6</div>
+        <h1><i class="fa-solid fa-paper-plane me-2" style="color:#0F2A62"></i><span>ส่งบันทึกข้อความแจ้งมติ / แจ้งผลมติ</span></h1>
+      </div>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <span class="flow-ref">รับต่อจากขั้นคัดแยกผลมติ (5.4) · บันทึกข้อความใช้เลขกอง ปป0004 จากแฟ้มทะเบียนส่ง (ลับ) ของกองบริหารคดี</span>
+      </div>
+    </div>
+
+    <div class="rd-kpi mb-3" id="kpi"></div>
+
+    <div class="card card-ecmis mb-3">
+      <div class="card-header d-flex align-items-center flex-wrap gap-2">
+        <ul class="nav nav-tabs card-header-tabs rd-tabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" type="button" data-tab="memo">5.5 ส่งบันทึกข้อความแจ้งมติ <span class="badge bg-secondary" id="cntMemo">0</span></button></li>
+          <li class="nav-item"><button class="nav-link" type="button" data-tab="notify">5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน <span class="badge bg-secondary" id="cntNotify">0</span></button></li>
+        </ul>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-md-5">
+            <label class="form-label small mb-1" for="q">ค้นหา</label>
+            <input class="form-control form-control-sm" id="q" placeholder="เลขสำนวน, เรื่องกล่าวหา, หน่วยงานปลายทาง หรือเลขหนังสือ">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small mb-1" for="fType">ประเภทมติ</label>
+            <select class="form-select form-select-sm" id="fType"><option value="">ทั้งหมด</option></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small mb-1" for="fSt">สถานะ</label>
+            <select class="form-select form-select-sm" id="fSt"><option value="">ทั้งหมด</option></select>
+          </div>
+          <div class="col-md-2 text-end">
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClear"><i class="fa-solid fa-rotate-left me-1"></i>ล้างตัวกรอง</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm rd-table">
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-ecmis mb-4" id="detailCard">
+      <div class="card-header d-flex align-items-center gap-2">
+        <strong id="dTitle">รายละเอียด</strong>
+        <span class="ms-auto small text-muted" id="dSub"></span>
+      </div>
+      <div class="card-body">
+        <div class="rd-steps mb-3" id="dSteps"></div>
+        <div class="row g-3">
+          <div class="col-lg-6" id="dForm"></div>
+          <div class="col-lg-6"><div class="rd-doc" id="dDoc"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery.min.js"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script src="assets/vendor/supabase/supabase.js"></script>
+  <script src="assets/ecmis-localdb.js"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+  <script src="assets/set2-patch.js"></script>
+  <script>
+    ECMIS.renderShell('resolution-dispatch.html');
+
+    /* ปลายทางตามประเภทมติ (หัวข้อ 2.1.5.5 ชุดที่ 2) */
+    const DEST = {
+      'มติบัตรสนเท่ห์': 'ศูนย์รับเรื่องร้องเรียน (ศรร.)',
+      'มติคุ้มครองพยาน': 'กลุ่มงานอำนวยการด้านคุ้มครองพยาน',
+      'มติความเห็นอัยการ': 'กองกฎหมาย',
+      'คำขอเปิดเผยข้อมูล': 'กองกฎหมาย',
+      'คดีปกครอง': 'กองกฎหมาย',
+      'รายงานผลการดำเนินการทางวินัย': 'กลุ่มงานบริหารติดตามคดี (ติดตามผลทางวินัย)',
+      /* 18/12/2569: Process Final 17/12 หน้า 05 — ประเภทมติอื่น ๆ กลุ่มที่ 5 → ส่งคืนผู้รับผิดชอบสำนวน */
+      'มติกันบุคคลเป็นพยาน': 'ส่งคืนผู้รับผิดชอบสำนวน',
+      'มติขยายระยะเวลา': 'ส่งคืนผู้รับผิดชอบสำนวน',
+      'มติแยก–รวมสำนวน': 'ส่งคืนผู้รับผิดชอบสำนวน',
+      'มติอื่น ๆ': 'ส่งคืนผู้รับผิดชอบสำนวน'
+    };
+    const MEMO = [
+      { id: '3016/2569', type: 'มติบัตรสนเท่ห์', subj: 'บัตรสนเท่ห์กล่าวหาเจ้าหน้าที่ที่ว่าการอำเภอแห่งหนึ่ง เรียกรับเงินเพื่อออกใบอนุญาต', meet: '38/2569', agenda: '5.3', st: 'wait', no: '' },
+      { id: '1355/2566', type: 'มติคุ้มครองพยาน', subj: 'ขอให้คุ้มครองพยานในคดีไต่สวนกรณีจัดซื้อจัดจ้างโครงการก่อสร้างถนน', meet: '38/2569', agenda: '5.6', st: 'no', no: '' },
+      { id: '2007/2569', type: 'มติความเห็นอัยการ', subj: 'ความเห็นพนักงานอัยการกรณีส่งสำนวนคดีอาญาเจ้าหน้าที่องค์การบริหารส่วนตำบล', meet: '37/2569', agenda: '5.2', st: 'sent', no: 'ปป0004/1532', date: '9 ธันวาคม 2569' },
+      { id: '1119/2565', type: 'รายงานผลการดำเนินการทางวินัย', subj: 'รายงานผลการลงโทษทางวินัยเจ้าหน้าที่สำนักงานที่ดินจังหวัด', meet: '37/2569', agenda: '5.8', st: 'sent', no: 'ปป0004/1528', date: '8 ธันวาคม 2569' },
+      { id: '3021/2569', type: 'คำขอเปิดเผยข้อมูล', subj: 'คำขอเปิดเผยข้อมูลรายงานการไต่สวนของผู้ถูกกล่าวหา', meet: '38/2569', agenda: '5.9', st: 'wait', no: '' },
+      { id: '9852/2569', type: 'มติขยายระยะเวลา', subj: 'ขอขยายระยะเวลาการไต่สวนข้อเท็จจริงกรณีจัดซื้อวัสดุการแพทย์ของโรงพยาบาลส่งเสริมสุขภาพตำบล', meet: '38/2569', agenda: '5.10', st: 'wait', no: '' }
+    ];
+    const NOTIFY = [
+      /* 18/12/2569: grp = ประเภทมติ (เบื้องต้น / ชี้มูล) ตาม Process Final หน้า 05 + เพิ่ม "ส่งหน่วยงานต้นสังกัด" ทั้ง 2 กลุ่ม */
+      { id: '9845/2569', grp: 'เบื้องต้น', type: 'ไต่สวนเพิ่มเติม', subj: 'รายงานการไต่สวนข้อเท็จจริงกรณีเจ้าหน้าที่สำนักงานสาธารณสุขจังหวัดเรียกรับเงิน', owner: 'นายสมชาย ใจดี', org: 'สำนักงาน ป.ป.ท. เขต 2', ref: 'ปป0004/1541', st: 'wait' },
+      { id: '9837/2569', grp: 'เบื้องต้น', type: 'ไม่รับไว้ไต่สวน', subj: 'กล่าวหาเจ้าหน้าที่กรมสรรพสามิตพื้นที่แห่งหนึ่ง เรียกรับเงินจากผู้ประกอบการ', owner: 'นางสาวกมลวรรณ ศรีสุข', org: 'กองปราบปรามการทุจริตภาครัฐ 1', ref: 'ปป0004/1536', st: 'sent' },
+      { id: '3022/2569', grp: 'เบื้องต้น', type: 'เก็บสำนวน', subj: 'ค่าตอบแทนล่วงเวลาของเจ้าหน้าที่หน่วยงานส่วนภูมิภาคเบิกจ่ายไม่เป็นไปตามระเบียบ', owner: 'นายธนพล รักษ์ไทย', org: 'สำนักงาน ป.ป.ท. เขต 4', ref: 'ปป0004/1543', st: 'wait' },
+      { id: '9849/2569', grp: 'ชี้มูล', type: 'ส่ง ป.ป.ช.', subj: 'รายงานผลการไต่สวนกรณีผู้บริหารท้องถิ่นทุจริตโครงการจัดซื้อครุภัณฑ์', owner: 'นายวีระ มั่นคง', org: 'สำนักงาน ป.ป.ท. เขต 6', ref: 'ปป0004/1544', st: 'wait' },
+      { id: '9825/2569', grp: 'ชี้มูล', type: 'ข้อกล่าวหาตกไป', subj: 'กล่าวหาเจ้าหน้าที่สำนักงานที่ดินออกโฉนดที่ดินทับที่สาธารณประโยชน์', owner: 'นางสุภาพร ทองดี', org: 'สำนักงาน ป.ป.ท. เขต 1', ref: 'ปป0004/1530', st: 'sent' },
+      { id: '9856/2569', grp: 'เบื้องต้น', type: 'ส่งหน่วยงานต้นสังกัด', subj: 'กล่าวหาเจ้าหน้าที่เทศบาลเมืองละเลยการตรวจรับงานจ้างซ่อมแซมถนน', owner: 'นายปกรณ์ ศักดิ์ดี', org: 'สำนักงาน ป.ป.ท. เขต 3', ref: 'ปป0004/1546', st: 'wait' },
+      { id: '9858/2569', grp: 'ชี้มูล', type: 'ส่งหน่วยงานต้นสังกัด', subj: 'รายงานการไต่สวนกรณีเจ้าหน้าที่การเงินโรงเรียนเบียดบังเงินอาหารกลางวัน', owner: 'นางสาวอรุณี แก้วใส', org: 'กองปราบปรามการทุจริตในภาครัฐ 3', ref: 'ปป0004/1547', st: 'wait' }
+    ];
+    const ST = { wait: ['wait', 'รอจัดทำบันทึกข้อความ'], no: ['no', 'รอเลขหนังสือ ปป0004'], sent: ['sent', 'ส่งแล้ว'] };
+    const STN = { wait: ['wait', 'รอแจ้งผลมติ'], sent: ['sent', 'แจ้งผลแล้ว'] };
+    let tab = 'memo', sel = 0, kpiF = '';
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+    function kpis() {
+      const k = [
+        { id: '', n: MEMO.length + NOTIFY.length, l: 'รายการทั้งหมด' },
+        { id: 'wait', n: MEMO.filter(r => r.st === 'wait').length, l: 'รอจัดทำบันทึกข้อความ' },
+        { id: 'no', n: MEMO.filter(r => r.st === 'no').length, l: 'รอเลขหนังสือ ปป0004' },
+        { id: 'nwait', n: NOTIFY.filter(r => r.st === 'wait').length, l: 'รอแจ้งผลมติ' },
+        { id: 'done', n: MEMO.filter(r => r.st === 'sent').length + NOTIFY.filter(r => r.st === 'sent').length, l: 'ส่งแล้ว / แจ้งผลแล้ว' }
+      ];
+      document.getElementById('kpi').innerHTML = k.map(x => `<button type="button" class="${kpiF === x.id ? 'is-on' : ''}" data-kpi="${x.id}"><div class="n">${x.n}</div><div class="l">${x.l}</div></button>`).join('');
+    }
+
+    function rows() { return tab === 'memo' ? MEMO : NOTIFY; }
+
+    function render() {
+      kpis();
+      document.getElementById('cntMemo').textContent = MEMO.length;
+      document.getElementById('cntNotify').textContent = NOTIFY.length;
+      const fType = document.getElementById('fType'), fSt = document.getElementById('fSt');
+      const types = [...new Set(rows().map(r => r.type))];
+      if (fType.dataset.tab !== tab) {
+        fType.innerHTML = '<option value="">ทั้งหมด</option>' + types.map(t => `<option>${esc(t)}</option>`).join('');
+        const sm = tab === 'memo' ? ST : STN;
+        fSt.innerHTML = '<option value="">ทั้งหมด</option>' + Object.entries(sm).map(([k, v]) => `<option value="${k}">${v[1]}</option>`).join('');
+        fType.dataset.tab = tab;
+      }
+      const q = document.getElementById('q').value.trim();
+      const list = rows().filter(r => (!q || JSON.stringify(r).includes(q)) && (!fType.value || r.type === fType.value) && (!fSt.value || r.st === fSt.value));
+      if (tab === 'memo') {
+        document.getElementById('thead').innerHTML = '<tr><th>เลขสำนวน</th><th>ประเภทมติ</th><th>เรื่องกล่าวหา</th><th>ครั้งที่ประชุม / วาระ</th><th>หน่วยงานปลายทาง</th><th>เลขหนังสือ</th><th>สถานะ</th><th class="text-end">ดำเนินการ</th></tr>';
+        document.getElementById('tbody').innerHTML = list.map((r) => {
+          const i = MEMO.indexOf(r);
+          return `<tr class="${i === sel ? 'is-sel' : ''}"><td class="fw-semibold">${r.id}</td><td><span class="rd-pill type">${esc(r.type)}</span></td><td class="small">${esc(r.subj)}</td><td class="small">${r.meet} / ${r.agenda}</td><td class="small">${esc(DEST[r.type])}</td><td class="rd-no small">${r.no || '—'}</td><td><span class="rd-pill ${ST[r.st][0]}">${ST[r.st][1]}</span></td><td class="text-end"><button class="btn btn-sm btn-navy" data-sel="${i}"><i class="fa-solid fa-pen-to-square me-1"></i>${r.st === 'sent' ? 'ดูรายการ' : 'ดำเนินการ'}</button></td></tr>`;
+        }).join('');
+      } else {
+        document.getElementById('thead').innerHTML = '<tr><th>เลขสำนวน</th><th>ประเภทมติ / ผลมติ</th><th>เรื่องกล่าวหา</th><th>ผู้รับผิดชอบสำนวน</th><th>หนังสือส่งมติ (อ้างอิง)</th><th>สถานะ</th><th class="text-end">ดำเนินการ</th></tr>';
+        document.getElementById('tbody').innerHTML = list.map((r) => {
+          const i = NOTIFY.indexOf(r);
+          return `<tr class="${i === sel ? 'is-sel' : ''}"><td class="fw-semibold">${r.id}</td><td><div class="small text-muted">${esc(r.grp || '')}</div><span class="rd-pill type">${esc(r.type)}</span></td><td class="small">${esc(r.subj)}</td><td class="small">${esc(r.owner)}<div class="text-muted">${esc(r.org)}</div></td><td class="rd-no small">${r.ref}</td><td><span class="rd-pill ${STN[r.st][0]}">${STN[r.st][1]}</span></td><td class="text-end"><button class="btn btn-sm btn-navy" data-sel="${i}"><i class="fa-solid fa-bell me-1"></i>${r.st === 'sent' ? 'ดูรายการ' : 'แจ้งผลมติ'}</button></td></tr>`;
+        }).join('');
+      }
+      detail();
+    }
+
+    function detail() {
+      const r = rows()[sel] || rows()[0];
+      if (!r) return;
+      if (tab === 'memo') {
+        const dest = DEST[r.type];
+        document.getElementById('dTitle').textContent = 'ส่งบันทึกข้อความแจ้งมติ — สำนวน ' + r.id;
+        document.getElementById('dSub').textContent = 'ผู้ปฏิบัติ: กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ'; // 18/12/2569 (รอบ 2): เลนตาม Process Final หน้า 05 — เดิม กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)
+        const s = r.st === 'wait' ? 0 : r.st === 'no' ? 1 : 3;
+        document.getElementById('dSteps').innerHTML = ['จัดทำบันทึกข้อความแจ้งมติ', 'ขอเลขกอง ปป0004 (ทะเบียนส่ง (ลับ) กบค.)', 'ผอ.กบค. ลงนาม (e-signature)', 'ส่งหน่วยงานปลายทางผ่านระบบงานสารบรรณ']
+          .map((t, i) => `<div class="s ${i < s ? 'done' : i === s ? 'now' : ''}"><b>ขั้นที่ ${i + 1}</b>${t}</div>`).join('');
+        document.getElementById('dForm').innerHTML = `
+          <div class="mb-2"><label class="form-label small mb-1">ประเภทมติ</label><input class="form-control form-control-sm" value="${esc(r.type)}" readonly></div>
+          <div class="mb-2"><label class="form-label small mb-1 field-req">เรียน (หน่วยงานปลายทาง)</label>
+            <select class="form-select form-select-sm">${[...new Set(Object.values(DEST))].map(d => `<option ${d === dest ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select>
+            <div class="form-text">ระบบเลือกให้ตามประเภทมติ แก้ไขได้</div></div>
+          <div class="row g-2 mb-2">
+            <div class="col-7"><label class="form-label small mb-1">เลขที่หนังสือ</label>
+              <div class="input-group input-group-sm"><input class="form-control rd-no" value="${r.no || ''}" placeholder="ออกเลขเมื่อ ผอ.กบค. ลงนาม" readonly><button class="btn btn-outline-secondary" type="button"><i class="fa-solid fa-hashtag me-1"></i>ขอเลข ปป0004</button></div></div>
+            <div class="col-5"><label class="form-label small mb-1">ลงวันที่</label><input class="form-control form-control-sm" value="${r.date || '—'}" readonly></div>
+          </div>
+          <div class="mb-2"><label class="form-label small mb-1 field-req">เรื่อง</label><input class="form-control form-control-sm" value="แจ้งมติคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${r.meet} (สำนวนเลขที่ ${r.id})"></div>
+          <div class="mb-2"><label class="form-label small mb-1 field-req">สาระสำคัญของมติ</label><textarea class="form-control form-control-sm" rows="3">คณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${r.meet} วาระที่ ${r.agenda} มีมติเรื่อง${esc(r.subj)} จึงขอส่งมติให้${esc(dest)}ดำเนินการต่อไป</textarea></div>
+          <div class="mb-3"><label class="form-label small mb-1">สิ่งที่ส่งมาด้วย</label>
+            <div class="small border rounded p-2"><i class="fa-solid fa-file-pdf text-danger me-1"></i>ใบมติคณะกรรมการ ป.ป.ท. (PDF ล็อกแล้ว)<br><i class="fa-solid fa-file-lines text-primary me-1"></i>สำเนารายงานการประชุมเฉพาะวาระ</div></div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-floppy-disk me-1"></i>บันทึกร่าง</button>
+            <button class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-signature me-1"></i>เสนอ ผอ.กบค. ลงนาม</button>
+            <button class="btn btn-sm btn-navy ms-auto"><i class="fa-solid fa-paper-plane me-1"></i>ส่งบันทึกข้อความ</button>
+          </div>`;
+        document.getElementById('dDoc').innerHTML = `
+          <div class="sec">ลับ</div><h6>บันทึกข้อความ</h6>
+          <div class="ln"><b>ส่วนราชการ</b> กองบริหารคดี สำนักงาน ป.ป.ท. โทร. ๐ ๒๕๐๒ ๖๖๗๐</div>
+          <div class="ln"><b>ที่</b> <span class="hl">${r.no || 'ปป0004/……'}</span> &nbsp; <b>วันที่</b> ${r.date || '……………………'}</div>
+          <div class="ln"><b>เรื่อง</b> แจ้งมติคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${r.meet}</div>
+          <p class="mt-2 mb-1"><b>เรียน</b> <span class="hl">${dest === 'ส่งคืนผู้รับผิดชอบสำนวน' ? 'ผู้รับผิดชอบสำนวน' : 'ผู้อำนวยการ' + esc(dest.replace(/ \(.*\)/, ''))}</span></p>
+          <p class="mb-1"><b>สิ่งที่ส่งมาด้วย</b> ใบมติคณะกรรมการ ป.ป.ท. จำนวน ๑ ฉบับ</p>
+          <p style="text-indent:2.5em" class="mb-1">ด้วยคณะกรรมการ ป.ป.ท. ในการประชุมครั้งที่ ${r.meet} วาระที่ ${r.agenda} ได้พิจารณาสำนวนเลขที่ ${r.id} เรื่อง <span class="hl">${esc(r.subj)}</span> และมีมติตามสิ่งที่ส่งมาด้วย</p>
+          <p style="text-indent:2.5em" class="mb-1">กองบริหารคดีจึงขอส่งมติดังกล่าวเพื่อให้${esc(dest)}ดำเนินการตามอำนาจหน้าที่ต่อไป</p>
+          <p style="text-indent:2.5em">จึงเรียนมาเพื่อโปรดทราบและดำเนินการต่อไป</p>
+          <div class="text-center mt-4">(ลงชื่อ) ……………………………<br>ผู้อำนวยการกองบริหารคดี</div>`;
+      } else {
+        document.getElementById('dTitle').textContent = 'แจ้งผลมติให้ผู้รับผิดชอบสำนวน — สำนวน ' + r.id;
+        document.getElementById('dSub').textContent = 'ผู้ปฏิบัติ: กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ'; // 18/12/2569 (รอบ 2): เลนตาม Process Final หน้า 05 — เดิม กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)
+        const s = r.st === 'wait' ? 1 : 4;
+        document.getElementById('dSteps').innerHTML = ['รับผลมติจากขั้นคัดแยกผลมติ (5.4)', 'บันทึกผลมติและข้อความแจ้ง', 'แจ้งผู้รับผิดชอบสำนวนในระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา', 'สิ้นสุด: ผู้รับผิดชอบสำนวนรับแจ้งผลมติ']
+          .map((t, i) => `<div class="s ${i < s ? 'done' : i === s ? 'now' : ''}"><b>ขั้นที่ ${i + 1}</b>${t}</div>`).join('');
+        document.getElementById('dForm').innerHTML = `
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label small mb-1">ประเภทมติ / ผลมติ</label><input class="form-control form-control-sm" value="${esc((r.grp ? r.grp + ' — ' : '') + r.type)}" readonly></div>
+            <div class="col-6"><label class="form-label small mb-1">5.3.1 หนังสือส่งมติถึงผู้รับผิดชอบสำนวน</label><input class="form-control form-control-sm rd-no" value="${r.ref}" readonly></div>
+          </div>
+          <div class="mb-2"><label class="form-label small mb-1 field-req">ผู้รับแจ้ง</label>
+            <div class="border rounded p-2 small"><div class="form-check"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">ผู้รับผิดชอบสำนวน: ${esc(r.owner)}</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" checked><label class="form-check-label">ผู้อำนวยการ${esc(r.org)}</label></div></div></div>
+          <div class="mb-2"><label class="form-label small mb-1 field-req">การดำเนินการต่อ</label>
+            <select class="form-select form-select-sm"><option>${r.type === 'ไต่สวนเพิ่มเติม' ? 'ไต่สวนเพิ่มเติมตามประเด็นที่คณะกรรมการ ป.ป.ท. กำหนด' : r.type === 'ส่ง ป.ป.ช.' ? 'ส่งเรื่องให้คณะกรรมการ ป.ป.ช.' : r.type === 'เก็บสำนวน' ? 'เก็บสำนวนและปิดเรื่องในระบบ' : r.type === 'ไม่รับไว้ไต่สวน' ? 'แจ้งผู้กล่าวหาและปิดเรื่อง' : r.type === 'ส่งหน่วยงานต้นสังกัด' ? 'ส่งเรื่องให้หน่วยงานต้นสังกัดดำเนินการตามอำนาจหน้าที่' : 'ยุติเรื่องและปิดสำนวน'}</option></select></div>
+          <div class="mb-3"><label class="form-label small mb-1 field-req">ข้อความแจ้ง</label><textarea class="form-control form-control-sm" rows="4">คณะกรรมการ ป.ป.ท. มีมติ "${esc(r.type)}" ในสำนวนเลขที่ ${r.id} ตามหนังสือส่งมติที่ ${r.ref} ขอให้ผู้รับผิดชอบสำนวนดำเนินการต่อในระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา</textarea></div>
+          <div class="d-flex gap-2"><button class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-floppy-disk me-1"></i>บันทึกร่าง</button>
+          <button class="btn btn-sm btn-navy ms-auto"><i class="fa-solid fa-bell me-1"></i>แจ้งผลมติ</button></div>`;
+        document.getElementById('dDoc').innerHTML = `
+          <h6>ตัวอย่างการแจ้งเตือนถึงผู้รับผิดชอบสำนวน</h6>
+          <div class="ln"><b>ถึง</b> ${esc(r.owner)} (${esc(r.org)})</div>
+          <div class="ln"><b>เรื่อง</b> แจ้งผลมติคณะกรรมการ ป.ป.ท. สำนวนเลขที่ ${r.id}</div>
+          <div class="ln"><b>ผลมติ</b> <span class="hl">${esc(r.type)}</span></div>
+          <div class="ln"><b>อ้างอิง</b> หนังสือส่งมติที่ ${r.ref}</div>
+          <p class="mt-3" style="text-indent:2.5em">คณะกรรมการ ป.ป.ท. ได้พิจารณาสำนวนเรื่อง${esc(r.subj)} และมีมติ "${esc(r.type)}" ระบบได้ส่งผลมติไปยังระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหาแล้ว ขอให้ดำเนินการต่อตามผลมติ</p>
+          <div class="small text-muted mt-4"><i class="fa-solid fa-circle-info me-1"></i>ช่องทางแจ้ง: การแจ้งเตือนในระบบ E-CMIS และส่งสถานะไปยังระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา</div>`;
+      }
+    }
+
+    document.querySelectorAll('.rd-tabs [data-tab]').forEach(b => b.addEventListener('click', () => {
+      tab = b.dataset.tab; sel = 0;
+      document.querySelectorAll('.rd-tabs [data-tab]').forEach(x => x.classList.toggle('active', x === b));
+      render();
+    }));
+    document.getElementById('tbody').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-sel]'); if (!b) return;
+      sel = +b.dataset.sel; render();
+      document.getElementById('detailCard').scrollIntoView({ behavior: 'smooth' });
+    });
+    document.getElementById('kpi').addEventListener('click', ev => {
+      const b = ev.target.closest('[data-kpi]'); if (!b) return;
+      kpiF = b.dataset.kpi;
+      if (kpiF === 'nwait') { tab = 'notify'; } else if (kpiF === 'wait' || kpiF === 'no') { tab = 'memo'; }
+      document.querySelectorAll('.rd-tabs [data-tab]').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+      document.getElementById('fSt').dataset.x = '';
+      render();
+      if (kpiF === 'wait' || kpiF === 'no') { document.getElementById('fSt').value = kpiF; render(); }
+      if (kpiF === 'nwait') { document.getElementById('fSt').value = 'wait'; render(); }
+    });
+    ['q', 'fType', 'fSt'].forEach(id => document.getElementById(id).addEventListener('input', render));
+    document.getElementById('btnClear').addEventListener('click', () => { ['q', 'fType', 'fSt'].forEach(id => { document.getElementById(id).value = ''; }); kpiF = ''; render(); });
+    render();
+  </script>
+</body>
+
+</html>

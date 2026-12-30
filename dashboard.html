@@ -13,7 +13,7 @@
     <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
     <link href="assets/ecmis-app.css" rel="stylesheet">
     <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
-    <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+    <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
     
     <style>
         /* ═══════════════════════════════════════════════════════════════
@@ -546,7 +546,7 @@
                         <span class="an-live-bdg">LIVE PULSE</span>
                     </div>
                     <div class="an-hdr-sub">
-                        กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ กองบริหารคดี สำนักงาน ป.ป.ท. (Executive Board Resolution Center)
+                        8.2 แสดงผลแดชบอร์ดและส่งออกข้อมูล — กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ กองบริหารคดี สำนักงาน ป.ป.ท. (Executive Board Resolution Center)
                     </div>
                 </div>
             </div>
@@ -628,7 +628,7 @@
                     <select class="form-select form-select-sm" id="filterSubcommittee" onchange="applyFilters()">
                         <option value="all" selected>ทั้งหมด</option>
                         <option value="board_main">คณะกรรมการ ป.ป.ท. ชุดใหญ่ (บอร์ดกลาง)</option>
-                        <option value="sub_support">คณะอนุกรรมการสนับสนุนเลขาธิการฯ</option>
+                        <!-- 18/12/2569: ตัด (อยู่กิจกรรมที่ 5) <option value="sub_support">คณะอนุกรรมการสนับสนุนเลขาธิการฯ</option> -->
                         <option value="sub_1">คณะอนุกรรมการกลั่นกรองฯ คณะที่ 1 (กทม. / ภาคกลาง 1)</option>
                         <option value="sub_2">คณะอนุกรรมการกลั่นกรองฯ คณะที่ 2 (ภาคกลาง 2 / ตะวันออก)</option>
                         <option value="sub_3">คณะอนุกรรมการกลั่นกรองฯ คณะที่ 3 (ภาคตะวันออกเฉียงเหนือ 1)</option>
@@ -660,9 +660,9 @@
             </div>
 
             <!-- Card 2: Preliminary (kc-teal) -->
-            <div class="wr-kpi kc-teal" onclick="DashboardExportService.showDrilldownModal({ month: currentFilter.month, categoryKey:'cat1', itemKey:'all', label:'รายงานการไต่สวนเบื้องต้น (รายงาน 213)', count: currentData.categories.cat1.total })">
+            <div class="wr-kpi kc-teal" onclick="DashboardExportService.showDrilldownModal({ month: currentFilter.month, categoryKey:'cat1', itemKey:'all', label:'รายงานการไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)', count: currentData.categories.cat1.total })">
                 <div class="wr-kpi-icon"><i class="fa-solid fa-file-shield"></i></div>
-                <div class="wr-kpi-label">ไต่สวนเบื้องต้น (รายงาน 213)</div>
+                <div class="wr-kpi-label">ไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)</div>
                 <div class="wr-kpi-value" id="kpiCat1Total">128</div>
                 <div class="wr-kpi-sub" id="kpiCat1Meta">รับไว้ 17 | ไม่รับ 72 | ส่ง ปปช. 34</div>
             </div>
@@ -801,7 +801,8 @@
     <!-- Core App & Model -->
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
     <script src="../cases.js"></script>
-    <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+    <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -903,7 +904,7 @@
                 title: 'รายงานสถิติมติคณะกรรมการ ป.ป.ท.',
                 subtitle: d.monthLabel,
                 meta: [['ปีงบประมาณ', 'พ.ศ. ' + currentFilter.year], ['คณะอนุกรรมการ', subName],
-                       ['แหล่งข้อมูล', live ? 'ข้อมูลจริงจากฐานข้อมูล E-CMIS (Supabase)' : 'ข้อมูลตัวอย่าง (เชื่อมฐานข้อมูลไม่ได้)'],
+                       ['แหล่งข้อมูล', live ? 'ข้อมูลจากฐานข้อมูล E-CMIS' /* 18/12/2569 (รอบ 2): เดิมมี '(Supabase)' */ : 'ข้อมูลตัวอย่าง (เชื่อมฐานข้อมูลไม่ได้)'],
                        ['วันเวลาที่ส่งออก', new Date().toLocaleString('th-TH')]],
                 sections, filename: 'รายงานสถิติมติคณะกรรมการ_ปปท_' + d.monthLabel, landscape: true
             };
@@ -923,7 +924,7 @@
             const live = DashboardAnalyticsService.isLive();
             const t = new Date().toLocaleTimeString('th-TH');
             const src = live
-                ? `<span class="badge bg-success ms-1"><i class="fa-solid fa-database me-1"></i>ข้อมูลจริง Supabase</span>`
+                ? `<span class="badge bg-success ms-1"><i class="fa-solid fa-database me-1"></i>ข้อมูลจากฐานข้อมูลระบบ</span>` /* 18/12/2569 (รอบ 2): เดิม 'ข้อมูลจริง Supabase' */
                 : `<span class="badge bg-warning text-dark ms-1"><i class="fa-solid fa-triangle-exclamation me-1"></i>ข้อมูลตัวอย่าง (เชื่อมฐานข้อมูลไม่ได้)</span>`;
             const err = errMsg ? `<span class="badge bg-danger ms-1" title="${errMsg}"><i class="fa-solid fa-plug-circle-xmark me-1"></i>อัปเดตไม่สำเร็จ ใช้ข้อมูลเดิม</span>` : '';
             el.innerHTML = `<i class="fa-solid fa-clock me-1"></i>อัปเดตล่าสุด: ${t} ${src}${err}
@@ -1002,7 +1003,7 @@
                 months: trend.map(t => t.shortLabel),
                 datasets: [
                     {
-                        label: 'ไต่สวนเบื้องต้น (213)',
+                        label: 'ไต่สวนเบื้องต้น (แบบ ปปท. ๒-๑๓)',
                         data: trend.map(t => t.cat1),
                         backgroundColor: '#1FB65E'
                     },

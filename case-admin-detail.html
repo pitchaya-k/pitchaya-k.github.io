@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รายละเอียดคดี | กองบริหารคดี | E-CMIS</title>
+  <title>2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ | E-CMIS</title>
   <link rel="icon" type="image/png" href="assets/pacc_logo.png">
   <link
     href="assets/vendor/fonts/fonts.css"
@@ -13,7 +13,7 @@
   <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
   <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
   <link href="assets/ecmis-app.css" rel="stylesheet">
-  <link href="assets/ecmis-ws-standard.css?v=215" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
   <style>
     .kv { display: grid; grid-template-columns: 150px 1fr; gap: .3rem .8rem; font-size: .86rem; }
     .kv dt { color: var(--ecmis-muted); font-weight: 600; }
@@ -33,7 +33,7 @@
       <div>
         <a href="case-admin-inbox.html" class="text-decoration-none small d-block mb-1"
           style="color:var(--ecmis-muted)"><i class="fa-solid fa-arrow-left me-1"></i>กลับรายการคดี</a>
-        <h1><i class="fa-solid fa-folder-open me-2" style="color:#0F2A62"></i><span id="pageTitle">รายละเอียดคดี</span></h1>
+        <h1><i class="fa-solid fa-folder-open me-2" style="color:#0F2A62"></i><span id="pageTitle">2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ</span></h1>
       </div>
       <div class="ms-auto"></div>
     </div>
@@ -56,7 +56,7 @@
 
       <!-- 2. ขั้นตอนด่านรับ -->
       <div class="card card-ecmis mb-3">
-        <div class="card-header"><i class="fa-solid fa-timeline text-primary"></i> <span class="fw-bold">ขั้นตอนด่านรับ (กลุ่มงานบริหารคดีและบริหารทั่วไป)</span></div>
+        <div class="card-header"><i class="fa-solid fa-timeline text-primary"></i> <span class="fw-bold">ขั้นตอน 2.3 รับเรื่องและจ่ายงาน (กองบริหารคดี กลุ่มงานบริหารคดีและบริหารทั่วไป)</span></div>
         <div class="card-body">
           <div class="mb-3" id="caStepper"></div>
           <div id="caStageNote" class="small text-muted mb-3"></div>
@@ -94,7 +94,8 @@
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/ecmis-app.js?v=20261122-flow2"></script>
+  <script src="assets/ecmis-app.js?v=20261222-main8"></script>
+<script src="assets/set2-patch.js"></script>
 <script src="../shared-assets/handoff.js"></script>
 <script src="../shared-assets/junctions.js"></script>
 <script src="assets/junction-bridge-a7.js?v=20261006-a7-g73-picks"></script>
@@ -132,7 +133,7 @@
 
     function renderDetail() {
       const k = kase;
-      document.getElementById('pageTitle').textContent = 'รายละเอียดคดี ' + ECMIS.caseNo(k);
+      document.getElementById('pageTitle').textContent = '2.3 รับเรื่องและจ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ · ' + ECMIS.caseNo(k);
       document.getElementById('headBadges').innerHTML = ECMIS.typeBadge(k) + ' ' + ECMIS.statusBadge(k.status) + ' ' + ECMIS.slaBadge(k);
 
       const accused = (k.accused || []).map(a => `${esc(a.name || '')}${a.pos ? ' — ' + esc(a.pos) : ''}`).join('<br>') || '—';
@@ -147,14 +148,14 @@
         <dt>เรื่องกล่าวหา</dt><dd>${esc(k.allegation || k.subject || '—')}</dd>
         <dt>เลขรับ / อ้างอิง</dt><dd>${esc(k.docRef || '—')}</dd>
         <dt>วันที่รับเรื่อง</dt><dd>${k.receivedDate ? ECMIS.thaiDate(k.receivedDate) : '—'}</dd>
-        <dt>คณะที่มอบหมาย</dt><dd>${teamTxt}</dd>`;
+        <dt>ชุดที่มอบหมาย</dt><dd>${teamTxt}</dd>`;
 
       // actions
       const stage = caseAdminStage(k);
       const acts = document.getElementById('headActions');
       if (stage === 'current') {
-        acts.innerHTML = `<button id="btnRoute" class="btn btn-navy btn-sm px-3"><i class="fa-solid fa-share-from-square me-1"></i>ส่งเข้าคณะอนุกลั่นกรองฯ</button>
-          <span class="small text-muted">— กระจายสำนวนเข้าคณะที่ ๑–๘ เพื่อพิจารณาให้ความเห็นก่อนบรรจุวาระ</span>`;
+        acts.innerHTML = `<button id="btnRoute" class="btn btn-navy btn-sm px-3"><i class="fa-solid fa-share-from-square me-1"></i>จ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ</button>
+          <span class="small text-muted">— จ่ายงานเข้าคณะอนุกรรมการกลั่นกรองฯ ชุดที่ ๑–๘ (2.4) เพื่อกลั่นกรองและเสนอมติก่อนบรรจุวาระ</span>`;
         document.getElementById('btnRoute').addEventListener('click', openRouteModal);
       } else if (ECMIS.caseAdminRouted(k)) {
         acts.innerHTML = `<a href="subcommittee-screening.html?case=${encodeURIComponent(k.id)}" class="btn btn-outline-secondary btn-sm px-3"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i>ดูความคืบหน้าที่คณะฯ</a>
@@ -168,7 +169,8 @@
       // stepper 4 ขั้น — ใช้ flow-stepper กลางของระบบ (เหมือน board-resolution.html/chairman-agenda.html)
       const steps = ECMIS.CASE_ADMIN_INTAKE;
       const lastIdx = steps.length - 1;
-      document.getElementById('caStepper').innerHTML = `<div class="flow-stepper">` + steps.map((s, i) => {
+      // 22/12/2569 (feedback IT 18/12 ข้อ 1): แสดง 8 กระบวนการหลักเหมือนหน้าอื่น · เรื่องที่ยังไม่เข้า กจ.7 ใช้แถบ 4 ขั้นเดิม
+      document.getElementById('caStepper').innerHTML = ECMIS.stepperHtml(k) || `<div class="flow-stepper">` + steps.map((s, i) => {
         let cls = '';
         if (stage === 'current') cls = i < lastIdx ? 'done' : 'active';
         else if (stage === 'done') cls = 'done';

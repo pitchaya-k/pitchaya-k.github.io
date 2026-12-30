@@ -1737,7 +1737,7 @@ async function trackStatus(){
         <p class="mb-1">${stepIcon(row.step_received, false)} รับเรื่องร้องเรียนแล้ว</p>
         <p class="mb-1">${stepIcon(row.step_assigned, !row.step_preliminary && row.step_assigned)} มอบหมายผู้รับผิดชอบสำนวนแล้ว</p>
         <p class="mb-1">${stepIcon(row.step_preliminary, row.step_preliminary && !row.step_ruling)} อยู่ระหว่างไต่สวนเบื้องต้น</p>
-        <p class="mb-1">${stepIcon(row.step_ruling, row.step_ruling)} ไต่สวนวินิจฉัยชี้มูล</p>
+        <p class="mb-1">${stepIcon(row.step_ruling, row.step_ruling)} ไต่สวนเพื่อวินิจฉัยชี้มูล</p>
       </div>
     `,
     confirmButtonColor: '#0b2e59',
