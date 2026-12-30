@@ -509,6 +509,8 @@ const TRANSITIONS = [
     note:'"จะสั่งให้ไต่สวนเพิ่มเติม หรือจะไต่สวนเองใหม่ทั้งหมดหรือบางส่วนก็ได้" — วนกลับเข้าสายอนุมัติใหม่ทั้งสาย (round72++)' },
   { from:'PENDING_SIGN_RULING_72', to:'PENDING_AREA_NOTICE_72', event:'SIGN_NO_MERIT_72', actor:'chairman',
     ref:'ข้อกล่าวหาไม่มีมูล · ม.32', guard:k => k.resolution72 === 'NO_MERIT_72' },
+  { from:'PENDING_SIGN_RULING_72', to:'PENDING_AREA_NOTICE_72', event:'SIGN_TO_AGENCY_72', actor:'chairman',
+    ref:'ส่งหน่วยงานต้นสังกัด · แจ้งผลมติ 5.6', guard:k => k.resolution72 === 'TO_AGENCY_72' },
   { from:'PENDING_SIGN_RULING_72', to:'DISPATCHING_NACC_72', event:'SIGN_FORWARD_NACC_72', actor:'chairman',
     ref:'ส่งเรื่องให้ ป.ป.ช. · ม.19(ข)(1)', guard:k => k.resolution72 === 'FORWARD_NACC' },
   { from:'PENDING_SIGN_RULING_72', to:'PENDING_DISPATCH_GUILTY_72', event:'SIGN_GUILTY_72', actor:'chairman',
@@ -1020,10 +1022,12 @@ const PAGE_FOR_72 = {
   /* Task 283: ปิดสำนวนแล้วเปิดที่รายงานวินิจฉัย — งานส่ง ป.วินัย/จำลอง กจ.8 ปฏิเสธการรับ อยู่หน้านี้ */
   CLOSED_72:'ruling-report.html'
 };
-function pageForCase72(kase){ return resolvePage(PAGE_FOR_72[kase.status] || 'case-register.html'); }
+/* ทะเบียนสำนวน (RES-021) เปิดได้เฉพาะบทบาทตาม PAGE_PERMISSIONS — บทบาทอื่นกลับหน้าแรกของตน */
+function registryHref(){ return canAccessPage('case-register.html', currentRoleId()) ? resolvePage('case-register.html') : homeHref(currentRoleId()); }
+function pageForCase72(kase){ return PAGE_FOR_72[kase.status] ? resolvePage(PAGE_FOR_72[kase.status]) : registryHref(); }
 
 function pageForCaseByStatus(kase) {
-  if (!kase) return resolvePage('case-register.html');
+  if (!kase) return registryHref();
   if (isCase72(kase)) return pageForCase72(kase);
   const st = kase.status;
   if (['PENDING_SECGEN', 'RETURNED', 'DRAFT', 'PENDING_SECTION', 'PENDING_DIRECTOR', 'PENDING_DEPUTY',
@@ -3394,7 +3398,8 @@ const RESOLUTIONS = [
   { code:'MORE_INVESTIGATE', group:'ให้ไต่สวนเพิ่มเติม',
     label:'ให้ผู้รับผิดชอบสำนวนไต่สวนเบื้องต้นเพิ่มเติม',
     doc:'บันทึกแจ้งมติให้ไต่สวนเพิ่มเติม', signer:'—' },
-  /* เล่ม 4 V2.4 (29/12/2569) RES-016 — เล่มยังไม่ระบุมาตราและแบบเอกสารของการเก็บสำนวน จึงไม่ใส่ legalBasis (รอยืนยัน) */
+  /* เล่ม 4 V2.4 (30/12/2569) ข้อ 2.1.5.4 และ 2.1.5.6 — เก็บสำนวนแจ้งผลมติที่ขั้น 5.6 อ้างหนังสือ 5.3.1 เหตุผลอยู่ในความเห็นที่ประชุม
+     เล่มและกฎหมายไม่ได้ผูกมตินี้กับมาตราเฉพาะ จึงไม่มี legalBasis */
   { code:'FILE_CLOSED', group:'เก็บสำนวน',
     label:'เก็บสำนวน',
     doc:'บันทึกแจ้งผลมติ (5.6)', signer:'—' },
@@ -3419,7 +3424,7 @@ const FORWARD_TARGETS = [
     trackingBasis:'เล่ม 6 กิจกรรมที่ 8 · CHK011 — กรอบกำกับติดตาม 30 วันนับแต่วันที่ได้รับมติ (มิใช่กำหนดส่ง)',
     archiveBasis:'ม.18/1 — ต้องคัดสำเนาสำนวนเก็บรักษาไว้เป็นหลักฐาน',
     doc:'หนังสือนำส่งสำนวนถึงสำนักงาน ป.ป.ช.' },
-  /* เล่ม 4 V2.4 (29/12/2569) RES-016/RES-034: ผลมติส่งหน่วยงานต้นสังกัด แจ้งผู้รับผิดชอบสำนวนที่ขั้น 5.6 แล้วสิ้นสุด
+  /* เล่ม 4 V2.4 (30/12/2569) RES-016/RES-034: ผลมติส่งหน่วยงานต้นสังกัด แจ้งผู้รับผิดชอบสำนวนที่ขั้น 5.6 แล้วสิ้นสุด
      จึงไม่ต้องรอฉบับลงนามกลับ (ต่างจาก ป.ป.ช. ที่ ม.18/1 บังคับ) */
   { code:'AGENCY',    label:'หน่วยงานต้นสังกัด',
     external:false, requireSignedScan:false, requireArchiveCopy:false,
@@ -3450,11 +3455,12 @@ const FORWARD_TARGETS = [
 ];
 function forwardTarget(code){ return FORWARD_TARGETS.find(t => t.code === code) || null; }
 
-/* หน้าจอบันทึกมติสาย 7.1 จัดตัวเลือกเป็น 7 ทางตามเล่ม 4 V2.4 (29/12/2569) หน้าจอ RES-016:
+/* หน้าจอบันทึกมติสาย 7.1 จัดตัวเลือกเป็น 7 ทางตามเล่ม 4 V2.4 (30/12/2569) หน้าจอ RES-016:
    รับไว้ไต่สวน / ไม่รับไว้ไต่สวน / ให้ไต่สวนเพิ่มเติม / เก็บสำนวน / ส่งหน่วยงานต้นสังกัด / ส่ง ป.ป.ช. / มติอื่น ๆ
    แล้วค่อยเลือกชั้นที่สอง — เป็นการจัดกลุ่มบนหน้าจอเท่านั้น รหัสมติ/ปลายทางที่บันทึกยังเป็นรหัสเดิม
    (เดิม 4 ทาง: รับ / ไม่รับ / ส่ง ป.ป.ช. / มติอื่น ๆ)
-   รหัสที่ไม่อยู่ในกลุ่ม (NO_GROUND, ปลายทาง SCREENING/OTHER) เลือกใหม่ไม่ได้ แต่ RESOLUTIONS/FORWARD_TARGETS
+   มติอื่น ๆ เลือกผลมติต่อ (รับทราบ / อนุมัติตามคำขอ / ไม่อนุมัติ / อื่น ๆ) ใน assets/a7-other-result.js
+   รหัสที่ไม่อยู่ในกลุ่ม (NO_GROUND, ปลายทาง LEGAL/SECRETARIAT/SCREENING/OTHER) เลือกใหม่ไม่ได้ แต่ RESOLUTIONS/FORWARD_TARGETS
    ยังเก็บไว้ครบเพื่อให้เคสเก่าแสดง label และผ่าน guard ได้เหมือนเดิม */
 const RESOLUTION_GROUPS_71 = [
   { key:'ACCEPT', label:'รับไว้ไต่สวน', hint:'เลือกรูปแบบการไต่สวน — ใช้กำหนดแบบคำสั่งและผู้ลงนาม',
@@ -3478,19 +3484,18 @@ const RESOLUTION_GROUPS_71 = [
   { key:'OTHER', label:'มติอื่น ๆ',
     hint:'เลื่อนหรือถอนเรื่องไม่ใช่ผลมติ — ใช้ขั้นตอนเลื่อน/ถอนวาระของฝ่ายเลขานุการฯ แยกต่างหาก',
     options:[
-      { code:'FORWARD', forwardTo:'LEGAL', label:'ส่งกองกฎหมายพิจารณา' },
-      { code:'FORWARD', forwardTo:'SECRETARIAT', label:'ส่งสำนักงานเลขาธิการพิจารณา' },
-      { code:'OTHER', label:'อื่น ๆ (ระบุรายละเอียด)' }
+      { code:'OTHER', label:'มติอื่น ๆ' }
     ] }
 ];
-const SELECTABLE_FORWARD_71 = ['AGENCY', 'NACC', 'LEGAL', 'SECRETARIAT'];
-/* กลุ่มของมติที่บันทึกไว้ — รหัสที่เลือกใหม่ไม่ได้แล้ว (NO_GROUND, ส่งคณะอนุกลั่นกรองฯ/ปลายทางอื่น) จัดไว้ใต้ "มติอื่น ๆ" */
+const SELECTABLE_FORWARD_71 = ['AGENCY', 'NACC'];
+/* กลุ่มของมติที่บันทึกไว้ — รหัสที่เลือกใหม่ไม่ได้แล้ว (NO_GROUND, ส่งกองกฎหมาย/สำนักงานเลขาธิการ/คณะอนุกลั่นกรองฯ/ปลายทางอื่น) จัดไว้ใต้ "มติอื่น ๆ" */
 function resolutionGroup71(code, forwardTo){
   const hit = RESOLUTION_GROUPS_71.find(g => g.options.some(o => o.code === code && (code !== 'FORWARD' || o.forwardTo === forwardTo)));
   if (hit) return hit.key;
   return resolutionOf(code) ? 'OTHER' : null;
 }
 
+/* 5 ตัวเลือกตามลำดับในเล่ม 4 V2.4 (30/12/2569) หน้าจอ RES-030 */
 const RESOLUTIONS_72 = [
   { code:'FORWARD_NACC', group:'ส่ง ป.ป.ช. (นอกอำนาจ)',
     label:'ส่งเรื่องให้คณะกรรมการ ป.ป.ช. เนื่องจากอยู่ในหน้าที่และอำนาจของ ป.ป.ช.',
@@ -3507,12 +3512,34 @@ const RESOLUTIONS_72 = [
     doc:'หนังสือแจ้งผลผู้ถูกกล่าวหา', signer:'—',
     legalBasis:'ม.32',
     noticeDays:15, noticeBasis:'ม.32 — แจ้งให้ผู้ถูกกล่าวหาทราบโดยเร็ว ไม่ช้ากว่า 15 วันนับแต่วันที่คณะกรรมการ ป.ป.ท. มีมติ' },
+  { code:'TO_AGENCY_72', group:'ส่งหน่วยงานต้นสังกัด',
+    label:'ส่งหน่วยงานต้นสังกัด',
+    doc:'บันทึกแจ้งผลมติ (5.6)', signer:'—' },
   { code:'GUILTY_72', group:'ชี้มูลความผิด',
     label:'วินิจฉัยชี้มูลความผิด (อาญา และ/หรือ วินัย)',
     doc:'รายงานการไต่สวนและวินิจฉัยชี้มูล', signer:'ประธานกรรมการ ป.ป.ท.',
     legalBasis:'ม.17(3)(4) · ม.38 · ม.44', needsGuiltyTrack:true }
 ];
 function resolution72(code){ return RESOLUTIONS_72.find(r => r.code === code) || null; }
+
+/* ประเภทมติของข้อมูลหลัก (tbl_res_resolution_type) จากมติที่บันทึก — ชื่ออ่านจาก A7MasterData ชุด resolution_type */
+const RESOLUTION_TYPE_OF = {
+  ACCEPT_S24P1:'PRELIM_ACCEPT', ACCEPT_S24P3:'PRELIM_ACCEPT', NOT_ACCEPTED:'PRELIM_REJECT', DISMISS:'PRELIM_REJECT', NO_GROUND:'PRELIM_REJECT',
+  MORE_INVESTIGATE:'PRELIM_MORE', FILE_CLOSED:'PRELIM_FILE_CLOSED',
+  GUILTY_72:'FINDING_GUILTY', NO_MERIT_72:'FINDING_NO_GROUND', MORE_INVESTIGATE_72:'FINDING_MORE', FORWARD_NACC:'FINDING_TO_NACC', TO_AGENCY_72:'FINDING_TO_AGENCY'
+};
+const RESOLUTION_TYPE_OF_GENERAL = {
+  WITNESS_PROTECTION:'OTHER_WITNESS_PROTECT', WITNESS_EXEMPTION:'OTHER_WITNESS_IMMUNITY',
+  PROSECUTOR_NO_INDICT:'OTHER_PROSECUTOR', PROSECUTOR_NO_APPEAL:'OTHER_PROSECUTOR', PROSECUTOR_NO_CASSATION:'OTHER_PROSECUTOR',
+  SPLIT_CASE:'OTHER_SPLIT_MERGE', MERGE_CASE:'OTHER_SPLIT_MERGE'
+};
+function resolutionTypeCode(kase, code, forwardTo){
+  if (code === 'FORWARD' && forwardTo === 'NACC') return 'PRELIM_TO_NACC';
+  if (code === 'FORWARD' && forwardTo === 'AGENCY') return 'PRELIM_TO_AGENCY';
+  if (RESOLUTION_TYPE_OF[code]) return RESOLUTION_TYPE_OF[code];
+  if (String(code || '').startsWith('KKM_')) return 'OTHER_PROSECUTOR';
+  return RESOLUTION_TYPE_OF_GENERAL[kase && kase.generalType] || 'OTHER_GENERAL';
+}
 
 const RESOLUTIONS_73 = [
   { code:'APPROVE_73', group:'อนุมัติ',
@@ -3800,17 +3827,26 @@ function caseNo(kase){
   }
   return (kase && (kase.junction?.payload?.caseNumber || kase.id)) || '';
 }
-/* หน้ารายการ: เคสที่ไม่มีเลขสำนวนแสดง "—" อย่างเดียว ชี้แล้วเห็นเลขรับเรื่อง (Task 228) — หน้ารายละเอียด/แบบพิมพ์ใช้ caseNo() แบบเต็ม */
+/* ประเภทเลขอ้างอิง (tbl_res_source_ref_type) — kase.sourceRef = { type, no } */
+const SOURCE_REF_TYPES = {
+  WITNESS_REQUEST:'เลขคำขอคุ้มครองพยาน', PROSECUTOR_CASE:'เลขคดีของพนักงานอัยการ', ADMIN_CASE:'เลขคดีปกครอง',
+  DISCLOSURE_REQUEST:'เลขคำขอเปิดเผยข้อมูล', DOCUMENT_NO:'เลขที่หนังสือ', OTHER:'เลขอ้างอิงอื่น'
+};
+/* เลขที่ใช้แทนเลขสำนวนในหน้ารายการ (เล่ม 4 V2.4 30/12/2569): เลขเรื่อง → ประเภทและเลขอ้างอิง → "—" */
+function caseNoSubstitute(kase){
+  const recv = kase.scenarioSource && kase.scenarioSource['เลขรับเรื่องร้องเรียน'];
+  if (recv) return `เลขเรื่อง ${recv}`;
+  const ref = kase.sourceRef || (kase.resolutionData && kase.resolutionData.sourceRef);
+  return ref && ref.no ? `${SOURCE_REF_TYPES[ref.type] || SOURCE_REF_TYPES.OTHER} ${ref.no}` : '—';
+}
 function caseNoListHtml(kase){
   if (hasNoCaseNumber(kase)) {
-    const recv = kase.scenarioSource['เลขรับเรื่องร้องเรียน'];
-    const tip = 'ไม่มีเลขสำนวน' + (recv ? ` · เลขรับเรื่อง ${recv}` : '');
-    return `<span title="${escapeHtml(tip)}" aria-label="${escapeHtml(tip)}" style="cursor:help">—</span>`;
+    return `<span title="ไม่มีเลขสำนวน">${escapeHtml(caseNoSubstitute(kase))}</span>`;
   }
   return escapeHtml(caseNo(kase));
 }
 /* เลขเรื่องที่เก็บเป็นข้อความ (เช่น case_ref ของวาระ "9507/2569, 3011/2569") — แทนเลขของเคสที่ไม่มีเลขสำนวน
-   ด้วยรูปแบบเดียวกับ caseNo() (mode 'full') หรือ "—" (mode 'list') · ค่าที่เก็บจริงไม่เปลี่ยน (Task 235) */
+   ด้วยรูปแบบเดียวกับ caseNo() (mode 'full') หรือเลขเรื่อง/เลขอ้างอิง (mode 'list') · ค่าที่เก็บจริงไม่เปลี่ยน (Task 235) */
 /* หน้าวาระ/เอกสารประชุมไม่ได้โหลดเคสเข้า CASES — agenda-registry-data.js ส่ง scenarioSource ของสำนวนที่ผูกวาระมาจด
    ไว้ตรงนี้ (มาจาก trr_resolution_data ใน DB) เพื่อให้รู้ว่าเลขไหนเป็นเคสที่ไม่มีเลขสำนวน */
 const CASE_REF_SOURCES = {};
@@ -3825,7 +3861,7 @@ function caseRefText(text, mode){
   return String(text).replace(/\d{1,7}\/\d{4}/g, ref => {
     const kase = caseByRef(ref);
     if (!kase || !hasNoCaseNumber(kase)) return ref;
-    return mode === 'list' ? '—' : caseNo(kase);
+    return mode === 'list' ? caseNoSubstitute(kase) : caseNo(kase);
   });
 }
 /* ข้อความที่ใช้ค้นหาเลขเคสในหน้ารายการ — รวมเลขรับเรื่องของเคสที่ไม่มีเลขสำนวน (ค้น 9507 หรือ 0007 ก็เจอ) */
@@ -4069,27 +4105,31 @@ function roleIdForLogin(username){
   return role ? role.id : null;
 }
 
-/* Centralized Page Permissions Matrix (RBAC & Page Guard) */
+/* Centralized Page Permissions Matrix (RBAC & Page Guard)
+   30/12/2569: หน้ารายการ/เมนูตาม "บทบาทการใช้โปรแกรม กิจกรรมที่ 7" ฉบับ 30/12/2569
+   หน้ารายละเอียดยังให้บทบาทอื่นเปิดดูได้อย่างเดียวตามเงื่อนไขการเข้าถึงในเล่ม 4 V2.4 */
+const OFFICE_STAFF_ROLES = ['owner', 'director', 'deputy', 'section_head', 'legal', 'admin']; // บุคลากรสำนักงาน ป.ป.ท.
+const REGISTRY_ROLES = ['dir_case', 'affairs', 'case_admin', 'board_sec', 'secgen', ...OFFICE_STAFF_ROLES]; // RES-021, RES-022
 const PAGE_PERMISSIONS = {
   // Main Inbox Screens
   'inbox.html': ['secgen', 'chairman', 'affairs', 'owner', 'director', 'deputy', 'section_head', 'legal', 'admin', 'dir_case'],
   'support-subcommittee-inbox.html': ['support_sub', 'sup_chair', 'sup_sec', 'sup_asst'],
-  'subcommittee-inbox.html': ['subcommittee', 'affairs', 'chairman', 'secgen', 'board_sec', 'board', 'board_ex', 'case_admin'],
-  'board-inbox.html': ['board', 'board_ex'],
+  'subcommittee-inbox.html': ['subcommittee'],  // RES-012
+  'board-inbox.html': ['board', 'board_ex', 'chairman'],  // RES-010
   'resolution-inbox.html': ['board_sec'], // หน้านี้เฉพาะ board_sec เท่านั้น — บังคับซ้ำในตัวหน้าเองด้วย (ดูคอมเมนต์ resolution-inbox.html)
-  'meeting-report.html': ['board_sec', 'affairs', 'case_admin'],
-  'dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin', 'dir_case'],
+  'meeting-report.html': ['board_sec'],  // RES-017
+  'dashboard.html': REGISTRY_ROLES,  // RES-022
   'director-list.html': ['dir_case'],   // RES-039
   'director-sign.html': ['dir_case'],   // RES-040
   'master-data.html': ['sysadmin'],     // RES-044
-  'followup-dashboard.html': ['secgen', 'chairman', 'board_sec', 'board', 'board_ex', 'affairs', 'case_admin'],
-  'case-register.html': null, // public/all roles
-  'number-registry.html': ['affairs', 'board_sec', 'case_admin', 'dir_case'],
-  'resolution-dispatch.html': ['affairs', 'board_sec', 'case_admin', 'dir_case', 'secgen'],  // ชุดที่ 2: 5.5/5.6  // ทะเบียนคุมเลขสารบรรณ
+  'followup-dashboard.html': REGISTRY_ROLES,  // RES-022 ส่วนติดตามผลมติ
+  'case-register.html': REGISTRY_ROLES,  // RES-021
+  'number-registry.html': ['affairs', 'board_sec', 'case_admin'],  // RES-029 ทะเบียนคุมเลขสารบรรณ
+  'resolution-dispatch.html': ['board_sec'],  // RES-033 / RES-034 (5.5 / 5.6)
   'additional-inquiry.html': ['affairs', 'board_sec', 'case_admin'],          // 6.4 รายงานการไต่สวนเพิ่มเติม (Option B)
   'm38-inbox.html': ['deputy', 'secgen'],   // Task 240 รายงานผล ม.38
   'm38-review.html': ['deputy', 'secgen'],
-  'register.html': null, // public/all roles
+  'register.html': REGISTRY_ROLES,  // RES-021
 
   // หน้ารายการ/รายละเอียดของ role กองบริหารคดี (case_admin)
   'case-admin-inbox.html': ['case_admin'],
@@ -4098,10 +4138,10 @@ const PAGE_PERMISSIONS = {
   'affairs-opinion.html': ['affairs'],  // 2026-09-30: กลุ่มงานกิจการฯ ทำความเห็นเสนอ (ทางไม่ยุ่งยาก 7.2)
 
   // Registry Screens (Strictly removed for chairman & affairs per rules — case_admin ก็ไม่ให้ เพื่อความปลอดภัย มี home ของตัวเองแล้ว)
-  'agenda-registry.html': ['board_sec', 'board', 'board_ex', 'support_sub', 'anon_sub'],
+  'agenda-registry.html': ['board_sec'],  // RES-005
   /* 18/12/2569: กระบวนการ 3 บัตรสนเท่ห์ */
-  'anonymous-inbox.html': ['anon_sub', 'chairman', 'secgen'],
-  'anonymous-review.html': ['anon_sub', 'chairman', 'secgen'],
+  'anonymous-inbox.html': ['anon_sub'],  // RES-031
+  'anonymous-review.html': ['anon_sub'],  // RES-032
   'agenda-registry-detail.html': ['board_sec', 'board', 'board_ex', 'support_sub'],
   'agenda-detail.html': ['board_sec', 'board', 'board_ex', 'support_sub'],
 
@@ -4942,10 +4982,10 @@ const NAV = [
     badgeCount: role => role && role.id === 'dir_case' ? directorOpenCount() : (role && role.id === 'board_sec' ? 0 : inboxFor(role && role.id).length),
     visible: role => !role || role.id !== 'sysadmin' },
   { href:'case-register.html',         icon:'fa-folder-open',      label:'ทะเบียนสำนวน',
-    visible: role => !role || role.id !== 'sysadmin' },
+    visible: role => !role || canAccessPage('case-register.html', role.id) },
   /* ทะเบียนคุมเลขสารบรรณ (checklist สารบรรณ x Process 20/11/2569) — ผู้ขอเลข: กลุ่มงานกิจการฯ, กลุ่มงานคำวินิจฉัยฯ, กองบริหารคดี */
   { href:'number-registry.html',       icon:'fa-hashtag',          label:'ทะเบียนคุมเลขสารบรรณ',
-    visible: role => !!role && ['affairs','board_sec','case_admin','dir_case'].includes(role.id) },
+    visible: role => !!role && canAccessPage('number-registry.html', role.id) },
   /* ขั้น 6.4 จัดทำรายงานการไต่สวนเพิ่มเติม (มติเรื่องทั่วไป) */
   /* ผอ.กบค. พิจารณาเห็นชอบเอกสารก่อนเสนอผู้ลงนาม (ผัง 6-1, 6-2, 7-2) — ไม่เปลี่ยนสถานะสำนวน */
   /* 18/12/2569: ซ่อนหน้าที่ไม่อยู่ใน Process Final 17/12 จากเมนู (คงไฟล์ไว้ เปิดตรงด้วย URL ได้)
@@ -4960,17 +5000,20 @@ const NAV = [
     visible: () => false, badgeCount: role => m38PendingCount(role && role.id) },
 
   { section:'การประชุมคณะกรรมการ ป.ป.ท.' },
+  /* RES-010: ประธานกรรมการฯ อ่านวาระล่วงหน้าได้เหมือนกรรมการ (กรรมการใช้เป็นหน้าแรก) */
+  { href:'board-inbox.html',           icon:'fa-book-open-reader', label:'รอบการประชุมและอ่านวาระล่วงหน้า',
+    visible: role => !!role && role.id === 'chairman' },
   { href:'resolution-inbox.html',      icon:'fa-scale-balanced',   label:'รายการรอจัดทำมติ',
     /* work-inbox เดิมของ board_sec ครอบคลุมทั้ง flow (AGENDA_SET..RESOLVED/RESOLVED_PENDING)
        กว้างกว่าคิวใน agenda-registry.html (ซึ่งเป็นแค่ AGENDA_SET/PENDING_INVITE_72/DEFERRED)
        จึงยังต้องมีลิงก์แยกไว้ — badge ของ home item ด้านบนก็ย้ายมาไว้ที่นี่ด้วย */
     visible: role => !!role && role.id === 'board_sec', badge:true },
   { href:'meeting-report.html',        icon:'fa-file-contract',    label:'จัดทำรายงานมติการประชุม',
-    visible: role => !!role && can('compile.minutes', role.id) },
+    visible: role => !!role && canAccessPage('meeting-report.html', role.id) },
   { href:'agenda-registry.html',       icon:'fa-table-list',       label:'ทะเบียนวาระการประชุม',
     /* board_sec/secgen/chairman/affairs ซ่อนลิงก์นี้ไว้ — ประธานฯ, เลขาธิการฯ และกลุ่มงานกิจการฯ ไม่มีกระบวนงานในหน้านี้ */
     /* 18/12/2569 (รอบ 2): ซ่อนจาก anon_sub ด้วย — เลนคณะอนุกรรมการบัตรสนเท่ห์ (Process Final หน้า 03) มีเพียง 3.1 / 3.2 */
-    visible: role => !!role && role.id !== 'secgen' && role.id !== 'board_sec' && role.id !== 'chairman' && role.id !== 'affairs' && role.id !== 'case_admin' && role.id !== 'anon_sub' && role.id !== 'dir_case' && role.id !== 'sysadmin' },
+    visible: () => false },  /* 30/12/2569: เฉพาะกลุ่มงานคำวินิจฉัยฯ (RES-005) ซึ่งใช้เป็นหน้าแรกอยู่แล้ว */
   /* 18/12/2569 (รอบ 2): 5.5 / 5.6 อยู่เลนกลุ่มงานคำวินิจฉัยและมติคณะกรรมการ (Process Final หน้า 05) — เดิม role.id === 'affairs' */
   { href:'resolution-dispatch.html',      icon:'fa-file-circle-check', label:'ส่งบันทึกข้อความแจ้งมติ / แจ้งผลมติ',
     visible: role => !!role && role.id === 'board_sec' },
@@ -4981,7 +5024,7 @@ const NAV = [
     /* 18/12/2569: ซ่อนจากเมนู (ไม่อยู่ใน Process Final 17/12) — เดิม visible: role => !!role && ['affairs','board_sec','chairman','board','case_admin'].includes(role.id) */
     visible: () => false },
   { href:'dashboard.html',                icon:'fa-chart-pie',        label:'Dashboard สถิติมติ',
-    visible: role => !!role && ['affairs','board_sec','chairman','board','secgen','case_admin','dir_case'].includes(role.id) },
+    visible: role => !!role && canAccessPage('dashboard.html', role.id) },
   /* คู่มือต้นแบบ (Demo Mode เท่านั้น) — ผังกระบวนงานเชื่อมหน้าจอ และคู่มือเดิน Flow ตาม User Flow V1.0.14 */
   /* ชุดที่ 2 (15/12/2569): ซ่อนเมนูคู่มือต้นแบบ (สาธิต) ไม่ให้ปรากฏในภาพหน้าจอฉบับส่ง — เปิดตรงด้วย URL ได้ */
   { section:'คู่มือต้นแบบ', visible: () => false },
@@ -9943,7 +9986,7 @@ if (typeof localStorage !== 'undefined') {
   ROLES, STATUS, STATUS_CODE, CODE_STATUS, STATUS_STEP, FLOW_STEPS, MAIN_PROCESSES, mainProcessBarHtml, stageSummaryHtml, APPROVAL_CHAIN,
   buildChainOpinions, supabaseRowToCase, toBuddhistFakeIso, addDaysToDateStr, addYearsToDateStr,
   upcomingDeadlines, pageForCase,
-  CASES, RETURN_REASONS, RESOLUTIONS, resolutionOf, isUrgentAgendaCase, urgentAgendaMemoHtml, caseNoListHtml, caseRefText, applyLiveCase, toBuddhistIsoDate, initMeetingDateInput, hasNoCaseNumber, noteCaseRefSource, caseByRef, M38_STATUS, m38Reports, m38Get, m38VisibleFor, m38PendingCount, m38Act, m38FeedbackText, m38Reset, trackSave, goAfterSaves, fetchCasesByNos, isBoardResolvedCase, caseSearchText, isCaseReadOnlyFor, enforceCaseReadOnly,
+  registryHref, CASES, RETURN_REASONS, RESOLUTIONS, resolutionOf, resolutionTypeCode, SOURCE_REF_TYPES, caseNoSubstitute, PAGE_PERMISSIONS, isUrgentAgendaCase, urgentAgendaMemoHtml, caseNoListHtml, caseRefText, applyLiveCase, toBuddhistIsoDate, initMeetingDateInput, hasNoCaseNumber, noteCaseRefSource, caseByRef, M38_STATUS, m38Reports, m38Get, m38VisibleFor, m38PendingCount, m38Act, m38FeedbackText, m38Reset, trackSave, goAfterSaves, fetchCasesByNos, isBoardResolvedCase, caseSearchText, isCaseReadOnlyFor, enforceCaseReadOnly,
   DOC_TYPES, SIGN_PHASE, secgenSlaLimit, FORWARD_TARGETS, forwardTarget, RESOLUTION_GROUPS_71, SELECTABLE_FORWARD_71, resolutionGroup71,
 
   RESOLUTIONS_72, resolution72, FLOW_STEPS_72, STATUS_STEP_72, FLOW_STEPS_73, STATUS_STEP_73,

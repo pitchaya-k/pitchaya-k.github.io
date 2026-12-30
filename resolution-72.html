@@ -309,7 +309,8 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/a7-master-data.js?v=20261230b"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main10"></script>
 <script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
@@ -513,11 +514,11 @@
         `${m.label} <span class="chip ms-1">${m.lawRef}</span>` +
         (kase.subOutcomeNote ? `<div class="small text-muted mt-1">${kase.subOutcomeNote}</div>` : '');
     })();
-    document.getElementById('resList').innerHTML = ECMIS.RESOLUTIONS_72.map((r, i) => `
+    document.getElementById('resList').innerHTML = ECMIS.RESOLUTIONS_72.map(r => `
   <label class="list-group-item d-flex gap-2 align-items-start">
-    <input class="form-check-input mt-1" type="radio" name="res72" value="${r.code}" ${(preferredRes72 ? r.code === preferredRes72 : i === 3) ? 'checked' : ''}>
+    <input class="form-check-input mt-1" type="radio" name="res72" value="${r.code}" ${(preferredRes72 ? r.code === preferredRes72 : r.code === 'GUILTY_72') ? 'checked' : ''}>
     <span><strong>${r.label}</strong>
-      <br><small class="text-muted">ฐาน: ${r.legalBasis} · เอกสาร: ${r.doc}${r.signer !== '—' ? ` · ผู้ลงนาม: ${r.signer}` : ''}</small></span>
+      <br><small class="text-muted">${r.legalBasis ? `ฐาน: ${r.legalBasis} · ` : ''}เอกสาร: ${r.doc}${r.signer !== '—' ? ` · ผู้ลงนาม: ${r.signer}` : ''}</small></span>
   </label>`).join('');
 
     function selectedRes() {
@@ -551,6 +552,8 @@
           return document.getElementById('noMeritOther').value.trim() || '……………………………………';
         }
         return NO_MERIT_REASONS[reasonCode](name);
+      } else if (r.code === 'TO_AGENCY_72') {
+        return `ให้ส่งเรื่องให้หน่วยงานต้นสังกัดดำเนินการ เนื่องจาก ${document.getElementById('boardOpinion').value.trim() || '……………………'}`;
       }
       return '';
     }
@@ -1096,7 +1099,10 @@
             witnessState72: split
               ? Object.fromEntries(perAccused.map(p => [p.name, p.status === 'WITNESS']))
               : Object.assign({}, kase.witnessState72 || {}),
-            accusedSplit72: split
+            accusedSplit72: split,
+            /* ประเภทมติของข้อมูลหลัก — เก็บชื่อ ณ วันที่ล็อกมติ */
+            resolutionTypeCode: ECMIS.resolutionTypeCode(kase, r.code),
+            resolutionTypeName: A7MasterData.nameOf('resolution_type', ECMIS.resolutionTypeCode(kase, r.code))
           };
           if (r.code === 'MORE_INVESTIGATE_72') {
             const reasonText = document.getElementById('moreReason').value.trim();

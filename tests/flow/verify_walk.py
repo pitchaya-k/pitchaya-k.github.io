@@ -8,12 +8,14 @@ from walk_data import S
 
 BASE = sys.argv[1]; OUT = Path(sys.argv[2]); OUT.mkdir(parents=True, exist_ok=True)
 blocked = []
+PM = tuple(map(int, sys.argv[3].split('/'))) if len(sys.argv) > 3 else (1, 1)  # ส่วนที่/จำนวนส่วน ใช้แบ่งรันพร้อมกัน
 
 
 def guard(route, req):
     if 'supabase' in req.url and req.method in ('POST', 'PATCH', 'PUT', 'DELETE'):
         blocked.append(req.method)
         return route.fulfill(status=200, content_type='application/json', body='[]')
+    if not re.match(r'(http://(127\.0\.0\.1|localhost)|data:|blob:)', req.url) and 'supabase' not in req.url: return route.abort()  # ไม่รอเว็บภายนอก
     return route.continue_()
 
 
@@ -60,6 +62,7 @@ with sync_playwright() as p:
 
     meeting_docs = None
     for i, s in enumerate(S, 1):
+        if (i - 1) % PM[1] != PM[0] - 1: continue
         r = {'no': i, 'flow': s['flow'], 'role': s['role'], 'url': s['url']}
         if '<' in s['url']:
             r.update(result='ตรวจจากโค้ด', detail=s['note']); res.append(r); continue
@@ -113,6 +116,6 @@ with sync_playwright() as p:
     b.close()
 
 out = {'steps': res, 'signer': signer, 'option': opt, 'blocked_writes': len(blocked)}
-(OUT / 'verify.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
+(OUT / f'verify{"" if PM[1] == 1 else PM[0]}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf-8')
 print('done', len(res), 'blocked', len(blocked))
 print(json.dumps({'signer': signer, 'option': opt}, ensure_ascii=False, indent=1))

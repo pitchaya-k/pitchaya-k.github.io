@@ -428,7 +428,36 @@ T("UT-G71-04", "รหัสที่ตัดออกจากหน้าจ�
   assert.ok(E.resolutionOf("NO_GROUND").label.includes("ม.32"));
   assert.equal(E.resolutionGroup71("NO_GROUND"), "OTHER");
   assert.ok(E.forwardTarget("SCREENING"));
-  assert.ok(!E.SELECTABLE_FORWARD_71.includes("SCREENING"));
+  assert.equal(JSON.stringify(E.SELECTABLE_FORWARD_71), JSON.stringify(["AGENCY", "NACC"]));
+  assert.equal(JSON.stringify(E.RESOLUTION_GROUPS_71.find(g => g.key === "OTHER").options.map(o => o.code)), JSON.stringify(["OTHER"]));
+});
+T("UT-R72-01", "RES-030 มี 5 ตัวเลือกตามลำดับในเล่ม 30/12/2569 และส่งหน่วยงานต้นสังกัดไปขั้นแจ้งผล", () => {
+  assert.equal(JSON.stringify(E.RESOLUTIONS_72.map(r => r.code)), JSON.stringify(["FORWARD_NACC", "MORE_INVESTIGATE_72", "NO_MERIT_72", "TO_AGENCY_72", "GUILTY_72"]));
+  assert.equal(E.canTransition("PENDING_SIGN_RULING_72", "PENDING_AREA_NOTICE_72", { actorRoleId: "chairman", resolution72: "TO_AGENCY_72" }).ok, true);
+  assert.equal(E.canTransition("PENDING_SIGN_RULING_72", "PENDING_DISPATCH_GUILTY_72", { actorRoleId: "chairman", resolution72: "TO_AGENCY_72" }).ok, false);
+});
+T("UT-RT-01", "ประเภทมติของข้อมูลหลักตรงกับมติที่บันทึก", () => {
+  assert.equal(E.resolutionTypeCode({}, "FORWARD", "AGENCY"), "PRELIM_TO_AGENCY");
+  assert.equal(E.resolutionTypeCode({}, "TO_AGENCY_72"), "FINDING_TO_AGENCY");
+  assert.equal(E.resolutionTypeCode({ generalType: "SPLIT_CASE" }, "GENERAL_FREE_TEXT"), "OTHER_SPLIT_MERGE");
+  assert.equal(E.resolutionTypeCode({}, "OTHER"), "OTHER_GENERAL");
+});
+T("UT-PERM-01", "สิทธิ์หน้ารายการตามตารางบทบาทฉบับ 30/12/2569", () => {
+  const all = ["dir_case", "affairs", "case_admin", "board_sec", "subcommittee", "anon_sub", "chairman", "board", "secgen", "sysadmin"];
+  const want = {
+    "subcommittee-inbox.html": ["subcommittee"], "anonymous-inbox.html": ["anon_sub"], "agenda-registry.html": ["board_sec"],
+    "board-inbox.html": ["chairman", "board"], "resolution-inbox.html": ["board_sec"], "meeting-report.html": ["board_sec"],
+    "resolution-dispatch.html": ["board_sec"], "number-registry.html": ["affairs", "case_admin", "board_sec"],
+    "case-register.html": ["dir_case", "affairs", "case_admin", "board_sec", "secgen"], "dashboard.html": ["dir_case", "affairs", "case_admin", "board_sec", "secgen"],
+    "director-list.html": ["dir_case"], "master-data.html": ["sysadmin"]
+  };
+  for (const [page, roles] of Object.entries(want))
+    assert.equal(JSON.stringify(all.filter(r => E.canAccessPage(page, r))), JSON.stringify(all.filter(r => roles.includes(r))), page);
+});
+T("UT-REF-01", "หน้ารายการแสดงเลขเรื่องหรือเลขอ้างอิงเมื่อไม่มีเลขสำนวน", () => {
+  assert.equal(E.caseNoSubstitute({ scenarioSource: { "เลขรับเรื่องร้องเรียน": "0007/2569" } }), "เลขเรื่อง 0007/2569");
+  assert.equal(E.caseNoSubstitute({ sourceRef: { type: "DISCLOSURE_REQUEST", no: "12/2569" } }), "เลขคำขอเปิดเผยข้อมูล 12/2569");
+  assert.equal(E.caseNoSubstitute({}), "—");
 });
 T("UT-G71-05", "สำนักงานเลขาธิการเป็นปลายทางภายใน ปิดสำนวนได้ทันทีหลังส่ง", () => {
   const t = E.forwardTarget("SECRETARIAT");

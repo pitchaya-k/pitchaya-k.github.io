@@ -83,16 +83,17 @@
               <div class="list-group mb-3" id="resList"></div>
               <!-- Task 324: ผู้ถูกกล่าวหามากกว่า 1 คน — แยกมติรายคน (assets/resolution-split.js) -->
               <div class="mb-3 d-none" id="splitModeBox"></div>
-              <div class="mb-3 d-none" id="otherResBox">
-                <label class="form-label field-req">รายละเอียดผลมติอื่นๆ</label>
-                <textarea class="form-control" id="otherResText" rows="3" placeholder="ระบุรายละเอียดผลมติที่ประชุม..."></textarea>
-                <small class="form-text text-muted">ข้อความนี้จะถูกนำไปแสดงต่อท้ายคำว่า "มีมติ" ในเอกสารพรีวิวและไฟล์ .docx</small>
-              </div>
             </div>
             <div id="resFreeTextNote" class="alert alert-secondary py-2 px-3 mb-3 d-none" style="font-size:.85rem">
               <i class="fa-solid fa-circle-info me-1"></i>เอกสารมติประเภท "เรื่องทั่วไป" ไม่มีตัวเลือกมติตายตัวในแม่แบบต้นฉบับ
               — ระบบใช้ข้อความในช่อง "ความเห็นที่ประชุม" ด้านล่างเป็นเนื้อหามติที่ประชุมโดยตรง
             </div>
+            <div class="mb-3 d-none" id="otherResultBox"></div>
+              <div class="mb-3 d-none" id="otherResBox">
+                <label class="form-label field-req">รายละเอียดผลมติอื่น ๆ</label>
+                <textarea class="form-control" id="otherResText" rows="3" placeholder="ระบุรายละเอียดผลมติที่ประชุม..."></textarea>
+                <small class="form-text text-muted">ข้อความนี้จะถูกนำไปแสดงต่อท้ายคำว่า "มีมติ" ในเอกสารพรีวิวและไฟล์ .docx</small>
+              </div>
 
             <div id="rejectLawBox" class="mb-3 d-none">
               <label class="form-label field-req">มาตราที่ใช้อ้างอิงกรณีไม่รับเรื่องไว้พิจารณา / จำหน่ายเรื่อง</label>
@@ -185,6 +186,7 @@
               <label class="form-label">ตำแหน่งผู้ลงนาม</label>
               <input class="form-control" id="signerTitle">
             </div>
+            <div class="mt-3 d-none" id="signedFileBox"></div>
           </div>
         </div>
 
@@ -286,7 +288,9 @@
   <script src="assets/vendor/docxtemplater/docxtemplater.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/a7-master-data.js?v=20261230b"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main10"></script>
+  <script src="assets/a7-other-result.js?v=20261230"></script>
 <script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/resolution-split.js?v=20261014-a7-split2"></script>
@@ -702,6 +706,7 @@
       }).join('');
     }
 
+    let otherResult = null;
     function selectedRes() {
       const checked = document.querySelector('input[name="res"]:checked');
       if (!checked) return { code: 'GENERAL_FREE_TEXT', label: 'ระบุอิสระ (เรื่องทั่วไป)', doc: '—', signer: '—' };
@@ -749,8 +754,7 @@
       } else if (r.code === 'FILE_CLOSED') {
         return `ให้เก็บสำนวน เนื่องจาก ${opinion || '……………………'}`;
       } else if (r.code === 'OTHER') {
-        const other = (document.getElementById('otherResText')?.value || '').trim();
-        return other || '……………………………………';
+        return otherResult ? otherResult.text() : '……………………………………';
       } else {
         const fwd = ECMIS.forwardTarget(fwdSel.value);
         const fwdLabel = fwd?.code === 'OTHER'
@@ -817,6 +821,14 @@
 
     const LAWREF_CODES = ['NOT_ACCEPTED', 'DISMISS'];
 
+    /* ผลมติของมติอื่น ๆ และไฟล์มติที่ลงนาม (RES-016) */
+    otherResult = A7OtherResult.create({ kase, resKind, getCode: () => selectedRes().code, onChange: () => { renderOutcome(); renderDoc(); } });
+    /* ประเภทมติของข้อมูลหลัก — เก็บชื่อ ณ วันที่ล็อกมติ */
+    function resolutionTypeOf(code) {
+      const typeCode = ECMIS.resolutionTypeCode(kase, code, fwdSel.value);
+      return { resolutionTypeCode: typeCode, resolutionTypeName: A7MasterData.nameOf('resolution_type', typeCode) };
+    }
+
     function toggleBoxes() {
       const code = selectedRes().code;
       document.getElementById('rejectLawBox').classList.toggle('d-none', !LAWREF_CODES.includes(code));
@@ -824,8 +836,7 @@
       document.getElementById('moreBox').classList.toggle('d-none', code !== 'MORE_INVESTIGATE');
       /* 7.1: ปลายทางมาจากตัวเลือกมติแล้ว เหลือกล่องนี้ไว้เฉพาะเคสเก่าที่ปลายทาง "อื่นๆ" ต้องพิมพ์ชื่อปลายทาง */
       document.getElementById('forwardBox').classList.toggle('d-none', code !== 'FORWARD' || (resKind !== 'legal73' && fwdSel.value !== 'OTHER'));
-      const otherBox = document.getElementById('otherResBox');
-      if (otherBox) otherBox.classList.toggle('d-none', code !== 'OTHER');
+      if (otherResult) otherResult.apply();
       if (resSplit) {
         resSplit.apply();
         if (resSplit.isSplit()) document.getElementById('rejectLawBox').classList.add('d-none');
@@ -912,7 +923,7 @@
 
         OTHER: [
           ['เอกสารที่ระบบสร้าง', 'บันทึกมติที่ประชุม'],
-          ['ข้อความมติ', (document.getElementById('otherResText')?.value || '').trim() || 'ตามที่ระบุในแบบฟอร์ม'],
+          ['ข้อความมติ', otherResult ? otherResult.text() : 'ตามที่ระบุในแบบฟอร์ม'],
           ['ปลายทาง', 'บันทึกผลมติตามที่ระบุเข้าสู่ระบบ เพื่อดำเนินการตามขั้นตอนถัดไป']
         ],
 
@@ -1343,18 +1354,7 @@
         }
       }
 
-      if (r.code === 'OTHER') {
-        const otherEl = document.getElementById('otherResText');
-        if (!otherEl || !otherEl.value.trim()) {
-          if (otherEl) otherEl.classList.add('is-invalid-ecmis');
-          ECMIS.toastWarn('กรุณาระบุรายละเอียดผลมติอื่นๆ');
-          if (otherEl) otherEl.focus();
-          return false;
-        } else {
-          otherEl.classList.remove('is-invalid-ecmis');
-        }
-      }
-      return true;
+      return otherResult.validate();
     }
 
     function handle(act) {
@@ -1371,7 +1371,7 @@
         ECMIS.Model.CaseStore.update(kase.id, {
           boardAttendance: t.attendanceMap,
           boardVotes: t.votesMap,
-          otherResolutionText: otherText
+          otherResolutionText: otherText, ...otherResult.data()
         });
         ECMIS.toastOk('บันทึกร่างมติเรียบร้อย');
         return;
@@ -1394,7 +1394,7 @@
         ECMIS.confirmAction({
           title: 'ยืนยันบันทึกมติที่ประชุม',
           html: `<div class="text-start">
-        <p class="mb-2">สำนวน <strong>${ECMIS.caseNo(kase)}</strong> — มติ: <strong>${splitOn ? `แยกรายคน (มติสรุป: ${r.label})` : r.label}</strong>${r.code === 'FORWARD' && ECMIS.forwardTarget(fwdSel.value) ? `<br>ปลายทาง: <strong>${ECMIS.forwardTarget(fwdSel.value).label}</strong>` : ''}</p>
+        <p class="mb-2">สำนวน <strong>${ECMIS.caseNo(kase)}</strong> — มติ: <strong>${splitOn ? `แยกรายคน (มติสรุป: ${r.label})` : (r.code === 'OTHER' ? ECMIS.escapeHtml(otherResult.label()) : r.label)}</strong>${r.code === 'FORWARD' && ECMIS.forwardTarget(fwdSel.value) ? `<br>ปลายทาง: <strong>${ECMIS.forwardTarget(fwdSel.value).label}</strong>` : ''}</p>
         ${splitOn ? resSplit.summaryHtml() : ''}
         <div style="background:#fdf7e8;border-left:4px solid #D0A830;padding:.6rem .8rem;border-radius:0 6px 6px 0;font-size:.83rem">
           เมื่อบันทึกแล้วระบบจะ:<br>
@@ -1406,6 +1406,8 @@
           confirmText: 'ยืนยันบันทึกมติ'
         }).then(async res => {
           if (!res.isConfirmed) return;
+          try { await otherResult.upload(sb, role.id); }
+          catch (e) { console.error('แนบไฟล์มติไม่สำเร็จ:', e); ECMIS.toastWarn('แนบไฟล์มติไม่สำเร็จ กรุณาลองใหม่'); return; }
 
           if (r.code === 'MORE_INVESTIGATE') {
             const priorRounds = ECMIS.Model.RoundStore.list(kase.id).filter(rr => rr.phase === '7.1');
@@ -1448,6 +1450,7 @@
             forwardToOther: r.code === 'FORWARD' && fwdSel.value === 'OTHER' ? (document.getElementById('forwardToOther').value || '').trim() : '',
             agendaTitle, agendaDetails, accusedSnapshot,
             offenseBasis: kase.offenseBasis || kase.legalBase || '',
+            ...otherResult.data(), ...resolutionTypeOf(r.code),
             ...splitData
           });
 
@@ -1461,7 +1464,7 @@
               /* รวมกับข้อมูลเดิมของสำนวน (ความเห็นรองเลขาฯ/อนุสนับสนุน/ด่วน/Hub/staleAgendaLinks) — เดิมเขียนทับทั้งก้อนจนข้อมูลหาย (Task 197) */
               trr_resolution_data: Object.assign({}, kase.resolutionData || {}, {
                 code: r.code,
-                label: r.code === 'OTHER' ? `อื่นๆ: ${otherText}` : r.label,
+                label: r.code === 'OTHER' ? otherResult.label() : r.label,
                 otherResolutionText: otherText,
                 forwardTo: r.code === 'FORWARD' ? fwdSel.value : '',
                 forwardToOther: r.code === 'FORWARD' && fwdSel.value === 'OTHER' ? (document.getElementById('forwardToOther').value || '').trim() : '',
@@ -1478,6 +1481,7 @@
                 boardAttendance: t.attendanceMap,
                 boardVotes: t.votesMap,
                 resolvedAtIso: new Date().toISOString(),
+                ...otherResult.data(), ...resolutionTypeOf(r.code),
                 ...splitData
               })
             }).eq('trr_id', kase.trr_id);
@@ -1497,7 +1501,7 @@
               await window.ECMISJunctionBridgeA7.publishResult(kase, {
                 code: r.code,
                 label: r.label,
-                text: kase.docType === 'GENERAL' ? (document.getElementById('boardOpinion')?.value || r.label) : (r.code === 'OTHER' ? `อื่นๆ: ${otherText}` : r.label),
+                text: kase.docType === 'GENERAL' ? (document.getElementById('boardOpinion')?.value || r.label) : (r.code === 'OTHER' ? otherResult.label() : r.label),
                 reference: `มติ ${document.getElementById('meetNo')?.value || ''} วาระ ${document.getElementById('agendaNo')?.value || kase.agendaNo || ''}`.trim(),
                 by: signerName
               });

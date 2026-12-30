@@ -655,7 +655,7 @@ var FLOW07_SEND_OWNER = true;
   <script src="assets/ecmis-localdb.js"></script>
 <script src="../shared-assets/auth.js?v=20261002-boundary2"></script>
   <script src="../cases.js"></script>
-  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main10"></script>
 <script src="assets/set2-patch.js"></script>
   <script src="assets/ecmis-livedoc.js?v=20261122-livedoc2"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
@@ -797,6 +797,7 @@ var FLOW07_SEND_OWNER = true;
     const ACCUSED_DECISION_LABELS = {
       GUILTY_72: 'ชี้มูลความผิด',
       NO_MERIT_72: 'ข้อกล่าวหาไม่มีมูล',
+      TO_AGENCY_72: 'ส่งหน่วยงานต้นสังกัด',
       MORE_INVESTIGATE_72: 'ให้ไต่สวนเพิ่มเติม',
       FORWARD_NACC: 'ส่งเรื่องให้ ป.ป.ช.',
       WITNESS: 'กันไว้เป็นพยาน'
@@ -1664,6 +1665,10 @@ var FLOW07_SEND_OWNER = true;
         defaultLegalAnalysis = 'พระราชบัญญัติมาตรการของฝ่ายบริหารในการป้องกันและปราบปรามการทุจริต พ.ศ. ๒๕๕๑ และที่แก้ไขเพิ่มเติม มาตรา ๑๙ (ข)(๑) — ส่งเรื่องให้คณะกรรมการ ป.ป.ช. เนื่องจากอยู่ในหน้าที่และอำนาจของ ป.ป.ช.';
         defaultCrimFinding = 'ส่งเรื่องให้สำนักงาน ป.ป.ช. ดำเนินการ';
         defaultDiscFinding = '—';
+      } else if (resCode === 'TO_AGENCY_72') {
+        defaultLegalAnalysis = 'คณะกรรมการ ป.ป.ท. มีมติให้ส่งเรื่องให้หน่วยงานต้นสังกัดดำเนินการ';
+        defaultCrimFinding = '—';
+        defaultDiscFinding = 'ส่งหน่วยงานต้นสังกัด';
       }
 
       // 2. Populate Form Inputs
@@ -2307,7 +2312,7 @@ var FLOW07_SEND_OWNER = true;
           triggeredBy: 'RULING_REPORT_72'
         });
         return { status: 'PENDING_SECTION_72', round72: (kase.round72 || 1) + 1 };
-      } else if (code === 'NO_MERIT_72') {
+      } else if (code === 'NO_MERIT_72' || code === 'TO_AGENCY_72') {
         return { status: 'PENDING_AREA_NOTICE_72' };
       } else if (code === 'FORWARD_NACC') {
         return { status: 'DISPATCHING_NACC_72' };
@@ -2479,7 +2484,7 @@ var FLOW07_SEND_OWNER = true;
         ECMIS.Model.CaseStore.update(kase.id, patch);
 
         ECMIS.toastOk('ลงนามรายงานเรียบร้อยแล้ว');
-        location.href = 'register.html';
+        location.href = ECMIS.registryHref();
       });
 
       const btnDispatch = document.getElementById('btnDispatchDiscipline');
@@ -2547,7 +2552,7 @@ var FLOW07_SEND_OWNER = true;
       const SHOW_POST_RULING_NOTICE_NACC = false;
       if (!SHOW_POST_RULING_NOTICE_NACC && (st === 'PENDING_AREA_NOTICE_72' || st === 'DISPATCHING_NACC_72')) {
         title.textContent = 'ดำเนินการต่อที่ 5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน';
-        show(`<div class="ws-callout mb-0"><i class="fa-solid fa-circle-info me-1"></i>มติกรณีอื่น (ไม่ชี้มูลความผิด / ส่ง ป.ป.ช.) ดำเนินการแจ้งผลที่
+        show(`<div class="ws-callout mb-0"><i class="fa-solid fa-circle-info me-1"></i>มติกรณีอื่น (ข้อกล่าวหาตกไป / ส่ง ป.ป.ช. / ส่งหน่วยงานต้นสังกัด) ดำเนินการแจ้งผลที่
           <a href="resolution-dispatch.html">5.6 แจ้งผลมติให้ผู้รับผิดชอบสำนวน</a></div>`);
         return;
       }

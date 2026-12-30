@@ -115,7 +115,8 @@
   <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
   <script src="assets/vendor/supabase/supabase.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/a7-master-data.js?v=20261230b"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main10"></script>
   <script src="assets/set2-patch.js"></script>
   <script>
     ECMIS.renderShell('resolution-dispatch.html');
@@ -131,9 +132,13 @@
       /* 18/12/2569: Process Final 17/12 หน้า 05 — ประเภทมติอื่น ๆ กลุ่มที่ 5 → ส่งคืนผู้รับผิดชอบสำนวน */
       'มติกันบุคคลเป็นพยาน': 'ส่งคืนผู้รับผิดชอบสำนวน',
       'มติขยายระยะเวลา': 'ส่งคืนผู้รับผิดชอบสำนวน',
-      'มติแยก–รวมสำนวน': 'ส่งคืนผู้รับผิดชอบสำนวน',
+      'มติแยกหรือรวมสำนวน': 'ส่งคืนผู้รับผิดชอบสำนวน',
       'มติอื่น ๆ': 'ส่งคืนผู้รับผิดชอบสำนวน'
     };
+    /* ตัวกรองประเภทมติตามเล่ม 4 V2.4 (30/12/2569): RES-033 = ประเภทมติอื่น ๆ ในข้อมูลหลักรวมที่ผู้ใช้เพิ่ม · RES-034 = 6 ผลมติกรณีอื่น
+       ประเภทที่ผู้ใช้เพิ่มส่งคืนผู้รับผิดชอบสำนวนเหมือนมติอื่น ๆ */
+    const destOf = t => DEST[t] || 'ส่งคืนผู้รับผิดชอบสำนวน';
+    const NOTIFY_TYPES = ['ไต่สวนเพิ่มเติม', 'ไม่รับไว้ไต่สวน', 'เก็บสำนวน', 'ส่ง ป.ป.ช.', 'ข้อกล่าวหาตกไป', 'ส่งหน่วยงานต้นสังกัด'];
     const MEMO = [
       { id: '3016/2569', type: 'มติบัตรสนเท่ห์', subj: 'บัตรสนเท่ห์กล่าวหาเจ้าหน้าที่ที่ว่าการอำเภอแห่งหนึ่ง เรียกรับเงินเพื่อออกใบอนุญาต', meet: '38/2569', agenda: '5.3', st: 'wait', no: '' },
       { id: '1355/2566', type: 'มติคุ้มครองพยาน', subj: 'ขอให้คุ้มครองพยานในคดีไต่สวนกรณีจัดซื้อจัดจ้างโครงการก่อสร้างถนน', meet: '38/2569', agenda: '5.6', st: 'no', no: '' },
@@ -175,7 +180,7 @@
       document.getElementById('cntMemo').textContent = MEMO.length;
       document.getElementById('cntNotify').textContent = NOTIFY.length;
       const fType = document.getElementById('fType'), fSt = document.getElementById('fSt');
-      const types = [...new Set(rows().map(r => r.type))];
+      const types = tab === 'memo' ? A7MasterData.otherResolutionTypes() : NOTIFY_TYPES;
       if (fType.dataset.tab !== tab) {
         fType.innerHTML = '<option value="">ทั้งหมด</option>' + types.map(t => `<option>${esc(t)}</option>`).join('');
         const sm = tab === 'memo' ? ST : STN;
@@ -188,7 +193,7 @@
         document.getElementById('thead').innerHTML = '<tr><th>เลขสำนวน</th><th>ประเภทมติ</th><th>เรื่องกล่าวหา</th><th>ครั้งที่ประชุม / วาระ</th><th>หน่วยงานปลายทาง</th><th>เลขหนังสือ</th><th>สถานะ</th><th class="text-end">ดำเนินการ</th></tr>';
         document.getElementById('tbody').innerHTML = list.map((r) => {
           const i = MEMO.indexOf(r);
-          return `<tr class="${i === sel ? 'is-sel' : ''}"><td class="fw-semibold">${r.id}</td><td><span class="rd-pill type">${esc(r.type)}</span></td><td class="small">${esc(r.subj)}</td><td class="small">${r.meet} / ${r.agenda}</td><td class="small">${esc(DEST[r.type])}</td><td class="rd-no small">${r.no || '—'}</td><td><span class="rd-pill ${ST[r.st][0]}">${ST[r.st][1]}</span></td><td class="text-end"><button class="btn btn-sm btn-navy" data-sel="${i}"><i class="fa-solid fa-pen-to-square me-1"></i>${r.st === 'sent' ? 'ดูรายการ' : 'ดำเนินการ'}</button></td></tr>`;
+          return `<tr class="${i === sel ? 'is-sel' : ''}"><td class="fw-semibold">${r.id}</td><td><span class="rd-pill type">${esc(r.type)}</span></td><td class="small">${esc(r.subj)}</td><td class="small">${r.meet} / ${r.agenda}</td><td class="small">${esc(destOf(r.type))}</td><td class="rd-no small">${r.no || '—'}</td><td><span class="rd-pill ${ST[r.st][0]}">${ST[r.st][1]}</span></td><td class="text-end"><button class="btn btn-sm btn-navy" data-sel="${i}"><i class="fa-solid fa-pen-to-square me-1"></i>${r.st === 'sent' ? 'ดูรายการ' : 'ดำเนินการ'}</button></td></tr>`;
         }).join('');
       } else {
         document.getElementById('thead').innerHTML = '<tr><th>เลขสำนวน</th><th>ประเภทมติ / ผลมติ</th><th>เรื่องกล่าวหา</th><th>ผู้รับผิดชอบสำนวน</th><th>หนังสือส่งมติ (อ้างอิง)</th><th>สถานะ</th><th class="text-end">ดำเนินการ</th></tr>';
@@ -204,7 +209,7 @@
       const r = rows()[sel] || rows()[0];
       if (!r) return;
       if (tab === 'memo') {
-        const dest = DEST[r.type];
+        const dest = destOf(r.type);
         document.getElementById('dTitle').textContent = 'ส่งบันทึกข้อความแจ้งมติ — สำนวน ' + r.id;
         document.getElementById('dSub').textContent = 'ผู้ปฏิบัติ: กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ'; // 18/12/2569 (รอบ 2): เลนตาม Process Final หน้า 05 — เดิม กองบริหารคดี (กลุ่มงานกิจการคณะกรรมการ)
         const s = r.st === 'wait' ? 0 : r.st === 'no' ? 1 : 3;

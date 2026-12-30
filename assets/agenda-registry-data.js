@@ -407,6 +407,7 @@
   function caseChip(ref, target) {
     const kase = global.ECMIS && global.ECMIS.caseByRef ? global.ECMIS.caseByRef(ref) : null;
     if (kase && global.ECMIS.hasNoCaseNumber && global.ECMIS.hasNoCaseNumber(kase)) return global.ECMIS.caseNoListHtml(kase);
+    if (global.ECMIS && global.ECMIS.canAccessPage && !global.ECMIS.canAccessPage('case-register.html', global.ECMIS.currentRoleId())) return `<span class="case-chip">${ref}</span>`;
     return `<a class="case-chip" href="${target}?q=${encodeURIComponent(ref)}" title="ค้นหาในทะเบียนสำนวน">${ref}</a>`;
   }
 

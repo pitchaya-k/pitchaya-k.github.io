@@ -517,6 +517,7 @@
         }
         case 'NO_MERIT_72': return { cat: 'cat2', item: 'dismissed' };
         case 'FORWARD_NACC': return { cat: 'cat2', item: 'forward_nacc' };
+        case 'TO_AGENCY_72': return { cat: 'cat2', item: 'other_legal' }; /* 2.8 อื่น ๆ เช่น ส่งหน่วยงานต้นสังกัด */
         case 'MORE_INVESTIGATE_72': return { cat: 'cat2', item: 'investigate_more' };
         default: return { cat: 'cat2', item: 'other_legal' };
       }
