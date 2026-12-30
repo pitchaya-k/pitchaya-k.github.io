@@ -18,14 +18,14 @@ const ROLES = [
     name:'นางสาวจิราพร นิติกิจ', org:'คณะอนุกรรมการสนับสนุนเลขาธิการฯ', lane:'L2', flow:'S2 / G2', act:'7.1, 7.2',
     perms:['view.assigned','download','support.opinion','support.certify','request.moreinfo'], defaultGroup:'group1' },
 
-  { id:'subcommittee', login:'Sumet.N', row:3, group:'คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8', title:'อนุกรรมการกลั่นกรองฯ',
+  { id:'subcommittee', login:'Sumet.N', row:3, group:'คณะอนุกรรมการกลั่นกรองฯ (มีทั้งหมด 8 ชุด)', title:'อนุกรรมการกลั่นกรองฯ',
     name:'นายสุเมธ นิติธรรม', org:'คณะอนุกรรมการกลั่นกรองฯ', lane:'L4', flow:'S5 / G3', act:'7.1, 7.2',
     perms:['view.assigned','download','support.opinion','support.certify'], defaultTeam:'คณะที่ 1' },
 
   /* 18/12/2569: กระบวนการ 3 พิจารณาบัตรสนเท่ห์ (Process Final 17/12 หน้า 03) — เลน "คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2"
      หน้า anonymous-inbox.html (รายการบัตรสนเท่ห์จาก ศรร.) / anonymous-review.html (3.1 → รับ ? → 3.2) · id ตามค่า trop_role anon_sub (DB V1.0.11 ร่าง) */
-  { id:'anon_sub', login:'Pornthip.S', row:3, group:'คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2', title:'อนุกรรมการบัตรสนเท่ห์',
-    name:'นางพรทิพย์ สัจจธรรม', org:'คณะอนุกรรมการบัตรสนเท่ห์ ชุดที่ 1–2', lane:'L3', flow:'3.1 / 3.2', act:'3',
+  { id:'anon_sub', login:'Pornthip.S', row:3, group:'คณะอนุกรรมการบัตรสนเท่ห์ (มีทั้งหมด 2 ชุด)', title:'อนุกรรมการบัตรสนเท่ห์',
+    name:'นางพรทิพย์ สัจจธรรม', org:'คณะอนุกรรมการบัตรสนเท่ห์ (มีทั้งหมด 2 ชุด)', lane:'L3', flow:'3.1 / 3.2', act:'3',
     perms:['view.assigned','download','anon.review','anon.opinion'] },
 
   { id:'chairman', login:'Wichai.Y', row:3, group:'ประธานกรรมการ ป.ป.ท.', title:'ประธานกรรมการ ป.ป.ท.',
@@ -131,7 +131,7 @@ const PERM_DEFS = [
   { k:'certify.urgent',cat:'จุดควบคุม', label:'รับรองเหตุผลเร่งด่วนบนใบด่วน',
     note:'จุดควบคุม Bypass — ชีตแถว 20', critical:true },
   { k:'bypass.approve',cat:'จุดควบคุม', label:'สั่งบรรจุวาระด่วนข้ามอนุกลั่นกรองฯ', note:'ชีตแถว 1' },
-  { k:'assign.subcommittee',cat:'จุดควบคุม', label:'กระจายสำนวนเข้าคณะอนุกลั่นกรองฯ 1-8' },
+  { k:'assign.subcommittee',cat:'จุดควบคุม', label:'กระจายสำนวนเข้าคณะอนุกลั่นกรองฯ (มีทั้งหมด 8 ชุด)' },
   { k:'decide.complex',cat:'จุดควบคุม', label:'ตัดสินว่าเป็นเรื่องยุ่งยากซับซ้อน (G1)' },
   { k:'return',        cat:'จุดควบคุม', label:'ส่งคืนสายงานต้นทาง (Return)' },
   { k:'vote',          cat:'การประชุม', label:'ลงมติในที่ประชุมคณะกรรมการ',
@@ -210,7 +210,7 @@ const STATUS = {
      (ไม่มี _72) จึงถูกลบออกจากที่นี่ — ดู entry คู่ขนาน _72 ด้านล่างซึ่งยังใช้งานอยู่ */
   PENDING_CHAIRMAN: { label:'รอประธานฯ สั่งการ',           cls:'st-pending',  owner:'chairman' },
   /* 18/12/2569 (รอบ 2): ป้ายใช้ชื่อเลนตาม Process Final หน้า 02 — เดิม 'อยู่อนุกลั่นกรองฯ' */
-  IN_SCREENING:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8',           cls:'st-review',   owner:'subcommittee' },
+  IN_SCREENING:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ (มีทั้งหมด 8 ชุด)',           cls:'st-review',   owner:'subcommittee' },
   SCREENING_MORE_INFO: { label:'อนุกลั่นกรองฯ ขอข้อมูลเพิ่มเติม', cls:'st-review', owner:'subcommittee' },
   /* 7.1 หลังคณะอนุกลั่นกรองฯ พิจารณาเสร็จ ต้องให้ประธานฯ ลงนามสั่งบรรจุวาระก่อน (drawio V3.0 กล่อง p1_n6c, Task 164) */
   PENDING_SIGN_AGENDA: { label:'รอประธานฯ ลงนามสั่งบรรจุวาระ', cls:'st-pending', owner:'chairman' },
@@ -252,7 +252,7 @@ const STATUS = {
   PENDING_AFFAIRS_OPINION_72:   { label:'รอกลุ่มงานกิจการฯ ทำความเห็นเสนอ (ไม่ซับซ้อน — วินิจฉัยชี้มูล)', cls:'st-pending', owner:'affairs' },
   PENDING_CHAIRMAN_72: { label:'รอประธานฯ ลงนามมอบหมาย (ส่งคณะอนุกลั่นกรองฯ)',   cls:'st-pending', owner:'chairman' },
   /* 18/12/2569 (รอบ 2): เดิม 'อยู่คณะอนุกลั่นกรองเรื่องไต่สวนข้อเท็จจริง' */
-  IN_SCREENING_72:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ ชุดที่ 1–8 (ไต่สวนชี้มูล)',      cls:'st-review',  owner:'subcommittee' },
+  IN_SCREENING_72:     { label:'2.3–2.4 คณะอนุกรรมการกลั่นกรองฯ (มีทั้งหมด 8 ชุด) (ไต่สวนชี้มูล)',      cls:'st-review',  owner:'subcommittee' },
   SCREENING_MORE_INFO_72: { label:'อนุกลั่นกรองฯ ขอข้อมูลเพิ่มเติม (วินิจฉัยชี้มูล)', cls:'st-review', owner:'subcommittee' },
   PENDING_SIGN_AGENDA_72: { label:'รอประธานฯ ลงนามสั่งบรรจุวาระ (วินิจฉัยชี้มูล)', cls:'st-pending', owner:'chairman' },
   PENDING_INVITE_72:   { label:'รอจัดทำหนังสือเชิญประชุม',                       cls:'st-pending', owner:'board_sec' },
@@ -922,7 +922,7 @@ const FLOW_STEPS = [
   { key:'deputy',    label:'รองเลขาธิการฯ พิจารณา',      ref:'รองเลขาธิการฯ ลงความเห็น' },
   { key:'secgen',    label:'เลขาธิการฯ พิจารณา / ลงนาม', ref:'เสนอเลขาธิการฯ' },
   { key:'chairman',  label:'ประธานฯ สั่งการ',            ref:'ประธานฯ สั่งการ' },
-  { key:'screening', label:'อนุกลั่นกรองฯ 1–8',          ref:'อนุกรรมการกลั่นกรอง' },
+  { key:'screening', label:'อนุกลั่นกรองฯ (มีทั้งหมด 8 ชุด)',          ref:'อนุกรรมการกลั่นกรอง' },
   { key:'agenda',    label:'บรรจุวาระ',                 ref:'บรรจุวาระการประชุม' },
   { key:'resolution',label:'บอร์ดลงมติ',                ref:'คณะกรรมการลงมติ' },
   { key:'order',     label:'ออกคำสั่ง ม.24',             ref:'ออกคำสั่ง' }

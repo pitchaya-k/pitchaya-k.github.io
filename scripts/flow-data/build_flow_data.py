@@ -56,7 +56,7 @@ for s in SCEN:
     scen.append(dict(id=s['id'], name=s['name'], line=s['line'], option='B', objective=s['objective'], outcome=s['outcome'], roles=roles,
                      byOption={'B': dict(start=list(s['start']), choices=s['choices'], path=path, notes=[], overrides=ov)}))
     print(s['id'], len(path), roles)
-data = dict(version='2026-12-22', source=dict(userFlow='กิจกรรมที่ 7 Process Final (8 กระบวนการ)', book='เล่ม 4.1 กิจกรรมที่ 7', verified='เปิดหน้าจอและเดินครบทุกเส้นทาง 22/12/2569 (ข้อมูลตัวอย่างในเครื่อง)'),
+data = dict(version='2026-12-30', source=dict(userFlow='กิจกรรมที่ 7 Process Final (8 กระบวนการ) ฉบับ 30/12/2569', book='เล่ม 4.1 กิจกรรมที่ 7', verified='เปิดหน้าจอและเดินครบทุกเส้นทาง 30/12/2569 (ข้อมูลตัวอย่างในเครื่อง)'),
             processes=procs, pages={'B': pages}, aliases={}, screens={}, rules={}, pendingConfirm={}, scenarios=scen, mappingReport=[],
             externals=[dict(id='X-CMP', name='ระบบกระบวนการดำเนินงานเรื่องร้องเรียนกล่าวหา', rel='ส่งรายงานการไต่สวนและเรื่องเสนอพิจารณา'), dict(id='X-EOF', name='ระบบงานสารบรรณ สำนักงาน ป.ป.ท. (e-office)', rel='ออกเลขหนังสือทุกขั้นที่มีการขอเลข (ต้นแบบจำลอง)')])
 Path(sys.argv[1]).write_text('/* สร้างอัตโนมัติด้วย scripts/flow-data/build_flow_data.py — ห้ามแก้มือ (แก้ที่ node_map.py แล้วสร้างใหม่) */\nwindow.A7FLOW = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')
