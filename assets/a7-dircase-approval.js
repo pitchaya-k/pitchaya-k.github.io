@@ -5,7 +5,7 @@
    ไฟล์นี้ใช้ทั้งหน้า dir-case-approve.html และแถบแจ้งผลบนหน้าผู้ลงนาม (order.html, ruling-report.html) */
 (function () {
   const STAGES = {
-    '6.1': { key: 'order', step: '6.1.4', docTitle: 'คำสั่งคณะกรรมการ ป.ป.ท. / คำสั่งแต่งตั้งผู้ไต่สวน (ม.24)', flowTo: 'chairman', docPage: 'order.html' },
+    '6.1': { key: 'order', step: '6.1.5', docTitle: 'คำสั่งคณะกรรมการ ป.ป.ท. / คำสั่งแต่งตั้งผู้ไต่สวน (ม.24)', flowTo: 'chairman', docPage: 'order.html' },
     '6.2': { key: 'order', step: '6.2.1', docTitle: 'คำสั่งสำนักงาน ป.ป.ท.', flowTo: 'secgen', docPage: 'order.html' },
     '7.2': { key: 'discipline72', step: '7.2.1', docTitle: 'หนังสือขอให้ลงโทษทางวินัย (ปปท.8-05)', flowTo: 'chairman', docPage: 'ruling-report.html' }
   };

@@ -470,8 +470,8 @@
   <script src="assets/ecmis-model.js"></script>
   <script src="assets/order-memo-docs.js"></script>
   <script src="assets/saraban-no.js?v=20261121-a7-saraban"></script>
-  <script src="assets/a7-dircase-approval.js?v=20261122-b1"></script>
-  <script src="assets/saraban-docs.js?v=20261230-a7-saraban"></script>
+  <script src="assets/a7-dircase-approval.js?v=20261230"></script>
+  <script src="assets/saraban-docs.js?v=20261230b-a7-saraban"></script>
   <script src="assets/case-closure.js?v=20261015-a7-saraban-off"></script>
   <script>
     ECMIS.renderShell('order.html');
@@ -2374,12 +2374,12 @@
       field({ input: document.getElementById('amendNo'), slot: 'amendOrderNo', prefix: '' });
       field({ host: document.getElementById('orderNotifyLetterBox'), id: 'orderNotifyLetter', label: 'เลขหนังสือส่งคำสั่งแจ้งสำนัก/เขต',
         slot: 'orderNotifyLetter', prefix: 'ปป 0004/', readonly: !appointOrderAllowed(kase) });
-      /* การ์ดเลขหนังสือของขั้นนี้: คำสั่งคณะกรรมการ (isSub) = 6.1.1 / 6.1.4 / 6.1.5 · คำสั่งสำนักงาน = 6.2.1 / 6.2.2 / 6.2.3
+      /* การ์ดเลขหนังสือของขั้นนี้: คำสั่งคณะกรรมการ (isSub) = 6.1.1 / 6.1.5 / 6.1.6 · คำสั่งสำนักงาน = 6.2.1 / 6.2.2 / 6.2.3
          slot memoNo ผูกกับช่อง "เลขที่บันทึกข้อความ" เดิม เลขที่ได้จึงลงในเอกสารด้วย */
       if (ECMIS.mountSarabanDocs) sarabanFields.push(ECMIS.mountSarabanDocs({
         host: document.getElementById('sarabanDocsHost'), kase, sb,
         /* 18/12/2569: 6.1 คำสั่งคณะกรรมการ / 6.2 คำสั่งอื่น ๆ / 6.3 คำสั่งสำนักงาน (เดิม isSub ? 6.1.x : 6.2.x) */
-        codes: () => (orderKind() === '6.2' ? ['6.2.1', '6.2.2'] : isSub ? ['6.1.1', '6.1.4', '6.1.5'] : ['6.3.1', '6.3.2', '6.3.3']),
+        codes: () => (orderKind() === '6.2' ? ['6.2.1', '6.2.2'] : isSub ? ['6.1.1', '6.1.5', '6.1.6'] : ['6.3.1', '6.3.2', '6.3.3']),
         readonly: !appointOrderAllowed(kase),
         inputs: { memoNo: document.getElementById('memoNo') }, onChange: rerender
       }));

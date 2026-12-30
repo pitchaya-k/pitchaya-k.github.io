@@ -62,8 +62,8 @@
     const role = ECMIS.currentRole();
     let cur = 'matter_type';
     const set = () => MD.SETS.find(s => s.key === cur);
-    const stamp = iso => ECMIS.thaiDate(iso);
-    const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+    const stamp = v => { const [d, t] = String(v).split(' '); return ECMIS.thaiDate(d) + (t ? ` เวลา ${t} น.` : ''); };
+    const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`; };
 
     function renderSets() {
       const q = $id('qSet').value.trim();
@@ -104,7 +104,7 @@
             <div class="form-text">ค่าที่ปิดใช้งานจะไม่แสดงให้เลือก แต่ข้อมูลเดิมยังแสดงผลได้</div></div></div>
           <div class="text-end mt-3"><button type="button" class="btn btn-outline-secondary me-2" id="btnCancel">ยกเลิก</button><button type="submit" class="btn btn-navy"><i class="fa-solid fa-floppy-disk me-1"></i>บันทึก</button></div></div></form>
         ${r ? `<div class="ws-card"><div class="card-header"><strong>ประวัติการแก้ไข</strong></div><div class="card-body">
-          <div>สร้างข้อมูล: ${E(r.createdBy || 'ผู้ดูแลระบบ')} · ${stamp(r.createdAt || '2026-12-01')}</div>
+          <div>สร้างข้อมูล: ${E(r.createdBy || 'ผู้ดูแลระบบ')} · ${stamp(r.createdAt || '2026-12-01 09:00')}</div>
           <div>แก้ไขล่าสุด: ${r.updatedAt ? E(r.updatedBy) + ' · ' + stamp(r.updatedAt) : 'ยังไม่มีการแก้ไข'}</div></div></div>` : ''}`;
       $id('btnCancel').addEventListener('click', renderList);
       $id('frm').addEventListener('submit', e => {

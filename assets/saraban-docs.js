@@ -52,9 +52,9 @@
       slot: 'resultSplitMemo', scope: 'meeting', roles: BOARD_SEC, signer: 'ผอ.กบค.', to: 'ผู้อำนวยการกองบริหารคดี', page: 'meeting-report.html' },
     { code: '6.1.1', name: 'บันทึกเสนอคำสั่งคณะกรรมการ ป.ป.ท. (เรียน ผอ.กบค.)', prefix: 'ปป 0004.3/', route: 'eoffice',
       slot: 'memoNo', roles: AFFAIRS, signer: 'ผอ.กบค.', to: 'ผู้อำนวยการกองบริหารคดี', page: 'order.html', note: 'รวมคำสั่งแต่งตั้งผู้ไต่สวน' },
-    { code: '6.1.4', name: 'บันทึกเสนอคำสั่งเพื่อประธานกรรมการ ป.ป.ท. ลงนาม', prefix: 'ปป 0004/', route: 'eoffice',
+    { code: '6.1.5', name: 'บันทึกเสนอคำสั่งเพื่อประธานกรรมการ ป.ป.ท. ลงนาม', prefix: 'ปป 0004/', route: 'eoffice',
       slot: 'orderSignMemo', roles: AFFAIRS, signer: 'ผอ.กบค.', to: 'ประธานกรรมการ ป.ป.ท.', page: 'order.html' },
-    { code: '6.1.5', name: 'หนังสือส่งคำสั่งคณะกรรมการ ป.ป.ท. ถึงหน่วยงานที่เกี่ยวข้อง', prefix: 'ปป 0004/', route: 'eoffice',
+    { code: '6.1.6', name: 'หนังสือส่งคำสั่งคณะกรรมการ ป.ป.ท. ถึงหน่วยงานที่เกี่ยวข้อง', prefix: 'ปป 0004/', route: 'eoffice',
       slot: 'orderNotifyLetter', roles: AFFAIRS, signer: 'ผอ.กบค.', to: 'หน่วยงานที่เกี่ยวข้อง (สำนัก/เขต)', page: 'order.html' },
     /* 18/12/2569 (Process Final 17/12 หน้า 06): คำสั่งสำนักงานแต่งตั้งคณะพนักงานไต่สวน = 6.3 (เดิมรหัส 6.2.1–6.2.3)
        และเพิ่ม 6.2 คำสั่งอื่น ๆ (6.2.1 / 6.2.2) */
@@ -532,7 +532,7 @@
         const key = r.group || `${row.trr_id}:${slot}`;
         if (seen.has(key)) { const hit = out.find(o => o.key === key); if (hit && !hit.cases.includes(k)) hit.cases.push(k); return; }
         seen.add(key);
-        const doc = SARABAN_DOCS.find(d => d.code === r.docCode) || SARABAN_DOCS.find(d => slotOf(d, k) === slot) || null;
+        const doc = /* 30/12/2569 เลื่อน 6.1.4/6.1.5 เป็น 6.1.5/6.1.6: ยึดช่องเก็บเลขก่อนรหัสที่บันทึกไว้เดิม */ SARABAN_DOCS.find(d => d.code === r.docCode && slotOf(d, k) === slot) || SARABAN_DOCS.find(d => slotOf(d, k) === slot) || SARABAN_DOCS.find(d => d.code === r.docCode) || null;
         out.push({ key, slot, rec: r, doc, label: doc ? '' : (LEGACY_SLOTS[slot] || slot), cases: [k], state: stateOf(r) });
       });
     });
