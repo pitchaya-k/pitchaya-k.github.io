@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จัดการข้อมูลหลัก | E-CMIS</title>
+  <link rel="icon" type="image/png" href="assets/pacc_logo.png">
+  <link href="assets/vendor/fonts/fonts.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+  <link href="assets/vendor/sweetalert2/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/ecmis-app.css" rel="stylesheet">
+  <link href="assets/a4-ecmis-workspace.css" rel="stylesheet">
+  <link href="assets/ecmis-ws-standard.css?v=20261222" rel="stylesheet">
+  <style>
+    /* RES-044 เล่ม 4 V2.4 (29/12/2569) */
+    .md-wrap { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    .md-g { font-size: .82rem; color: #64748b; font-weight: 600; margin: .8rem 0 .2rem; }
+    .md-set { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: .4rem; padding: .3rem .6rem; color: inherit; }
+    .md-set:hover { background: #eef4fb; }
+    .md-set.is-on { background: #0a2647; color: #fff; font-weight: 600; }
+    .md-table td { vertical-align: middle; }
+    .md-table th:first-child, .md-table td:first-child { padding-left: 1.2rem; }
+    .md-table th:last-child, .md-table td:last-child { padding-right: 1.2rem; }
+    .md-st { border-radius: 999px; padding: .12rem .65rem; font-size: .8rem; font-weight: 600; background: #dcfce7; color: #166534; white-space: nowrap; }
+    .md-st.off { background: #e5e7eb; color: #4b5563; }
+    body.dark-mode .md-set:hover { background: rgba(255, 255, 255, .08); }
+    @media (max-width: 992px) { .md-wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+
+<body class="ws-std">
+
+  <main class="app-main">
+    <div class="page-head"><div>
+      <p class="ws-kicker">ผู้ดูแลระบบ</p>
+      <h1>จัดการข้อมูลหลัก</h1>
+    </div><div class="ms-auto"></div></div>
+    <div class="md-wrap">
+      <div class="ws-card"><div class="card-header"><strong>ชุดข้อมูลหลัก</strong></div><div class="card-body">
+        <input class="form-control" id="qSet" placeholder="ค้นหาชุดข้อมูล" aria-label="ค้นหาชุดข้อมูล">
+        <div id="sets"></div>
+      </div></div>
+      <div id="right"></div>
+    </div>
+  </main>
+
+  <script src="assets/vendor/jquery/jquery.min.js"></script>
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <script src="assets/vendor/supabase/supabase.js"></script>
+  <script src="assets/ecmis-localdb.js"></script>
+  <script src="assets/a7-master-data.js?v=20261230"></script>
+  <script src="assets/ecmis-app.js?v=20261230-main9"></script>
+  <script src="assets/set2-patch.js"></script>
+  <script>
+    /* RES-044 จัดการข้อมูลหลัก — เฉพาะผู้ดูแลระบบ */
+    ECMIS.renderShell('master-data.html');
+    const MD = window.A7MasterData, E = ECMIS.escapeHtml;
+    const $id = id => document.getElementById(id);
+    const role = ECMIS.currentRole();
+    let cur = 'matter_type';
+    const set = () => MD.SETS.find(s => s.key === cur);
+    const stamp = iso => ECMIS.thaiDate(iso);
+    const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+
+    function renderSets() {
+      const q = $id('qSet').value.trim();
+      const hit = MD.SETS.filter(s => !q || s.name.includes(q));
+      $id('sets').innerHTML = [...new Set(hit.map(s => s.group))].map(g => `<div class="md-g">${g}</div>` + hit.filter(s => s.group === g)
+        .map(s => `<button type="button" class="md-set ${s.key === cur ? 'is-on' : ''}" data-key="${s.key}">${s.name}</button>`).join('')).join('') || '<div class="text-muted small mt-3">ไม่พบชุดข้อมูล</div>';
+    }
+    function renderList() {
+      const s = set();
+      $id('right').innerHTML = `<div class="ws-card"><div class="card-header d-flex align-items-center gap-2"><strong>${s.name}</strong><span class="chip">${MD.list(cur).length} ค่า</span>
+          <button type="button" class="btn btn-navy btn-sm ms-auto" id="btnAdd"><i class="fa-solid fa-plus me-1"></i>เพิ่มค่า</button></div>
+        <div class="card-body pb-2"><div class="row g-2"><div class="col-md-9"><input class="form-control" id="q" placeholder="ค้นหารหัสหรือชื่อ" aria-label="ค้นหารหัสหรือชื่อ"></div>
+          <div class="col-md-3"><select class="form-select" id="fSt" aria-label="สถานะ"><option value="">สถานะ: ทั้งหมด</option><option value="1">ใช้งาน</option><option value="0">ปิดใช้งาน</option></select></div></div></div>
+        <div class="table-responsive"><table class="table md-table mb-0"><thead><tr><th>รหัส</th><th>ชื่อ</th>${s.groups ? '<th>กลุ่มที่แสดง</th>' : ''}<th>ลำดับ</th><th>สถานะ</th><th class="text-end">จัดการ</th></tr></thead><tbody id="tbody"></tbody></table></div></div>`;
+      const rows = () => {
+        const q = $id('q').value.trim().toLowerCase(), st = $id('fSt').value;
+        $id('tbody').innerHTML = MD.list(cur).filter(r => (!q || (r.code + ' ' + r.name).toLowerCase().includes(q)) && (!st || String(Number(r.active)) === st))
+          .map(r => `<tr><td><strong>${E(r.code)}</strong></td><td>${E(r.name)}</td>${s.groups ? `<td>${E(r.group)}</td>` : ''}<td>${r.sort}</td><td><span class="md-st ${r.active ? '' : 'off'}">${r.active ? 'ใช้งาน' : 'ปิดใช้งาน'}</span></td>
+            <td class="text-end"><button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-edit="${E(r.id)}"><i class="fa-solid fa-pen me-1"></i>แก้ไข</button></td></tr>`).join('')
+          || `<tr><td colspan="${s.groups ? 6 : 5}" class="text-center text-muted py-4">ไม่พบค่าตามเงื่อนไข</td></tr>`;
+      };
+      $id('q').addEventListener('input', rows); $id('fSt').addEventListener('change', rows);
+      $id('btnAdd').addEventListener('click', () => renderForm(null));
+      $id('tbody').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) renderForm(b.dataset.edit); });
+      rows();
+    }
+    function renderForm(id) {
+      const s = set(), list = MD.list(cur), r = id === null ? null : list.find(x => x.id === id);
+      const v = r || { code: '', name: '', group: '', sort: Math.max(0, ...list.map(x => x.sort)) + 1, active: true, used: false };
+      $id('right').innerHTML = `<form class="ws-card mb-3" id="frm" novalidate><div class="card-header"><strong>${r ? 'แก้ไขค่า' : 'เพิ่มค่า'} — ${s.name}</strong></div><div class="card-body"><div class="row g-3">
+          <div class="col-md-6"><label class="form-label field-req" for="fCode">รหัส</label><input class="form-control" id="fCode" value="${E(v.code)}" ${v.used ? 'disabled' : ''}>${v.used ? '<div class="form-text">รหัสที่มีการใช้งานแล้วแก้ไขไม่ได้</div>' : ''}</div>
+          <div class="col-md-6"><label class="form-label field-req" for="fSort">ลำดับการแสดงผล</label><input class="form-control" id="fSort" type="number" min="1" step="1" value="${v.sort}"></div>
+          <div class="col-12"><label class="form-label field-req" for="fName">ชื่อ</label><input class="form-control" id="fName" maxlength="255" value="${E(v.name)}"></div>
+          ${s.groups ? `<div class="col-12"><label class="form-label field-req" for="fGroup">กลุ่มที่แสดงในตัวกรอง</label><select class="form-select" id="fGroup"><option value="">เลือกกลุ่ม</option>${s.groups.map(g => `<option ${g === v.group ? 'selected' : ''}>${g}</option>`).join('')}</select></div>` : ''}
+          <div class="col-12"><label class="form-label field-req">สถานะการใช้งาน</label><div class="d-flex gap-4">
+            <label><input class="form-check-input me-1" type="radio" name="act" value="1" ${v.active ? 'checked' : ''}> ใช้งาน</label>
+            <label><input class="form-check-input me-1" type="radio" name="act" value="0" ${v.active ? '' : 'checked'}> ปิดใช้งาน</label></div>
+            <div class="form-text">ค่าที่ปิดใช้งานจะไม่แสดงให้เลือก แต่ข้อมูลเดิมยังแสดงผลได้</div></div></div>
+          <div class="text-end mt-3"><button type="button" class="btn btn-outline-secondary me-2" id="btnCancel">ยกเลิก</button><button type="submit" class="btn btn-navy"><i class="fa-solid fa-floppy-disk me-1"></i>บันทึก</button></div></div></form>
+        ${r ? `<div class="ws-card"><div class="card-header"><strong>ประวัติการแก้ไข</strong></div><div class="card-body">
+          <div>สร้างข้อมูล: ${E(r.createdBy || 'ผู้ดูแลระบบ')} · ${stamp(r.createdAt || '2026-12-01')}</div>
+          <div>แก้ไขล่าสุด: ${r.updatedAt ? E(r.updatedBy) + ' · ' + stamp(r.updatedAt) : 'ยังไม่มีการแก้ไข'}</div></div></div>` : ''}`;
+      $id('btnCancel').addEventListener('click', renderList);
+      $id('frm').addEventListener('submit', e => {
+        e.preventDefault();
+        const code = $id('fCode').value.trim(), name = $id('fName').value.trim(), sort = Number($id('fSort').value), grp = s.groups ? $id('fGroup').value : '';
+        const bad = [['fCode', !code], ['fSort', !Number.isInteger(sort) || sort < 1], ['fName', !name]].concat(s.groups ? [['fGroup', !grp]] : []);
+        bad.forEach(([x, b]) => $id(x).classList.toggle('is-invalid-ecmis', b));
+        if (bad.some(x => x[1])) { ECMIS.toastWarn('กรุณากรอกช่องบังคับให้ครบถ้วน'); return; }
+        if (list.some(x => x !== r && (x.code === code || x.id === code))) { $id('fCode').classList.add('is-invalid-ecmis'); ECMIS.toastWarn(`รหัส ${code} มีอยู่แล้วในชุดข้อมูลนี้`); return; }
+        const row = { code, name, sort, group: grp, active: document.querySelector('input[name="act"]:checked').value === '1', used: v.used };
+        Object.assign(row, r ? { updatedAt: today(), updatedBy: role.name } : { createdAt: today(), createdBy: role.name });
+        MD.save(cur, r ? r.id : code, row);
+        ECMIS.toastOk('บันทึกข้อมูลหลักแล้ว', `${s.name}: ${code} ${name}`);
+        renderList();
+      });
+    }
+    $id('qSet').addEventListener('input', renderSets);
+    $id('sets').addEventListener('click', e => { const b = e.target.closest('[data-key]'); if (b) { cur = b.dataset.key; renderSets(); renderList(); } });
+    renderSets(); renderList();
+  </script>
+</body>
+
+</html>
