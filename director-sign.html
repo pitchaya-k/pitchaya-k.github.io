@@ -37,13 +37,13 @@
     .ds-route li.done::before { background: #166534; border-color: #166534; }
     .ds-route li.now::before { background: #0a2647; border-color: #d0a830; }
     .ds-route small { color: #64748b; display: block; }
-    #dsPaper { transform-origin: top left; width: 794px; background: #fff; color: #111; padding: 64px 72px; min-height: 1000px; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 18px; line-height: 1.6; }
+    #dsPaper { transform-origin: top left; width: 794px !important; max-width: none !important; margin: 0 !important; background: #fff; color: #111; padding: 64px 72px; min-height: 1000px; font-family: 'TH Sarabun New', 'Sarabun', sans-serif; font-size: 18px; line-height: 1.6; }
     #dsPaper h2 { text-align: center; font-size: 26px; font-weight: 700; margin: 0 0 12px; color: #111; }
     #dsPaper .hl { background: #dcfce7; padding: 0 4px; }
     #dsPaper p { text-indent: 3.2rem; margin: .5rem 0; }
     #dsPaper hr { border: 0; border-top: 1px solid #333; opacity: 1; margin: 10px 0; }
     #dsPaper .sg { margin: 48px 0 0 auto; width: 320px; text-align: center; }
-    .ds-stage { background: #dde2ea; padding: 18px; overflow: auto; max-height: 820px; }
+    .ds-stage { background: #dde2ea; padding: 18px; overflow: auto; max-height: 900px; }
     @media print { body.ws-std #dsLeft, .ds-bar, #dsRouteCard, #flowBar, .page-head, .action-bar, #btnBack { display: none !important; } #dsPaper { transform: none !important; } #dsPaperBox { width: auto !important; height: auto !important; } .ds-stage { max-height: none; background: #fff; padding: 0; } }
   </style>
 </head>
@@ -105,7 +105,7 @@
   <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
   <script src="assets/vendor/supabase/supabase.js"></script>
   <script src="assets/ecmis-localdb.js"></script>
-  <script src="assets/a7-director-docs.js?v=20261230"></script>
+  <script src="assets/a7-director-docs.js?v=20261230b"></script>
   <script src="assets/ecmis-app.js?v=20261230-main9"></script>
   <script src="assets/set2-patch.js"></script>
   <script>
@@ -144,7 +144,7 @@
       $id('stBadge').innerHTML = (doc.no ? `<span class="chip me-1">เลขสำนวน ${E(doc.no)}</span><span class="chip me-1">เลขเรื่อง ${E(doc.matter || '—')}</span>` : `<span class="chip me-1">ประชุมครั้งที่ ${E(doc.meet)}</span>`) + `<span class="dd-pill ${s.cls}">${s.label}</span>`;
       const cur = open ? { label: `${doc.type} ${t.stepName}`, role: 'ผู้อำนวยการกองบริหารคดี' }
         : doc.st === 'RETURNED' ? { label: `${doc.type} แก้ไข${t.title}`, role: t.by } : { label: t.next, role: t.nextRole };
-      const nxt = open ? { label: t.next } : doc.st === 'RETURNED' ? { label: `${doc.type} เสนอ ผอ.กบค. ลงนามใหม่` } : null;
+      const nxt = open ? { label: t.next } : doc.st === 'RETURNED' ? { label: `${doc.type} เสนอ ผอ.กบค. ลงนามใหม่` } : t.after ? { label: t.after } : null;
       /* เรื่องที่เสนอจากกลุ่มงาน: ผ่าน 1, 2, 4, 5 แล้วจึงถึง 6 หรือ 7 · ใช้แถบ 8 กระบวนการชุดเดียวกับหน้าอื่น */
       const path = [1, 2, 4, 5, 6, 7].filter(n => n <= 5 ? n <= t.proc : n === t.proc);
       $id('flowBar').innerHTML = ECMIS.stageSummaryHtml(nxt ? [cur, nxt] : [cur], 0, false, null, t.proc) + ECMIS.mainProcessBarHtml(path, t.proc, false, null);
@@ -154,7 +154,7 @@
       const suffix = (doc.no || 'ครั้งที่ ' + doc.meet).replace('/', '-');
       $id('files').innerHTML = t.att.map(([n, ext, step]) => `<div class="ds-file"><i class="fa-solid ${ext === 'pdf' ? 'fa-file-pdf text-danger' : 'fa-file-word text-primary'}"></i><div>${E(n)}_${E(suffix)}.${ext}<small>${step[0] === '4' || step[0] === '5' ? 'กลุ่มงานคำวินิจฉัยและมติคณะกรรมการ' : t.by} · ขั้น: ${step}</small></div></div>`).join('');
       document.querySelectorAll('input[name="dec"]').forEach(i => { i.disabled = !mayEdit; if (!open) i.checked = (i.value === 'return') === (doc.st === 'RETURNED'); });
-      $id('note').disabled = !mayEdit; if (!open) $id('note').value = doc.note || '';
+      $id('note').disabled = !mayEdit; if (!open) { $id('note').value = doc.note || ''; $id('note').dispatchEvent(new Event('input')); }
       const me = ECMIS.getRole('dir_case');
       $id('signBox').innerHTML = signed
         ? `<div class="ds-sign ok"><i class="fa-solid fa-circle-check fa-2x text-success"></i><div class="fw-bold mt-1">ลงนามแล้ว</div><div>${me.name} · ${me.title}</div><small class="text-muted">วันที่ลงนาม ${ECMIS.thaiDate(doc.doneAt)} · ใบรับรองอิเล็กทรอนิกส์ (ข้อมูลจำลอง)</small></div>`

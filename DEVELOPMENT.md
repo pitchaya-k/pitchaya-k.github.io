@@ -42,7 +42,7 @@ pitchaya-k.github.io/
 ## 3. กระบวนการทำงานของระบบ (ตามโค้ด)
 
 ### 3.1 ลำดับตั้งแต่เปิดเว็บ
-1. `login.html` → ตรวจ username ใน `LOGIN_ALLOWED_ROLE_IDS` (11 บทบาท), ไม่ตรวจรหัสผ่าน → ตั้ง `sessionStorage.ecmis_authed / ecmis_role / ecmis_username` → ไป `ECMIS.homeHref(role)`
+1. `login.html` → ตรวจ username ใน `LOGIN_ALLOWED_ROLE_IDS` (10 บทบาท), ไม่ตรวจรหัสผ่าน → ตั้ง `sessionStorage.ecmis_authed / ecmis_role / ecmis_username` → ไป `ECMIS.homeHref(role)`
 2. ทุกหน้าเรียก `ECMIS.renderShell('<ชื่อไฟล์>.html')` เป็นอย่างแรกใน `<script>`:
    - ไม่ล็อกอิน → redirect `login.html`
    - `canAccessPage(หน้า, role)` เทียบ `PAGE_PERMISSIONS` → ไม่มีสิทธิ์ = toast + redirect หน้าแรก
